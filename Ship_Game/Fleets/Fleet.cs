@@ -74,9 +74,8 @@ namespace Ship_Game.Fleets
 
         [StarData] public FleetPatrol Patrol;
 
-        // the fleet's officers, null when it has none or officers are off
+        // the fleet's admiral, null when it has none or officers are off
         [StarData] public Officers.Officer Admiral;
-        [StarData] public Officers.Officer Captain;
 
         public bool HasPatrolPlan => Patrol != null;
 

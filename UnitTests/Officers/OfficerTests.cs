@@ -12,7 +12,7 @@ using Vector2 = SDGraphics.Vector2;
 namespace UnitTests.Officers;
 
 /// <summary>
-/// With the Admirals and Captains rule on, every empire starts with an admiral, and once a turn its free officers go to
+/// With the Admirals rule on, every empire starts with an admiral, and once a turn its free admirals go to
 /// its strongest fleets that can have them: a fleet led by a warship, and for the AI one kept between tasks. A fleet
 /// split, merged or disbanded sends its officers back to the pool. With officers on, a warship leads a fleet before a
 /// larger troop ship. The officers survive a save and load, and an empire that joins another hands them on.
@@ -83,7 +83,6 @@ public class OfficerTests : StarDriveTest
         foreach (Empire empire in new[] { Player, Enemy })
         {
             AssertEqual(1, empire.Officers.All.Count, $"{empire.Name} has one officer");
-            Assert.AreEqual(OfficerRole.Admiral, empire.Officers.All[0].Role);
             Assert.IsFalse(string.IsNullOrEmpty(empire.Officers.All[0].Name), "with a name");
         }
     }

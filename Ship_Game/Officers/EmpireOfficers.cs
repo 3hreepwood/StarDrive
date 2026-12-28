@@ -48,14 +48,15 @@ namespace Ship_Game.Officers
             if (empire.Officers == null)
             {
                 empire.Officers = new();
-                empire.Officers.Recruit(empire, OfficerRole.Admiral);
+                empire.Officers.Recruit(empire);
             }
             return empire.Officers;
         }
 
-        public Officer Recruit(Empire empire, OfficerRole role)
+        // a new admiral in the pool
+        public Officer Recruit(Empire empire)
         {
-            var officer = new Officer(NextId++, NewName(empire), role);
+            var officer = new Officer(NextId++, NewName(empire));
             All.Add(officer);
             return officer;
         }
@@ -72,55 +73,41 @@ namespace Ship_Game.Officers
             return fleet.Ships.Any(s => s is { Active: true } && IsWarship(s));
         }
 
-        // the fleet's officers go back to the pool, as when it is split, merged or disbanded
+        // the fleet's admiral goes back to the pool, as when it is split, merged or disbanded
         public static void Release(Fleet fleet)
         {
             fleet.Admiral = null;
-            fleet.Captain = null;
             FleetChanged(fleet.Owner);
         }
 
+        // the highest ranked free admirals go to the strongest fleets without one
         void Assign(Empire empire)
         {
             Changed = false;
             var leading = new HashSet<Officer>();
             var needAdmiral = new Array<Fleet>();
-            var needCaptain = new Array<Fleet>();
             foreach (Fleet fleet in empire.ActiveFleets)
             {
                 if (!Qualifies(fleet))
-                {
                     fleet.Admiral = null;
-                    fleet.Captain = null;
-                    continue;
-                }
-                if (fleet.Admiral != null) leading.Add(fleet.Admiral); else needAdmiral.Add(fleet);
-                if (fleet.Captain != null) leading.Add(fleet.Captain); else needCaptain.Add(fleet);
+                else if (fleet.Admiral != null)
+                    leading.Add(fleet.Admiral);
+                else
+                    needAdmiral.Add(fleet);
             }
-
-            AssignBest(OfficerRole.Admiral, leading, needAdmiral, (f, o) => f.Admiral = o);
-            AssignBest(OfficerRole.Captain, leading, needCaptain, (f, o) => f.Captain = o);
-        }
-
-        // the highest ranked free officers go to the strongest fleets
-        void AssignBest(OfficerRole role, HashSet<Officer> leading, Array<Fleet> fleets, Action<Fleet, Officer> assign)
-        {
-            if (fleets.IsEmpty)
+            if (needAdmiral.IsEmpty)
                 return;
 
-            Officer[] free = All.Filter(o => o.Role == role && !leading.Contains(o));
+            Officer[] free = All.Filter(o => !leading.Contains(o));
             if (free.Length == 0)
                 return;
 
             Array.Sort(free, (a, b) => a.Rank != b.Rank ? b.Rank.CompareTo(a.Rank) : b.Experience.CompareTo(a.Experience));
-            Fleet[] strongestFirst = fleets.ToArray();
+            Fleet[] strongestFirst = needAdmiral.ToArray();
             float[] strength = Array.ConvertAll(strongestFirst, f => -f.GetStrength());
             Array.Sort(strength, strongestFirst);
             for (int i = 0; i < free.Length && i < strongestFirst.Length; ++i)
-            {
-                assign(strongestFirst[i], free[i]);
-                leading.Add(free[i]);
-            }
+                strongestFirst[i].Admiral = free[i];
         }
 
         // the officers of an empire that joins this one come into its pool

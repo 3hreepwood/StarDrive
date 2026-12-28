@@ -6446,9 +6446,9 @@ namespace Ship_Game
         CouldNotPlaceThisHabitat = 7637,
         /// <summary>Habitat</summary>
         HabitatRole = 7638,
-        /// <summary>Admirals and Captains</summary>
+        /// <summary>Admirals</summary>
         OfficersRule = 5410,
-        /// <summary>Named admirals and captains lead the fleets of every empire from their flagships. Every empire, the AI's as well as yours, starts with an admiral.</summary>
+        /// <summary>Named admirals lead the fleets of every empire from their flagships. Every empire, the AI's as well as yours, starts with one admiral.</summary>
         OfficersRuleTip = 5411,
         /// <summary>At this resolution a UI Scale of {0}x lays the screens out as if the display were {1}x{2}, but they are made for at least {3}x{4}, so some may be cramped or overlap.</summary>
         UIScaleBelowSupportedTip = 7676,

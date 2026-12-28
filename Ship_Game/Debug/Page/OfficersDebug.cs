@@ -22,7 +22,7 @@ public class OfficersDebug : DebugPage
         if (!Universe.P.EnableOfficers)
         {
             Text.SetCursor(Parent.Win.X + 10, Parent.Win.Y + 95, Color.White);
-            Text.String("Admirals and Captains is off in this game's rules");
+            Text.String("Admirals is off in this game's rules");
         }
         else
         {
@@ -41,12 +41,12 @@ public class OfficersDebug : DebugPage
         Officer[] officers = e.Officers.All.ToArray(); // read once: the sim thread changes it
         Fleet[] fleets = e.ActiveFleets.ToArrayList().ToArray();
         Line(e.data.Traits.Name);
-        Line($"Officers: {officers.Length}   Fleets: {fleets.Length}");
+        Line($"Admirals: {officers.Length}   Fleets: {fleets.Length}");
 
         foreach (Officer officer in officers)
         {
-            Fleet led = fleets.Find(f => f.Admiral == officer || f.Captain == officer);
-            Line($"{officer.Role} {officer.Name}  rank {officer.Rank}  xp {officer.Experience:0}");
+            Fleet led = fleets.Find(f => f.Admiral == officer);
+            Line($"Admiral {officer.Name}  rank {officer.Rank}  xp {officer.Experience:0}");
             Line(led != null ? $"   {led.Name} ({led.Ships.Count} ships), flagship {led.CommandShip?.Name ?? "none"}" : "   in the pool");
         }
     }
