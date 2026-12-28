@@ -140,6 +140,7 @@
     <Compile Include="Fleets\FullSpeedFleetMoveTests.cs" />
     <Compile Include="Fleets\KeptFleetTests.cs" />
     <Compile Include="Fleets\KeptFleetForceTests.cs" />
+    <Compile Include="Officers\OfficerTests.cs" />
     <Compile Include="Fleets\KeptFleetUpkeepTests.cs" />
     <Compile Include="Fleets\ResetFleetTests.cs" />
     <Compile Include="Graphics\BloomFilterTests.cs" />

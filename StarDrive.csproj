@@ -131,6 +131,7 @@
     <Compile Include="Ship_Game\Debug\Page\MiningOpsDebug.cs" />
     <Compile Include="Ship_Game\Debug\Page\SalvageOpsDebug.cs" />
     <Compile Include="Ship_Game\Debug\Page\KeptFleetsDebug.cs" />
+    <Compile Include="Ship_Game\Debug\Page\OfficersDebug.cs" />
     <Compile Include="Ship_Game\Empire_Espionage.cs" />
     <Compile Include="Ship_Game\Empire_Find.cs" />
     <Compile Include="Ship_Game\Empire_ChainLightning.cs" />
@@ -915,6 +916,8 @@
     <Compile Include="Ship_Game\Fleets\Fleet.cs" />
     <Compile Include="Ship_Game\Fleets\Fleet.Flank.cs" />
     <Compile Include="Ship_Game\Fleets\Fleet.Idle.cs" />
+    <Compile Include="Ship_Game\Officers\EmpireOfficers.cs" />
+    <Compile Include="Ship_Game\Officers\Officer.cs" />
     <Compile Include="Ship_Game\FTLManager.cs" />
     <Compile Include="Ship_Game\Good.cs" />
     <Compile Include="Ship_Game\UI\Selector.cs" />

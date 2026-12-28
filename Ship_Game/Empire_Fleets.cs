@@ -156,6 +156,8 @@ public sealed partial class Empire
             Fleet replaced = Fleets[index];
             if (replaced != fleet && replaced.IsIdle) // a kept fleet with every ship away refitting: the refits go to the pool
                 AI?.RemoveFleetFromGoals(replaced);
+            if (replaced != fleet)
+                Ship_Game.Officers.EmpireOfficers.Release(replaced);
             Fleets[index] = fleet;
         }
         else

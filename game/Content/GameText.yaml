@@ -23475,6 +23475,20 @@ CloudPeakSurfaceToSpace:
  RUS: "Ракеты \"Облачный пик\" с наведением \"земля-космос\".Эти ракеты обладают большой дальностью и способны обеспечить оборонительный контроль над большей частью всей звездной системы."
  UKR: "Керовані ракети MIRV класу земля-космос Cloud Peak мають надзвичайну дальність дії і здатні забезпечити оборонний контроль над більшою частиною цілої зоряної системи."
  PTB: "Mísseis MIRV guiados superfície-espaço Pico das Nuvens têm alcance extremo e são capazes de fornecer controle defensivo sobre a maior parte de um sistema estelar inteiro."
+OfficersRule:
+ Id: 5410
+ ENG: "Admirals and Captains"
+ RUS: "Адмиралы и капитаны"
+ SPA: "Almirantes y capitanes"
+ UKR: "Адмірали та капітани"
+ PTB: "Almirantes e Capitães"
+OfficersRuleTip:
+ Id: 5411
+ ENG: "Named admirals and captains lead the fleets of every empire from their flagships. Every empire, the AI's as well as yours, starts with an admiral."
+ RUS: "Именные адмиралы и капитаны командуют флотами всех империй со своих флагманов. Каждая империя, и ИИ, и ваша, начинает с одним адмиралом."
+ SPA: "Almirantes y capitanes con nombre dirigen las flotas de todos los imperios desde sus buques insignia. Cada imperio, tanto los de la IA como el tuyo, empieza con un almirante."
+ UKR: "Іменні адмірали та капітани командують флотами всіх імперій зі своїх флагманів. Кожна імперія, і ШІ, і ваша, починає з одним адміралом."
+ PTB: "Almirantes e capitães nomeados lideram as frotas de todos os impérios a partir de suas naus capitânias. Todo império, os da IA e o seu, começa com um almirante."
 SolarArray:
  Id: 12005
  ENG: "Solar Array"

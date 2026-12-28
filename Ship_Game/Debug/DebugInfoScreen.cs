@@ -150,6 +150,7 @@ public sealed partial class DebugInfoScreen : GameScreen
             DebugModes.MiningOps => new MiningOpsDebug(this),
             DebugModes.SalvageOps => new SalvageOpsDebug(this),
             DebugModes.KeptFleets => new KeptFleetsDebug(this),
+            DebugModes.Officers => new OfficersDebug(this),
             _ => null
         };
     }

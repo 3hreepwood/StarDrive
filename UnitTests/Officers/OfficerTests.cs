@@ -1,0 +1,249 @@
+using System.Linq;
+using System.Reflection;
+using Microsoft.VisualStudio.TestTools.UnitTesting;
+using SDUtils;
+using Ship_Game;
+using Ship_Game.AI.Tasks;
+using Ship_Game.Fleets;
+using Ship_Game.Officers;
+using Ship_Game.Ships;
+using Vector2 = SDGraphics.Vector2;
+
+namespace UnitTests.Officers;
+
+/// <summary>
+/// With the Admirals and Captains rule on, every empire starts with an admiral, and once a turn its free officers go to
+/// its strongest fleets that can have them: a fleet led by a warship, and for the AI one kept between tasks. A fleet
+/// split, merged or disbanded sends its officers back to the pool. With officers on, a warship leads a fleet before a
+/// larger troop ship. The officers survive a save and load, and an empire that joins another hands them on.
+/// </summary>
+[TestClass]
+public class OfficerTests : StarDriveTest
+{
+    const string Warship = "Terran-Prototype";
+    const string TroopShip = "Proton Troopship  Mk1";
+    const string BigTroopShip = "Neutron Troopship Mk1";
+    const string SmallWarship = "Corsair";
+    const string Carrier = "TEST_Heavy Carrier mk1";
+
+    public OfficerTests()
+    {
+        LoadStarterShips(Warship, TroopShip, BigTroopShip, SmallWarship, Carrier);
+        CreateUniverseAndPlayerEmpire();
+        UState.Objects.EnableParallelUpdate = false;
+        AddHomeWorldToEmpire(new Vector2(-400_000f), Enemy);
+        AddHomeWorldToEmpire(new Vector2(400_000f), Player);
+    }
+
+    void OfficersOn() => UState.P.EnableOfficers = true;
+
+    Fleet PlayerFleet(int key, params string[] designs)
+    {
+        Fleet fleet = Player.CreateFleet(key, null);
+        for (int i = 0; i < designs.Length; ++i)
+            fleet.AddShip(SpawnShip(designs[i], Player, new Vector2(1000f * key, 1000f * i)));
+        fleet.Update(FixedSimTime.Zero);
+        return fleet;
+    }
+
+    Fleet AIFleet(bool kept, int count)
+    {
+        var task = new MilitaryTask(AddDummyPlanet(new Vector2(300_000f)), Enemy, MilitaryTaskImportance.Normal);
+        var ships = new Array<Ship>();
+        for (int i = 0; i < count; ++i)
+            ships.Add(SpawnShip(Warship, Enemy, new Vector2(-300_000f, 1000f * i)));
+        typeof(MilitaryTask).GetMethod("CreateFleet", BindingFlags.Instance | BindingFlags.NonPublic, null,
+                                       new[] { typeof(Array<Ship>), typeof(string) }, null)!.Invoke(task, new object[] { ships, "Test Fleet" });
+        Fleet fleet = task.Fleet;
+        if (kept)
+            task.EndTask();
+        else
+            fleet.FleetTask = null; // a temporary force with its task gone counts toward no cap
+        fleet.Update(FixedSimTime.Zero);
+        return fleet;
+    }
+
+    [TestMethod]
+    public void WithTheRuleOffNoEmpireHasOfficers()
+    {
+        Fleet fleet = PlayerFleet(1, Warship);
+        EmpireOfficers.UpdateTurn(Player);
+        EmpireOfficers.UpdateTurn(Enemy);
+        Assert.IsNull(Player.Officers);
+        Assert.IsNull(Enemy.Officers);
+        Assert.IsNull(fleet.Admiral);
+    }
+
+    [TestMethod]
+    public void EveryEmpireStartsWithOneNamedAdmiral()
+    {
+        OfficersOn();
+        EmpireOfficers.UpdateTurn(Player);
+        EmpireOfficers.UpdateTurn(Enemy);
+        foreach (Empire empire in new[] { Player, Enemy })
+        {
+            AssertEqual(1, empire.Officers.All.Count, $"{empire.Name} has one officer");
+            Assert.AreEqual(OfficerRole.Admiral, empire.Officers.All[0].Role);
+            Assert.IsFalse(string.IsNullOrEmpty(empire.Officers.All[0].Name), "with a name");
+        }
+    }
+
+    [TestMethod]
+    public void TheAdmiralLeadsTheStrongestFleetLedByAWarship()
+    {
+        OfficersOn();
+        Fleet troops = PlayerFleet(1, TroopShip, TroopShip, TroopShip);
+        Assert.IsTrue(troops.Ships.All(s => !EmpireOfficers.IsWarship(s)),
+                      $"setup: no warship in the fleet: {string.Join(", ", troops.Ships.Select(s => $"{s.Name} {s.DesignRole} {s.DesignRoleType}"))}");
+        EmpireOfficers.UpdateTurn(Player);
+        Assert.IsNull(troops.Admiral, "a fleet with no warship has no officers, though the admiral is free");
+
+        Fleet small = PlayerFleet(2, Warship);
+        Fleet big = PlayerFleet(3, Warship, Warship);
+        EmpireOfficers.UpdateTurn(Player);
+        Assert.IsNull(small.Admiral);
+        Assert.AreSame(Player.Officers.All[0], big.Admiral, "the admiral leads the strongest fleet");
+    }
+
+    [TestMethod]
+    public void AFleetOfCarriersHasOfficers()
+    {
+        OfficersOn();
+        Fleet carriers = PlayerFleet(1, Carrier);
+        Assert.AreEqual(RoleType.WarSupport, carriers.Ships[0].DesignRoleType, "setup: a carrier is war support, not a warship");
+        EmpireOfficers.UpdateTurn(Player);
+        Assert.IsNotNull(carriers.Admiral, "a carrier fights, so its fleet has officers");
+    }
+
+    [TestMethod]
+    public void TheAILeadsAKeptFleetButNotATemporaryForce()
+    {
+        OfficersOn();
+        Fleet temporary = AIFleet(kept: false, count: 3);
+        EmpireOfficers.UpdateTurn(Enemy);
+        Assert.IsNull(temporary.Admiral, "a force broken up after its task has no officers");
+
+        Fleet kept = AIFleet(kept: true, count: 1);
+        EmpireOfficers.UpdateTurn(Enemy);
+        Assert.AreSame(Enemy.Officers.All[0], kept.Admiral, "a fleet kept between tasks has, though it is weaker");
+    }
+
+    [TestMethod]
+    public void ADisbandedFleetsAdmiralGoesToAnotherFleet()
+    {
+        OfficersOn();
+        Fleet first = PlayerFleet(1, Warship, Warship);
+        Fleet second = PlayerFleet(2, Warship);
+        EmpireOfficers.UpdateTurn(Player);
+        Assert.IsNotNull(first.Admiral, "setup: the stronger fleet has the admiral");
+
+        first.Reset(fleeIfOutmatched: false);
+        Assert.IsNull(first.Admiral, "a disbanded fleet sends its admiral back to the pool");
+        EmpireOfficers.UpdateTurn(Player);
+        Assert.AreSame(Player.Officers.All[0], second.Admiral, "and the next turn it leads another fleet");
+    }
+
+    [TestMethod]
+    public void ShipsMovedBetweenFleetsSendBothFleetsOfficersToThePool()
+    {
+        OfficersOn();
+        Fleet from = PlayerFleet(1, Warship, Warship);
+        Fleet to = PlayerFleet(2, Warship);
+        EmpireOfficers.UpdateTurn(Player);
+        Assert.IsNotNull(from.Admiral, "setup");
+
+        typeof(Ship_Game.UniverseScreen).GetMethod("AddShipsToFleet", BindingFlags.Instance | BindingFlags.NonPublic)!
+                                        .Invoke(Universe, new object[] { to, new[] { from.Ships[0] } });
+        Assert.IsNull(from.Admiral, "the fleet that lost a ship to another fleet");
+        Assert.IsNull(to.Admiral, "and the fleet that took it in");
+    }
+
+    [TestMethod]
+    public void AShipJoiningFromNoFleetKeepsTheOfficers()
+    {
+        OfficersOn();
+        Fleet fleet = PlayerFleet(1, Warship);
+        EmpireOfficers.UpdateTurn(Player);
+        Assert.IsNotNull(fleet.Admiral, "setup");
+
+        typeof(Ship_Game.UniverseScreen).GetMethod("AddShipsToFleet", BindingFlags.Instance | BindingFlags.NonPublic)!
+                                        .Invoke(Universe, new object[] { fleet, new[] { SpawnShip(Warship, Player, Vector2.Zero) } });
+        Assert.IsNotNull(fleet.Admiral);
+    }
+
+    [TestMethod]
+    public void AnAIMergeOrSplitSendsTheOfficersToThePool()
+    {
+        OfficersOn();
+        Fleet weaker = AIFleet(kept: true, count: 1);
+        Fleet stronger = AIFleet(kept: true, count: 2);
+        EmpireOfficers.UpdateTurn(Enemy);
+        Assert.IsNotNull(stronger.Admiral, "setup");
+
+        typeof(Fleet).GetMethod("JoinInto", BindingFlags.Instance | BindingFlags.NonPublic)!.Invoke(weaker, new object[] { stronger });
+        Assert.IsNull(stronger.Admiral, "the fleet another one merged into");
+    }
+
+    [TestMethod]
+    public void WithOfficersOnAWarshipLeadsTheFleetBeforeALargerTroopShip()
+    {
+        Fleet fleet = PlayerFleet(1, SmallWarship, BigTroopShip);
+        Ship warship = fleet.Ships.First(s => s.Name == SmallWarship);
+        Ship troops = fleet.Ships.First(s => s.Name == BigTroopShip);
+        Assert.IsTrue(troops.SurfaceArea > warship.SurfaceArea, "setup: the troop ship is the larger");
+        Assert.AreSame(troops, fleet.CommandShip, "setup: with officers off the largest ship leads");
+
+        OfficersOn();
+        fleet.Update(FixedSimTime.Zero);
+        Assert.AreSame(warship, fleet.CommandShip);
+    }
+
+    [TestMethod]
+    public void TheAdmiralStaysWhileTheWarshipFlagshipIsAwayResupplying()
+    {
+        OfficersOn();
+        Fleet fleet = PlayerFleet(1, SmallWarship, BigTroopShip);
+        EmpireOfficers.UpdateTurn(Player);
+        Assert.IsNotNull(fleet.Admiral, "setup");
+
+        Ship warship = fleet.Ships.First(s => s.Name == SmallWarship);
+        warship.AI.State = Ship_Game.AI.AIState.Resupply;
+        fleet.Update(FixedSimTime.Zero);
+        Assert.AreNotSame(warship, fleet.CommandShip, "setup: the troop ship leads while the warship resupplies");
+        EmpireOfficers.UpdateTurn(Player);
+        Assert.IsNotNull(fleet.Admiral, "a new flagship does not take the officers away");
+    }
+
+    [TestMethod]
+    public void TheOfficersSurviveASaveAndLoad()
+    {
+        OfficersOn();
+        EmpireOfficers.UpdateTurn(Player);
+        Fleet fleet = Player.CreateFleet(1, null); // a test save loads only fleets with no ships
+        fleet.Admiral = Player.Officers.All[0];
+        string name = fleet.Admiral.Name;
+        UState.StarDate = 1001f; // a game past its first turn loads without a capital
+
+        SavedGame save = Universe.Save("UnitTest.Officers", throwOnError: true);
+        Ship_Game.UniverseScreen loaded = LoadSave(save.SaveFile);
+        Empire player = loaded.UState.Player;
+        Assert.IsTrue(loaded.UState.P.EnableOfficers, "the rule is saved");
+        AssertEqual(1, player.Officers.All.Count);
+        Assert.AreEqual(name, player.GetFleetOrNull(1).Admiral?.Name, "the fleet keeps its admiral");
+        Assert.AreSame(player.Officers.All[0], player.GetFleetOrNull(1).Admiral, "the same officer as in the pool");
+    }
+
+    [TestMethod]
+    public void AnEmpireThatJoinsAnotherHandsOnItsOfficers()
+    {
+        OfficersOn();
+        EmpireOfficers.UpdateTurn(Player);
+        EmpireOfficers.UpdateTurn(Enemy);
+        Officer theirs = Enemy.Officers.All[0];
+
+        Player.AbsorbEmpire(Enemy);
+        Assert.IsTrue(Player.Officers.All.Contains(theirs), "the joining empire's admiral is in the pool");
+        AssertEqual(2, Player.Officers.All.Count);
+        AssertEqual(2, Player.Officers.All.Select(o => o.Id).Distinct().ToArray().Length, "with an id of its own");
+    }
+}

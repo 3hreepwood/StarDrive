@@ -91,7 +91,9 @@ public sealed class RuleOptionsScreen : GameScreen
         bool hullPlatesEnabled = GlobalStats.Defaults.EnableHullPlates;
         if (hullPlatesEnabled) // shown only while its Globals flag is on
             Checkbox(ftlRect.X + indent, ftlRect.Y + 25*11, () => P.HullPlates, title: GameText.HullPlatesExtension, tooltip: GameText.HullPlatesExtensionTip);
-        int slidersY = ftlRect.Y + (hullPlatesEnabled ? 300 : 275);
+        int officersRow = hullPlatesEnabled ? 12 : 11;
+        Checkbox(ftlRect.X + indent, ftlRect.Y + 25*officersRow, () => P.EnableOfficers, title: GameText.OfficersRule, tooltip: GameText.OfficersRuleTip);
+        int slidersY = ftlRect.Y + 25 + (hullPlatesEnabled ? 300 : 275);
 
         var mdRect = new Rectangle(ftlRect.X + indent+2, slidersY, 270, 50);
         CustomMineralDecay = SliderDecimal1(mdRect, GameText.MineralDecayRate, 0.2f, 3, P.CustomMineralDecay);

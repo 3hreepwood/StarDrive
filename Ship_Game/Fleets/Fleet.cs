@@ -74,6 +74,10 @@ namespace Ship_Game.Fleets
 
         [StarData] public FleetPatrol Patrol;
 
+        // the fleet's officers, null when it has none or officers are off
+        [StarData] public Officers.Officer Admiral;
+        [StarData] public Officers.Officer Captain;
+
         public bool HasPatrolPlan => Patrol != null;
 
         Ship LongestSensorShip;
@@ -3042,6 +3046,7 @@ namespace Ship_Game.Fleets
             DropFlankPlans();
             FlankPlansTask = null;
             Key = 0;
+            Officers.EmpireOfficers.Release(this);
         }
 
         /// <summary>
@@ -3243,6 +3248,8 @@ namespace Ship_Game.Fleets
             int totalWarpSurfaceAll = 0;
             int readyWarpSurfaceAll = 0;
             Ship commandShip = null;
+            Ship warship = null; // with officers on, the largest warship leads the fleet
+            bool preferWarships = Owner.Universe.P.EnableOfficers;
             var fleetTotals = new ShipAI.TargetParameterTotals();
 
             if (CommandShip?.Fleet != this || !CommandShip.CanTakeFleetMoveOrders())
@@ -3273,6 +3280,11 @@ namespace Ship_Game.Fleets
                     if (commandShip == null || commandShip.SurfaceArea < ship.SurfaceArea)
                         commandShip = ship;
                 }
+                if (preferWarships && ship.CanTakeFleetOrders && Officers.EmpireOfficers.IsWarship(ship)
+                    && (warship == null || warship.SurfaceArea < ship.SurfaceArea))
+                {
+                    warship = ship;
+                }
 
                 fleetTotals.AddTargetValue(ship);
 
@@ -3297,7 +3309,9 @@ namespace Ship_Game.Fleets
                 }
             }
 
-            if (commandShip != null)
+            if (warship != null && (CommandShip == null || !Officers.EmpireOfficers.IsWarship(CommandShip)))
+                SetCommandShip(warship);
+            else if (commandShip != null)
                 SetCommandShip(commandShip);
 
             // if the whole fleet is still catching up (e.g. freshly built), fall back to all ships

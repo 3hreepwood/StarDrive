@@ -120,6 +120,7 @@ public class GamePlayGlobals
     // setting this to true means upkeep depends on number of hull design slots
     [StarData] public bool UseUpkeepByHullSize;
     [StarData] public bool EnableRandomizedAIFleetSizes;
+    [StarData] public bool EnableOfficers; // the default of the Admirals and Captains rule in a new game
 
     // visual modifiers
     [StarData] public float SpaceportScale = 0.5f;

@@ -93,6 +93,9 @@ namespace Ship_Game
         // it gets special instructions, usually event based, for example Corsairs
         [StarData] public bool IsFaction;
 
+        // the empire's admirals and captains, null while officers are off
+        [StarData] public Ship_Game.Officers.EmpireOfficers Officers;
+
         // For Pirate Factions. This will allow the Empire to be pirates
         [StarData] public Pirates Pirates { get; private set; }
 
@@ -532,6 +535,7 @@ namespace Ship_Game
                 return;
 
             IsDefeated = true;
+            Officers = null; // an empire absorbed first has handed its officers on
             ClearInfluenceList();
             foreach (SolarSystem solarSystem in Universe.Systems)
                 solarSystem.OwnerList.Remove(this);
@@ -1258,6 +1262,7 @@ namespace Ship_Game
 
                 ShipsReadyForFleet = new FleetShips(this, AllFleetReadyShips());
                 AI.Update(); // Must be done before DoMoney and Take turn
+                Ship_Game.Officers.EmpireOfficers.UpdateTurn(this);
                 GovernPlanets(); // this does the governing after getting the budgets from UpdateAI when loading a game
                 DoMoney();
                 TryDisableInfluence();
@@ -2522,6 +2527,7 @@ namespace Ship_Game
             }
 
             AbsorbAllEnvPreferences(target);
+            Ship_Game.Officers.EmpireOfficers.TakeIn(this, target);
             var planets = target.GetPlanets();
             Planet[] absorbed = target.OwnedPlanets.ToArray();
             for (int i = planets.Count-1; i >= 0; i--)
