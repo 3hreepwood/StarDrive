@@ -66,6 +66,7 @@ namespace Ship_Game.Ships
         [StarData] public IShipDesign ShipData;
         [StarData] public int Kills;
         [StarData] public float Experience;
+        public float OfficerXpEarned; // the worth of its kills since its fleet last handed them to its officers
         public bool EnginesKnockedOut;
         public float InhibitionRadius;
         public bool IsPlatform;
@@ -1595,10 +1596,13 @@ namespace Ship_Game.Ships
             if (Loyalty == null)
                 return;
 
-            float exp   = killed.ExperienceShipIsWorth();
-            exp        += exp * Loyalty.data.ExperienceMod;
+            float worth = killed.ExperienceShipIsWorth();
+            Fleets.Fleet fleet = Fleet; // read once: kills come from parallel threads
+            float exp   = worth + worth * (Loyalty.data.ExperienceMod + (fleet?.OfficerXpBonus ?? 0f));
             Experience += exp;
             ConvertExperienceToLevel();
+            if (fleet != null)
+                OfficerXpEarned += worth;
 
             if (killed.Loyalty?.WeArePirates ?? false)
                 killed.Loyalty.Pirates.KillBaseReward(Loyalty, killed);

@@ -46,8 +46,12 @@ public class OfficersDebug : DebugPage
         foreach (Officer officer in officers)
         {
             Fleet led = fleets.Find(f => f.Admiral == officer);
-            Line($"Admiral {officer.Name}  rank {officer.Rank}  xp {officer.Experience:0}");
-            Line(led != null ? $"   {led.Name} ({led.Ships.Count} ships), flagship {led.CommandShip?.Name ?? "none"}" : "   in the pool");
+            string next = officer.Rank < EmpireOfficers.MaxRank ? $"/{EmpireOfficers.RankXp(officer.Rank + 1):0}" : " (top rank)";
+            Line($"Admiral {officer.Name}");
+            Line($"   rank {officer.Rank}  xp {officer.Experience:0}{next}");
+            Line(led != null ? $"   {led.Name} ({led.Ships.Count} ships), ships earn xp +{led.OfficerXpBonus * 100f:0}%" : "   in the pool");
+            if (led != null)
+                Line($"   flagship {led.CommandShip?.Name ?? "none"}");
         }
     }
 

@@ -121,6 +121,21 @@ public class GamePlayGlobals
     [StarData] public bool UseUpkeepByHullSize;
     [StarData] public bool EnableRandomizedAIFleetSizes;
     [StarData] public bool EnableOfficers; // the default of the Admirals rule in a new game
+    // admirals: the share of the experience a fleet's ships earn for kills that its admiral gains, the experience the
+    // admiral gains when the fleet leaves a battle, and more when that battle was in a system with one of our planets
+    [StarData] public float AdmiralKillXpShare = 0.5f;
+    [StarData] public float AdmiralBattleXp = 10f;
+    [StarData] public float AdmiralDefenceXp = 15f;
+    // the experience an admiral needs for ranks 2 to 5 (rank 1 at the start), and how many of an empire's admirals may
+    // hold rank 4 and rank 5
+    [StarData] public float AdmiralRank2Xp = 500f;
+    [StarData] public float AdmiralRank3Xp = 2000f;
+    [StarData] public float AdmiralRank4Xp = 6000f;
+    [StarData] public float AdmiralRank5Xp = 15000f;
+    [StarData] public int MaxAdmiralsRank4 = 2;
+    [StarData] public int MaxAdmiralsRank5 = 1;
+    // how much faster ships in an admiral's fleet earn experience per admiral rank (+10% at rank 1 to +50% at rank 5)
+    [StarData] public float AdmiralXpBonusPerRank = 0.1f;
 
     // visual modifiers
     [StarData] public float SpaceportScale = 0.5f;

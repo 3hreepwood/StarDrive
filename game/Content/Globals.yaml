@@ -68,7 +68,17 @@ Globals:
   EnableHullPlates: true # hull plates that ships lose in battle, on hulls whose models are cut into plates; mods do not inherit it and set it themselves
   AIUsesPlayerDesigns: true
   EnableRandomizedAIFleetSizes: false # Allows Ai to slightly alter fleet sizes within range specified in FleetBuildRatios.yaml
-  EnableOfficers: false # the default of the Admirals rule in a new game: named officers lead the empires' fleets
+  EnableOfficers: false # the default of the Admirals rule in a new game: named admirals lead the empires' fleets
+  AdmiralKillXpShare: 0.5 # the share of the experience a fleet's ships earn for kills that its admiral gains
+  AdmiralBattleXp: 10 # the experience a fleet's admiral gains when it leaves a battle of at least 10 seconds
+  AdmiralDefenceXp: 15 # and more when that battle was in a system with one of the empire's planets
+  AdmiralRank2Xp: 500 # the experience an admiral needs for ranks 2 to 5; rank 1 at the start
+  AdmiralRank3Xp: 2000
+  AdmiralRank4Xp: 6000
+  AdmiralRank5Xp: 15000
+  MaxAdmiralsRank4: 2 # how many of an empire's admirals may hold rank 4, and rank 5
+  MaxAdmiralsRank5: 1
+  AdmiralXpBonusPerRank: 0.1 # ships in an admiral's fleet earn experience this much faster per rank
 
   # visuals modifiers
   SpaceportScale: 0.5

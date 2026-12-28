@@ -304,6 +304,8 @@ public class OfficerTests : StarDriveTest
         AssertEqual(1, player.Officers.All.Count);
         Assert.AreEqual(name, after.Admiral?.Name, "the fleet keeps its admiral, without waiting for a turn");
         Assert.AreSame(player.Officers.All[0], after.Admiral, "the same officer as in the pool");
+        SimStep(player);
+        AssertEqual(EmpireOfficers.RankBonus(after.Admiral), after.OfficerXpBonus, "its ships' experience bonus is worked out again on the first step");
 
         // two turns of play after the load
         for (int step = 0; step < 2 * 60 * loaded.UState.P.TurnTimer; ++step)

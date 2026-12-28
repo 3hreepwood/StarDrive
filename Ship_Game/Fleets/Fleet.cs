@@ -77,6 +77,13 @@ namespace Ship_Game.Fleets
         // the fleet's admiral, null when it has none or officers are off
         [StarData] public Officers.Officer Admiral;
 
+        // how much faster its ships earn experience for its admiral's rank, worked out when either changes, after a load too
+        public float OfficerXpBonus;
+
+        // how long the fleet has been in its current battle; its admiral gains experience when it leaves one
+        float BattleSeconds;
+        const float BattleSecondsForXp = 10f;
+
         public bool HasPatrolPlan => Patrol != null;
 
         Ship LongestSensorShip;
@@ -3223,6 +3230,28 @@ namespace Ship_Game.Fleets
             node.ShipName = name;
         }
 
+        // its admiral gains part of its ships' kill experience, and more when it leaves a battle it fought for a while
+        void UpdateOfficerXp(float killXp, bool inBattle, FixedSimTime timeStep)
+        {
+            if (killXp > 0f)
+                Officers.EmpireOfficers.AddFleetXp(this, killXp * GlobalStats.Defaults.AdmiralKillXpShare);
+
+            if (inBattle)
+            {
+                BattleSeconds += timeStep.FixedTime;
+                return;
+            }
+            if (BattleSeconds >= BattleSecondsForXp)
+                Officers.EmpireOfficers.FleetLeftBattle(this, BattleSystemHasOurPlanet());
+            BattleSeconds = 0f;
+        }
+
+        bool BattleSystemHasOurPlanet()
+        {
+            SolarSystem system = CommandShip?.System ?? (Ships.Count > 0 ? Ships[0]?.System : null);
+            return system != null && system.PlanetList.Any(p => p.Owner == Owner);
+        }
+
         public void Update(FixedSimTime timeStep)
         {
             InFormationMove = false;
@@ -3250,6 +3279,8 @@ namespace Ship_Game.Fleets
             Ship commandShip = null;
             Ship warship = null; // with officers on, the largest warship leads the fleet
             bool preferWarships = Owner.Universe.P.EnableOfficers;
+            float officerXp = 0f; // the experience its ships earned for kills since the last update
+            bool inBattle = false;
             var fleetTotals = new ShipAI.TargetParameterTotals();
 
             if (CommandShip?.Fleet != this || !CommandShip.CanTakeFleetMoveOrders())
@@ -3287,6 +3318,9 @@ namespace Ship_Game.Fleets
                 }
 
                 fleetTotals.AddTargetValue(ship);
+                officerXp += ship.OfficerXpEarned;
+                ship.OfficerXpEarned = 0f;
+                inBattle |= ship.InCombat;
 
                 if (!InFormationMove)
                     InFormationMove = ship.AI.MovesInFormation;
@@ -3313,6 +3347,9 @@ namespace Ship_Game.Fleets
                 SetCommandShip(warship);
             else if (commandShip != null)
                 SetCommandShip(commandShip);
+
+            if (Admiral != null)
+                UpdateOfficerXp(officerXp, inBattle, timeStep);
 
             // if the whole fleet is still catching up (e.g. freshly built), fall back to all ships
             if (totalWarpSurface == 0)

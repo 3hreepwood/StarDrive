@@ -77,13 +77,82 @@ namespace Ship_Game.Officers
         public static void Release(Fleet fleet)
         {
             fleet.Admiral = null;
+            RefreshBonus(fleet);
             FleetChanged(fleet.Owner);
         }
 
-        // the highest ranked free admirals go to the strongest fleets without one
+        public const int MaxRank = 5;
+
+        // the experience an admiral needs for a rank; rank 1 at the start
+        public static float RankXp(int rank)
+        {
+            GamePlayGlobals g = GlobalStats.Defaults;
+            switch (rank)
+            {
+                case 2: return g.AdmiralRank2Xp;
+                case 3: return g.AdmiralRank3Xp;
+                case 4: return g.AdmiralRank4Xp;
+                case 5: return g.AdmiralRank5Xp;
+                default: return 0f;
+            }
+        }
+
+        // how much faster the ships of a fleet earn experience for an admiral of this rank leading it
+        public static float RankBonus(Officer admiral) => admiral == null ? 0f : admiral.Rank * GlobalStats.Defaults.AdmiralXpBonusPerRank;
+
+        // the fleet's experience bonus, worked out when its admiral or the admiral's rank changes
+        public static void RefreshBonus(Fleet fleet) => fleet.OfficerXpBonus = RankBonus(fleet.Admiral);
+
+        // the fleet's admiral gains this experience; the rank, and the fleet's bonus, follow
+        public static void AddFleetXp(Fleet fleet, float xp)
+        {
+            if (fleet.Admiral is { } admiral && xp > 0f && fleet.Owner.Officers is { } officers && officers.Gain(admiral, xp))
+                RefreshBonus(fleet);
+        }
+
+        // the fleet left a battle it fought for a while, more for one in a system with one of our planets
+        public static void FleetLeftBattle(Fleet fleet, bool defendedOurPlanet)
+        {
+            GamePlayGlobals g = GlobalStats.Defaults;
+            AddFleetXp(fleet, g.AdmiralBattleXp + (defendedOurPlanet ? g.AdmiralDefenceXp : 0f));
+        }
+
+        bool Gain(Officer admiral, float xp)
+        {
+            admiral.Experience += xp;
+            bool promoted = false;
+            while (admiral.Rank < MaxRank && admiral.Experience >= RankXp(admiral.Rank + 1) && RoomAtRank(admiral.Rank + 1))
+            {
+                ++admiral.Rank;
+                promoted = true;
+            }
+            return promoted;
+        }
+
+        // ranks 4 and 5 are held by at most as many of the empire's admirals as Globals allows
+        bool RoomAtRank(int rank)
+        {
+            GamePlayGlobals g = GlobalStats.Defaults;
+            int cap = rank == 4 ? g.MaxAdmiralsRank4 : rank == 5 ? g.MaxAdmiralsRank5 : int.MaxValue;
+            int holding = 0;
+            for (int i = 0; i < All.Count; ++i)
+                if (All[i].Rank == rank)
+                    ++holding;
+            return holding < cap;
+        }
+
+        // the free admirals to the fleets that need them, then every fleet's bonus for its admiral
         void Assign(Empire empire)
         {
             Changed = false;
+            GiveOutAdmirals(empire);
+            foreach (Fleet fleet in empire.ActiveFleets)
+                RefreshBonus(fleet);
+        }
+
+        // the highest ranked free admirals go to the strongest fleets without one
+        void GiveOutAdmirals(Empire empire)
+        {
             var leading = new HashSet<Officer>();
             var needAdmiral = new Array<Fleet>();
             foreach (Fleet fleet in empire.ActiveFleets)
