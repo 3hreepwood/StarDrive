@@ -190,6 +190,8 @@ public sealed partial class Empire
         if (FleetUpdateTimer < 0f)
             FleetUpdateTimer = 5f;
 
+        Ship_Game.Officers.EmpireOfficers.UpdateStep(this);
+
         // the UI thread also writes the player's fleets, so only AI fleets are pruned on the sim thread
         if (!isPlayer)
             RemoveResetFleets();

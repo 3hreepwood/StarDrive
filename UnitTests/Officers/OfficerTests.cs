@@ -158,6 +158,54 @@ public class OfficerTests : StarDriveTest
         Assert.IsNull(to.Admiral, "and the fleet that took it in");
     }
 
+    // the empire's fleet update, which runs every sim step
+    void SimStep(Empire empire) => typeof(Empire).GetMethod("UpdateFleets", BindingFlags.Instance | BindingFlags.NonPublic)!
+                                                .Invoke(empire, new object[] { TestSimStep });
+
+    [TestMethod]
+    public void AFleetMadeWithTheFleetKeysGetsItsAdmiralWithoutWaitingForATurn()
+    {
+        OfficersOn();
+        EmpireOfficers.UpdateTurn(Player); // the empire's first turn, before the fleet is made
+        AssertEqual(1, Player.Officers.All.Count, "setup: the first admiral, in the pool");
+
+        Ship[] ships = { SpawnShip(Warship, Player, Vector2.Zero), SpawnShip(Warship, Player, new Vector2(0f, 1000f)) };
+        var fleet = (Fleet)typeof(Ship_Game.UniverseScreen).GetMethod("CreateNewFleet", BindingFlags.Instance | BindingFlags.NonPublic,
+                        null, new[] { typeof(int), typeof(System.Collections.Generic.IReadOnlyList<Ship>) }, null)!
+                        .Invoke(Universe, new object[] { 1, ships });
+        SimStep(Player);
+        Assert.AreSame(Player.Officers.All[0], fleet.Admiral, "the next sim step gives it the admiral, so a save made at once keeps it");
+    }
+
+    [TestMethod]
+    public void AnOfficersNameComesFromTheNamesFileOfItsRacesShipType()
+    {
+        string shipType = Player.data.Traits.ShipType;
+        try
+        {
+            Player.data.Traits.ShipType = "Cordrazine";
+            Assert.AreEqual("NameGenerators/spynames_Cordrazine.txt", EmpireOfficers.NameFile(Player), "the race's spy names, as its spies have");
+            Player.data.Traits.ShipType = "ZzNoNamesFile";
+            Assert.AreEqual("NameGenerators/spynames_Humans.txt", EmpireOfficers.NameFile(Player), "else the base game's human spy names");
+        }
+        finally
+        {
+            Player.data.Traits.ShipType = shipType;
+        }
+    }
+
+    [TestMethod]
+    public void ADefeatedEmpireGetsNoNewAdmiral()
+    {
+        OfficersOn();
+        EmpireOfficers.UpdateTurn(Enemy);
+        Enemy.SetAsDefeated();
+        Assert.IsNull(Enemy.Officers, "setup: its officers are gone");
+        SimStep(Enemy);
+        EmpireOfficers.UpdateTurn(Enemy);
+        Assert.IsNull(Enemy.Officers, "and its fleets' update makes it no new one");
+    }
+
     [TestMethod]
     public void AShipJoiningFromNoFleetKeepsTheOfficers()
     {
@@ -217,20 +265,56 @@ public class OfficerTests : StarDriveTest
     [TestMethod]
     public void TheOfficersSurviveASaveAndLoad()
     {
-        OfficersOn();
+        AssertAFleetAndItsAdmiralSurviveASaveAndLoad(officersOn: true);
+    }
+
+    [TestMethod]
+    public void AFleetSurvivesASaveAndLoadWithOfficersOff()
+    {
+        AssertAFleetAndItsAdmiralSurviveASaveAndLoad(officersOn: false);
+    }
+
+    // ships made as in play, not test ships, which a load sets up after the fleets that hold them
+    void AssertAFleetAndItsAdmiralSurviveASaveAndLoad(bool officersOn)
+    {
+        UState.P.EnableOfficers = officersOn;
+        var ships = new Ship[2];
+        for (int i = 0; i < ships.Length; ++i)
+            ships[i] = Ship.CreateShipAtPoint(UState, Warship, Player, new Vector2(1000f, 1000f * i));
+        RunObjectsSim(TestSimStep);
+        var fleet = (Fleet)typeof(Ship_Game.UniverseScreen).GetMethod("CreateNewFleet", BindingFlags.Instance | BindingFlags.NonPublic,
+                        null, new[] { typeof(int), typeof(System.Collections.Generic.IReadOnlyList<Ship>) }, null)!
+                        .Invoke(Universe, new object[] { 1, ships }); // as the fleet keys make it
         EmpireOfficers.UpdateTurn(Player);
-        Fleet fleet = Player.CreateFleet(1, null); // a test save loads only fleets with no ships
-        fleet.Admiral = Player.Officers.All[0];
-        string name = fleet.Admiral.Name;
+        if (officersOn)
+            Assert.IsNotNull(fleet.Admiral, "setup: the fleet has the admiral");
+        string name = fleet.Admiral?.Name;
         UState.StarDate = 1001f; // a game past its first turn loads without a capital
 
         SavedGame save = Universe.Save("UnitTest.Officers", throwOnError: true);
         Ship_Game.UniverseScreen loaded = LoadSave(save.SaveFile);
         Empire player = loaded.UState.Player;
-        Assert.IsTrue(loaded.UState.P.EnableOfficers, "the rule is saved");
+        Fleet after = player.GetFleetOrNull(1);
+        Assert.IsNotNull(after, "the fleet is there after the load");
+        AssertEqual(2, after.Ships.Count, "with its ships");
+        Assert.IsTrue(after.Ships.All(s => s.Fleet == after), "which know their fleet");
+        Assert.AreEqual(officersOn, loaded.UState.P.EnableOfficers, "the rule is saved");
+        if (!officersOn)
+            return;
+
         AssertEqual(1, player.Officers.All.Count);
-        Assert.AreEqual(name, player.GetFleetOrNull(1).Admiral?.Name, "the fleet keeps its admiral");
-        Assert.AreSame(player.Officers.All[0], player.GetFleetOrNull(1).Admiral, "the same officer as in the pool");
+        Assert.AreEqual(name, after.Admiral?.Name, "the fleet keeps its admiral, without waiting for a turn");
+        Assert.AreSame(player.Officers.All[0], after.Admiral, "the same officer as in the pool");
+
+        // two turns of play after the load
+        for (int step = 0; step < 2 * 60 * loaded.UState.P.TurnTimer; ++step)
+        {
+            loaded.UState.Objects.Update(TestSimStep);
+            foreach (Empire e in loaded.UState.Empires)
+                e.Update(loaded.UState, TestSimStep);
+        }
+        AssertEqual(2, after.Ships.Count, "the fleet keeps its ships as the game runs");
+        Assert.AreSame(player.Officers.All[0], after.Admiral, "and its admiral");
     }
 
     [TestMethod]

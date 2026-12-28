@@ -14,22 +14,43 @@ namespace Ship_Game.Officers
         [StarData] public readonly Array<Officer> All = new();
         [StarData] int NextId = 1;
 
-        // officers lead an empire's fleets under the rule, except the Remnant's and rebels'
-        public static bool Serve(Empire empire)
-            => empire.Universe.P.EnableOfficers && !empire.WeAreRemnants && !empire.data.IsRebelFaction;
+        // a fleet was formed, changed or released officers since they were last given out; true after a load
+        bool Changed = true;
 
-        // once a turn: the empire's first admiral, then every free officer to the fleet that needs one most
+        // officers lead an empire's fleets under the rule, except the Remnant's, rebels' and a defeated empire's
+        public static bool Serve(Empire empire)
+            => empire.Universe.P.EnableOfficers && !empire.WeAreRemnants && !empire.data.IsRebelFaction && !empire.IsDefeated;
+
+        // once a turn: every free officer to the fleet that needs one most
         public static void UpdateTurn(Empire empire)
         {
-            if (!Serve(empire))
-                return;
+            if (Serve(empire))
+                Of(empire).Assign(empire);
+        }
 
+        // every sim step, on the sim thread: the officers are given out as soon as a fleet changes, not a turn later
+        public static void UpdateStep(Empire empire)
+        {
+            if (Serve(empire) && Of(empire) is { Changed: true } officers)
+                officers.Assign(empire);
+        }
+
+        // a fleet of the empire gained a ship or let its officers go, so they are given out again
+        public static void FleetChanged(Empire empire)
+        {
+            if (empire?.Officers is { } officers)
+                officers.Changed = true;
+        }
+
+        // the empire's officers; the first time, with its first admiral
+        static EmpireOfficers Of(Empire empire)
+        {
             if (empire.Officers == null)
             {
                 empire.Officers = new();
                 empire.Officers.Recruit(empire, OfficerRole.Admiral);
             }
-            empire.Officers.Assign(empire);
+            return empire.Officers;
         }
 
         public Officer Recruit(Empire empire, OfficerRole role)
@@ -56,10 +77,12 @@ namespace Ship_Game.Officers
         {
             fleet.Admiral = null;
             fleet.Captain = null;
+            FleetChanged(fleet.Owner);
         }
 
         void Assign(Empire empire)
         {
+            Changed = false;
             var leading = new HashSet<Officer>();
             var needAdmiral = new Array<Fleet>();
             var needCaptain = new Array<Fleet>();
@@ -67,7 +90,8 @@ namespace Ship_Game.Officers
             {
                 if (!Qualifies(fleet))
                 {
-                    Release(fleet);
+                    fleet.Admiral = null;
+                    fleet.Captain = null;
                     continue;
                 }
                 if (fleet.Admiral != null) leading.Add(fleet.Admiral); else needAdmiral.Add(fleet);
@@ -116,11 +140,21 @@ namespace Ship_Game.Officers
             joining.Officers = null;
         }
 
-        // a name from the race's officer names, else its spy names; another officer of the empire never has it
+        // the names file of the race's ship type, mod first, as spies have theirs: its officer names, else its spy names,
+        // else the base game's human spy names
+        public static string NameFile(Empire empire)
+        {
+            string shipType = empire.data.Traits.ShipType;
+            foreach (string file in new[] { $"NameGenerators/officernames_{shipType}.txt", $"NameGenerators/spynames_{shipType}.txt" })
+                if (ResourceManager.GetModOrVanillaFile(file) != null)
+                    return file;
+            return "NameGenerators/spynames_Humans.txt";
+        }
+
+        // a name from the race's names file; another officer of the empire never has it
         string NewName(Empire empire)
         {
-            MarkovNameGenerator names = ResourceManager.GetNameGenerator($"NameGenerators/officernames_{empire.data.PortraitName}.txt")
-                                     ?? ResourceManager.GetRandomNames(empire);
+            MarkovNameGenerator names = ResourceManager.GetNameGenerator(NameFile(empire));
             string name = names?.NextName ?? "";
             for (int i = 0; i < 10 && name.NotEmpty() && All.Any(o => o.Name == name); ++i)
                 name = names.NextName;

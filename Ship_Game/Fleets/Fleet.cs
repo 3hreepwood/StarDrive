@@ -198,6 +198,7 @@ namespace Ship_Game.Fleets
             }
 
             LongestSensorShip = null; // a ship that joins may see farther
+            Officers.EmpireOfficers.FleetChanged(Owner);
             UpdateOurFleetShip(newShip);
 
             SortIntoFlanks(newShip, TotalFleetAttributes.GetAveragedValues());

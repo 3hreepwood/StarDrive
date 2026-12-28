@@ -37,17 +37,32 @@ public class OfficersDebug : DebugPage
 
     void DrawEmpire(Empire e, int column)
     {
-        Text.SetCursor(Parent.Win.X + 10 + 255 * column, Parent.Win.Y + 95, e.EmpireColor);
+        Text.SetCursor(Parent.Win.X + 10 + ColumnWidth * column, Parent.Win.Y + 95, e.EmpireColor);
         Officer[] officers = e.Officers.All.ToArray(); // read once: the sim thread changes it
         Fleet[] fleets = e.ActiveFleets.ToArrayList().ToArray();
-        Text.String(e.data.Traits.Name);
-        Text.String($"Officers: {officers.Length}   Fleets: {fleets.Length}");
+        Line(e.data.Traits.Name);
+        Line($"Officers: {officers.Length}   Fleets: {fleets.Length}");
 
         foreach (Officer officer in officers)
         {
             Fleet led = fleets.Find(f => f.Admiral == officer || f.Captain == officer);
-            Text.String($"{officer.Role} {officer.Name}  rank {officer.Rank}  xp {officer.Experience:0}");
-            Text.String(led != null ? $"   {led.Name}, flagship {led.CommandShip?.Name ?? "none"}" : "   in the pool");
+            Line($"{officer.Role} {officer.Name}  rank {officer.Rank}  xp {officer.Experience:0}");
+            Line(led != null ? $"   {led.Name} ({led.Ships.Count} ships), flagship {led.CommandShip?.Name ?? "none"}" : "   in the pool");
         }
+    }
+
+    const int ColumnWidth = 255;
+
+    // a line cut to the column's width, so a long name does not run into the next column
+    void Line(string text)
+    {
+        float room = ColumnWidth - 10;
+        if (Text.Font.TextWidth(text) > room)
+        {
+            while (text.Length > 1 && Text.Font.TextWidth(text + "...") > room)
+                text = text.Substring(0, text.Length - 1);
+            text += "...";
+        }
+        Text.String(text);
     }
 }
