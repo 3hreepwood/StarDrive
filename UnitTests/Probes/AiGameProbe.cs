@@ -27,7 +27,8 @@ namespace UnitTests.Probes;
 ///   PROBE_GALAXY (Medium), PROBE_DIFFICULTY (Brutal)
 /// PROBE_MODE=run: PROBE_ARM (base, new, ...: starts every file name), PROBE_OUT (folder), PROBE_SAVES (folder) or
 ///   PROBE_SAVE (file), PROBE_ONLY (galaxy names, comma separated), PROBE_TURNS (1500), PROBE_FPS (20 sim steps per
-///   game second), PROBE_SAMPLE (10 turns), PROBE_LIMIT (900 wall seconds per game, 0 for none), PROBE_REPEAT (1)
+///   game second), PROBE_SAMPLE (10 turns), PROBE_LIMIT (900 wall seconds per game, 0 for none), PROBE_REPEAT (1),
+///   PROBE_OFFICERS (1 turns the Admirals rule on in the loaded game and writes officers.tsv at each sample)
 ///   Files: summary.tsv, samples.tsv, progress.tsv, errors.tsv and warnings.tsv (each distinct message and its count)
 /// Both: PROBE_MOD (folder under game/Mods; unset for the base game), PROBE_THREADS (4)
 /// </summary>
@@ -208,6 +209,31 @@ public class AiGameProbe : StarDriveTest
             w.Write($"{arm}\t{galaxy}\t{kv.Value}\t{OneLine(kv.Key)}\r\n");
     }
 
+    // each AI empire's admirals: how many, how many lead a fleet, how many fleets could have one, the top rank and experience
+    static void WriteOfficers(RunSettings run, string galaxy, int turn, UniverseState u)
+    {
+        foreach (Empire e in u.Empires)
+        {
+            if (e.isPlayer || e.IsDefeated)
+                continue;
+            int admirals = e.Officers?.All.Count ?? 0, leading = 0, qualifying = 0, topRank = 0;
+            float topXp = 0f;
+            foreach (Fleet f in e.ActiveFleets)
+            {
+                if (Ship_Game.Officers.EmpireOfficers.Qualifies(f)) ++qualifying;
+                if (f.Admiral != null) ++leading;
+            }
+            if (e.Officers != null)
+                foreach (Ship_Game.Officers.Officer o in e.Officers.All)
+                {
+                    topRank = Math.Max(topRank, o.Rank);
+                    topXp = Math.Max(topXp, o.Experience);
+                }
+            Append(run.PathOf("officers.tsv"), "arm\tgalaxy\tturn\tempire\tadmirals\tleading\tqualifying_fleets\tactive_fleets\ttop_rank\ttop_xp",
+                   $"{run.Arm}\t{galaxy}\t{turn}\t{e.Name}\t{admirals}\t{leading}\t{qualifying}\t{e.ActiveFleets.ToArrayList().Count}\t{topRank}\t{F(topXp)}");
+        }
+    }
+
     static void Append(string path, string header, string line)
     {
         bool isNew = !File.Exists(path);
@@ -232,6 +258,9 @@ public class AiGameProbe : StarDriveTest
         {
             UniverseState u = us.UState;
             u.CanShowDiplomacyScreen = false;
+            bool officers = EnvInt("PROBE_OFFICERS", 0) == 1;
+            if (officers)
+                u.P.EnableOfficers = true;
             var tracker = new GameTracker(u);
             var step = new FixedSimTime(1f / run.Fps);
             float start = u.StarDate;
@@ -251,7 +280,11 @@ public class AiGameProbe : StarDriveTest
                     lastTurn = turn;
                     tracker.OnTurn(turn);
                     if (turn % run.SampleEvery == 0)
+                    {
                         tracker.WriteSamples(run, galaxy, turn, u.StarDate, wall.Elapsed.TotalSeconds);
+                        if (officers)
+                            WriteOfficers(run, galaxy, turn, u);
+                    }
                     if (turn % 50 == 0)
                         Append(run.PathOf("progress.tsv"), "arm\tgalaxy\tturn\twall_s\tships_in_universe\tai_warships",
                             $"{run.Arm}\t{galaxy}\t{turn}\t{F(wall.Elapsed.TotalSeconds)}\t{u.Objects.NumShips}\t{tracker.TotalWarships}");
