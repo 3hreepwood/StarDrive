@@ -1,0 +1,245 @@
+using Microsoft.VisualStudio.TestTools.UnitTesting;
+using Ship_Game;
+using Ship_Game.AI.Tasks;
+using Ship_Game.Fleets;
+using Ship_Game.Officers;
+using Ship_Game.Ships;
+using Vector2 = SDGraphics.Vector2;
+
+namespace UnitTests.Officers;
+
+/// <summary>
+/// The same rule for the player and the AI: the best free admirals go to the most important fleets (a fleet on a task
+/// first, then the stronger), and a free admiral at least AdmiralSwapRankGap ranks above the admiral of a fleet takes it
+/// over once that admiral has led it AdmiralSwapCooldownTurns, unless the player locked that admiral. When a flagship is
+/// destroyed or captured its admiral is away AdmiralLostTurns and the next free admiral takes the fleet at once; a
+/// flagship scrapped or refitted leaves its fleet first and takes no admiral with it.
+/// </summary>
+[TestClass]
+public class OfficerAssignmentTests : StarDriveTest
+{
+    const string Warship = "Terran-Prototype";
+
+    public OfficerAssignmentTests()
+    {
+        LoadStarterShips(Warship);
+        CreateUniverseAndPlayerEmpire();
+        UState.Objects.EnableParallelUpdate = false;
+        AddHomeWorldToEmpire(new Vector2(400_000f), Player);
+        AddHomeWorldToEmpire(new Vector2(-400_000f), Enemy);
+        UState.P.EnableOfficers = true;
+    }
+
+    GamePlayGlobals G => GlobalStats.Defaults;
+
+    Fleet PlayerFleet(int key, int ships)
+    {
+        Fleet fleet = Player.CreateFleet(key, null);
+        for (int i = 0; i < ships; ++i)
+            fleet.AddShip(SpawnShip(Warship, Player, new Vector2(20_000f * key, 1000f * i)));
+        fleet.Update(FixedSimTime.Zero);
+        return fleet;
+    }
+
+    // the empire's admirals, of these ranks, all free: none is given a fleet before the others are made
+    Officer[] Admirals(params int[] ranks)
+    {
+        Player.Officers = new EmpireOfficers();
+        var all = new Officer[ranks.Length];
+        for (int i = 0; i < ranks.Length; ++i)
+        {
+            all[i] = Player.Officers.Recruit(Player);
+            all[i].Rank = ranks[i];
+        }
+        return all;
+    }
+
+    void Turns(int turns) => UState.StarDate += turns * 0.1f;
+
+    [TestMethod]
+    public void TheHigherRankLeadsTheMoreImportantFleet()
+    {
+        Fleet small = PlayerFleet(1, 1);
+        Fleet big = PlayerFleet(2, 3);
+        Officer[] a = Admirals(1, 3);
+        EmpireOfficers.UpdateTurn(Player);
+        Assert.AreSame(a[1], big.Admiral, "rank 3 leads the strongest fleet");
+        Assert.AreSame(a[0], small.Admiral, "rank 1 the other");
+        AssertEqual(1, big.OfficerImportanceRank, "the debug page reads the fleet's place");
+    }
+
+    [TestMethod]
+    public void AFleetOnATaskComesBeforeAStrongerOneWithout()
+    {
+        Fleet onTask = PlayerFleet(1, 1);
+        Fleet big = PlayerFleet(2, 3);
+        onTask.FleetTask = new MilitaryTask(AddDummyPlanet(new Vector2(200_000f)), Player, MilitaryTaskImportance.Normal);
+        Admirals(1);
+        EmpireOfficers.UpdateTurn(Player);
+        Assert.IsNotNull(onTask.Admiral, "the only admiral goes to the fleet on a task");
+        Assert.IsNull(big.Admiral);
+    }
+
+    [TestMethod]
+    public void AFreeAdmiralOfAHigherRankTakesOverOnceTheCooldownHasPassed()
+    {
+        Fleet fleet = PlayerFleet(1, 2);
+        Officer first = Admirals(1)[0];
+        EmpireOfficers.UpdateTurn(Player);
+        Assert.AreSame(first, fleet.Admiral, "setup");
+
+        Officer better = Player.Officers.Recruit(Player);
+        better.Rank = 3;
+        Turns(G.AdmiralSwapCooldownTurns - 1);
+        EmpireOfficers.UpdateTurn(Player);
+        Assert.AreSame(first, fleet.Admiral, "within the cooldown the admiral stays");
+
+        Turns(1);
+        EmpireOfficers.UpdateTurn(Player);
+        Assert.AreSame(better, fleet.Admiral, "after it, the higher rank takes over");
+        AssertEqual(0.3f, fleet.OfficerXpBonus, "with its bonus");
+    }
+
+    [TestMethod]
+    public void AFreeAdmiralLessThanTheRankGapAboveTakesNothing()
+    {
+        int gap = G.AdmiralSwapRankGap;
+        try
+        {
+            G.AdmiralSwapRankGap = 2;
+            Fleet fleet = PlayerFleet(1, 2);
+            Officer first = Admirals(1)[0];
+            EmpireOfficers.UpdateTurn(Player);
+            Officer better = Player.Officers.Recruit(Player);
+            better.Rank = 2;
+            Turns(G.AdmiralSwapCooldownTurns);
+            EmpireOfficers.UpdateTurn(Player);
+            Assert.AreSame(first, fleet.Admiral, "one rank above is under the gap");
+
+            better.Rank = 3;
+            EmpireOfficers.UpdateTurn(Player);
+            Assert.AreSame(better, fleet.Admiral, "two ranks above takes over");
+        }
+        finally
+        {
+            G.AdmiralSwapRankGap = gap;
+        }
+    }
+
+    [TestMethod]
+    public void ALockedAdmiralIsNeverMovedAutomatically()
+    {
+        Fleet fleet = PlayerFleet(1, 2);
+        Officer first = Admirals(1)[0];
+        EmpireOfficers.UpdateTurn(Player);
+        EmpireOfficers.SetLocked(fleet, true);
+
+        Officer better = Player.Officers.Recruit(Player);
+        better.Rank = 5;
+        Turns(G.AdmiralSwapCooldownTurns);
+        EmpireOfficers.UpdateTurn(Player);
+        Assert.AreSame(first, fleet.Admiral, "a locked admiral is not swapped");
+
+        EmpireOfficers.Release(fleet); // as a split or a merge does
+        EmpireOfficers.UpdateTurn(Player);
+        Assert.AreSame(first, fleet.Admiral, "and stays through a split or merge");
+
+        EmpireOfficers.SetLocked(fleet, false);
+        EmpireOfficers.UpdateTurn(Player);
+        Assert.AreSame(better, fleet.Admiral, "unlocked, it can be swapped");
+        Assert.IsFalse(first.Locked);
+    }
+
+    [TestMethod]
+    public void ADisbandedFleetLetsItsLockedAdmiralGo()
+    {
+        Fleet fleet = PlayerFleet(1, 2);
+        Officer first = Admirals(1)[0];
+        EmpireOfficers.UpdateTurn(Player);
+        EmpireOfficers.SetLocked(fleet, true);
+        fleet.Reset(fleeIfOutmatched: false);
+        Assert.IsNull(fleet.Admiral);
+        Assert.IsFalse(first.Locked, "a lock is to one fleet");
+    }
+
+    // the fleet's admiral loses its flagship by this; the second admiral is free
+    (Fleet Fleet, Officer Lost, Officer Next) LoseTheFlagship(System.Action<Ship, Fleet> lose)
+    {
+        Fleet fleet = PlayerFleet(1, 2);
+        Officer[] a = Admirals(2, 1);
+        EmpireOfficers.UpdateTurn(Player);
+        Assert.AreSame(a[0], fleet.Admiral, "setup: rank 2 leads");
+        Ship flagship = fleet.CommandShip;
+        Assert.IsNotNull(flagship, "setup: the fleet has a flagship");
+        lose(flagship, fleet);
+        fleet.Update(FixedSimTime.Zero);
+        EmpireOfficers.UpdateStep(Player); // the next sim step
+        return (fleet, a[0], a[1]);
+    }
+
+    [TestMethod]
+    public void ADestroyedFlagshipSendsTheAdmiralAwayAndTheNextFreeOneTakesTheFleetAtOnce()
+    {
+        (Fleet fleet, Officer lost, Officer next) = LoseTheFlagship((ship, _) => ship.InstantKill());
+        Assert.AreSame(next, fleet.Admiral, "the next free admiral takes the fleet on the next sim step");
+        Assert.IsFalse(EmpireOfficers.IsAvailable(lost, UState.StarDate), "the admiral of the lost flagship is away");
+
+        Turns(G.AdmiralLostTurns);
+        Assert.IsTrue(EmpireOfficers.IsAvailable(lost, UState.StarDate), "and back after AdmiralLostTurns");
+    }
+
+    [TestMethod]
+    public void AFleetWithNoFreeAdmiralGetsTheAwayOneBackOnTheStepItReturns()
+    {
+        Fleet fleet = PlayerFleet(1, 2);
+        Officer only = Admirals(1)[0];
+        EmpireOfficers.UpdateTurn(Player);
+        fleet.CommandShip.InstantKill();
+        fleet.Update(FixedSimTime.Zero);
+        EmpireOfficers.UpdateStep(Player);
+        Assert.IsNull(fleet.Admiral, "no admiral is free, so the fleet has none");
+
+        Turns(G.AdmiralLostTurns - 1);
+        EmpireOfficers.UpdateStep(Player);
+        Assert.IsNull(fleet.Admiral, "the admiral is still away");
+        Turns(1);
+        EmpireOfficers.UpdateStep(Player);
+        Assert.AreSame(only, fleet.Admiral, "back, it takes the fleet on that sim step, not a turn later");
+    }
+
+    [TestMethod]
+    public void AFlagshipRemovedFromTheUniverseBeforeTheFleetsUpdateIsLostToo()
+    {
+        (Fleet fleet, Officer lost, _) = LoseTheFlagship((ship, _) =>
+        {
+            ship.InstantKill();
+            ship.RemoveFromPoolAndFleet(clearOrders: false); // as the removal of a dead ship does
+        });
+        Assert.IsFalse(EmpireOfficers.IsAvailable(lost, UState.StarDate));
+        Assert.AreNotSame(lost, fleet.Admiral);
+    }
+
+    [TestMethod]
+    public void ACapturedFlagshipSendsTheAdmiralAway()
+    {
+        (Fleet fleet, Officer lost, Officer next) = LoseTheFlagship((ship, _) =>
+        {
+            ship.LoyaltyChangeFromBoarding(Enemy, addNotification: false);
+            RunObjectsSim(TestSimStep);
+            Assert.AreSame(Enemy, ship.Loyalty, "setup: boarded");
+        });
+        Assert.IsFalse(EmpireOfficers.IsAvailable(lost, UState.StarDate));
+        Assert.AreSame(next, fleet.Admiral);
+    }
+
+    [TestMethod]
+    public void AFlagshipThatLeavesTheFleetToBeScrappedTakesNoAdmiralWithIt()
+    {
+        (_, Officer admiral, _) = LoseTheFlagship((ship, _) =>
+        {
+            ship.RemoveFromPoolAndFleet(clearOrders: false); // leaves its fleet first, as scrapping does
+            ship.QueueTotalRemoval(); // then is gone, with no fleet update between (scrapped with no planet to go to)
+        });
+        Assert.IsTrue(EmpireOfficers.IsAvailable(admiral, UState.StarDate), "the admiral was not on a lost flagship");
+    }
+}

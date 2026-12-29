@@ -80,6 +80,11 @@ namespace Ship_Game.Fleets
         // how much faster its ships earn experience for its admiral's rank, worked out when either changes, after a load too
         public float OfficerXpBonus;
 
+        // its place among the empire's fleets that can have an admiral, 1 the most important, and that importance, as last
+        // worked out when the admirals were given out (0 when it cannot have one); the debug page shows why it has its admiral
+        public int OfficerImportanceRank;
+        public float OfficerImportance;
+
         // how long the fleet has been in its current battle; its admiral gains experience when it leaves one
         float BattleSeconds;
         const float BattleSecondsForXp = 10f;
@@ -2993,6 +2998,8 @@ namespace Ship_Game.Fleets
                 return false;
             }
 
+            if (ship == CommandShip)
+                CheckFlagshipLost(); // a destroyed flagship removed from the universe before the fleet's next update
             RemoveFromAllSquads(ship);
             bool removed = Ships.RemoveRef(ship);
             if (LongestSensorShip == ship)
@@ -3053,7 +3060,8 @@ namespace Ship_Game.Fleets
             DropFlankPlans();
             FlankPlansTask = null;
             Key = 0;
-            Officers.EmpireOfficers.Release(this);
+            CheckFlagshipLost(); // the last ship, its flagship, was destroyed or captured
+            Officers.EmpireOfficers.Release(this, evenLocked: true);
         }
 
         /// <summary>
@@ -3230,6 +3238,19 @@ namespace Ship_Game.Fleets
             node.ShipName = name;
         }
 
+        // the flagship the admiral leads from was destroyed (gone while still in the fleet: a ship scrapped or refitted
+        // leaves its fleet first) or captured (another owner's): the admiral leaves the fleet; checked on the sim thread as
+        // the fleet lets the ship go, and before the flagship is picked again
+        void CheckFlagshipLost()
+        {
+            if (Admiral != null && CommandShip is { } flagship
+                && ((!flagship.Active && flagship.Fleet == this) || flagship.Loyalty != Owner))
+            {
+                Officers.EmpireOfficers.FlagshipLost(this);
+                SetCommandShip(null);
+            }
+        }
+
         // its admiral gains part of its ships' kill experience, and more when it leaves a battle it fought for a while
         void UpdateOfficerXp(float killXp, bool inBattle, FixedSimTime timeStep)
         {
@@ -3256,6 +3277,7 @@ namespace Ship_Game.Fleets
         {
             InFormationMove = false;
             HasRepair = false;
+            CheckFlagshipLost();
             if (Ships.Count == 0)
                 return;
 

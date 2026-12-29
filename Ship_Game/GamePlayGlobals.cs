@@ -136,6 +136,12 @@ public class GamePlayGlobals
     [StarData] public int MaxAdmiralsRank5 = 1;
     // how much faster ships in an admiral's fleet earn experience per admiral rank (+10% at rank 1 to +50% at rank 5)
     [StarData] public float AdmiralXpBonusPerRank = 0.1f;
+    // a free admiral takes a fleet from one at least this many ranks lower (at least 1)
+    [StarData] public int AdmiralSwapRankGap = 1;
+    // an admiral leads a fleet at least this many turns before a better one can take it over
+    [StarData] public int AdmiralSwapCooldownTurns = 10;
+    // an admiral whose flagship is destroyed or captured is away this many turns before taking a fleet again
+    [StarData] public int AdmiralLostTurns = 20;
 
     // visual modifiers
     [StarData] public float SpaceportScale = 0.5f;

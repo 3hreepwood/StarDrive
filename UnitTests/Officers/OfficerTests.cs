@@ -289,6 +289,12 @@ public class OfficerTests : StarDriveTest
             Assert.IsNotNull(fleet.Admiral, "setup: the fleet has the admiral");
         string name = fleet.Admiral?.Name;
         UState.StarDate = 1001f; // a game past its first turn loads without a capital
+        if (officersOn)
+        {
+            fleet.Admiral.Locked = true; // locked by the player
+            fleet.Admiral.AssignedAt = 1000.5f;
+            Player.Officers.Recruit(Player).AwayUntil = 1003f; // a second admiral, away after losing a flagship
+        }
 
         SavedGame save = Universe.Save("UnitTest.Officers", throwOnError: true);
         Ship_Game.UniverseScreen loaded = LoadSave(save.SaveFile);
@@ -301,8 +307,11 @@ public class OfficerTests : StarDriveTest
         if (!officersOn)
             return;
 
-        AssertEqual(1, player.Officers.All.Count);
+        AssertEqual(2, player.Officers.All.Count);
         Assert.AreEqual(name, after.Admiral?.Name, "the fleet keeps its admiral, without waiting for a turn");
+        Assert.IsTrue(after.Admiral.Locked, "still locked by the player");
+        AssertEqual(1000.5f, after.Admiral.AssignedAt, "with the date it took the fleet");
+        AssertEqual(1003f, player.Officers.All[1].AwayUntil, "and the other admiral still away");
         Assert.AreSame(player.Officers.All[0], after.Admiral, "the same officer as in the pool");
         SimStep(player);
         AssertEqual(EmpireOfficers.RankBonus(after.Admiral), after.OfficerXpBonus, "its ships' experience bonus is worked out again on the first step");

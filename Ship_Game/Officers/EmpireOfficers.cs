@@ -17,6 +17,9 @@ namespace Ship_Game.Officers
         // a fleet was formed, changed or released officers since they were last given out; true after a load
         bool Changed = true;
 
+        // the star date the first away admiral is back, 0 when none is away; worked out when the admirals are given out
+        float NextReturn;
+
         // officers lead an empire's fleets under the rule, except the Remnant's, rebels' and a defeated empire's
         public static bool Serve(Empire empire)
             => empire.Universe.P.EnableOfficers && !empire.WeAreRemnants && !empire.data.IsRebelFaction && !empire.IsDefeated;
@@ -28,10 +31,12 @@ namespace Ship_Game.Officers
                 Of(empire).Assign(empire);
         }
 
-        // every sim step, on the sim thread: the officers are given out as soon as a fleet changes, not a turn later
+        // every sim step, on the sim thread: the officers are given out as soon as a fleet changes or an away admiral is
+        // back, not a turn later
         public static void UpdateStep(Empire empire)
         {
-            if (Serve(empire) && Of(empire) is { Changed: true } officers)
+            if (Serve(empire) && Of(empire) is { } officers
+                && (officers.Changed || officers.NextReturn > 0f && empire.Universe.StarDate >= officers.NextReturn))
                 officers.Assign(empire);
         }
 
@@ -73,12 +78,60 @@ namespace Ship_Game.Officers
             return fleet.Ships.Any(s => s is { Active: true } && IsWarship(s));
         }
 
-        // the fleet's admiral goes back to the pool, as when it is split, merged or disbanded
-        public static void Release(Fleet fleet)
+        // the fleet's admiral goes back to the pool, as when it is split or merged; one the player locked to the fleet
+        // stays, unless the fleet is disbanded or replaced (evenLocked)
+        public static void Release(Fleet fleet, bool evenLocked = false)
         {
-            fleet.Admiral = null;
+            if (fleet.Admiral is { Locked: true } && !evenLocked)
+                return;
+            Unseat(fleet);
             RefreshBonus(fleet);
             FleetChanged(fleet.Owner);
+        }
+
+        // the fleet's flagship was destroyed or captured: its admiral leaves the fleet, away for AdmiralLostTurns, and the
+        // next free admiral takes the fleet on the next sim step
+        public static void FlagshipLost(Fleet fleet)
+        {
+            if (fleet.Admiral is not { } admiral)
+                return;
+            admiral.AwayUntil = fleet.Owner.Universe.StarDate + TurnsToStarDate(GlobalStats.Defaults.AdmiralLostTurns);
+            Release(fleet, evenLocked: true);
+        }
+
+        // the player locks or unlocks the admiral of a fleet; a locked admiral is never moved automatically
+        public static void SetLocked(Fleet fleet, bool locked)
+        {
+            if (fleet.Admiral is { } admiral)
+            {
+                admiral.Locked = locked;
+                FleetChanged(fleet.Owner);
+            }
+        }
+
+        // an admiral is back from losing a flagship
+        public static bool IsAvailable(Officer admiral, float starDate) => admiral.AwayUntil <= starDate;
+
+        // a turn is a tenth of a star date
+        static float TurnsToStarDate(int turns) => turns * 0.1f;
+
+        // how much a fleet needs a good admiral, the same rule for the player and the AI: a fleet on a task (the AI's war
+        // and defence fleets) before one without, then the stronger first
+        public static float Importance(Fleet fleet) => fleet.GetStrength() + (fleet.FleetTask != null ? OnTaskImportance : 0f);
+        const float OnTaskImportance = 1e9f; // above any fleet's strength
+
+        static void Seat(Fleet fleet, Officer admiral, float starDate)
+        {
+            fleet.Admiral = admiral;
+            admiral.AssignedAt = starDate;
+            admiral.Locked = false; // a lock is to one fleet
+        }
+
+        static void Unseat(Fleet fleet)
+        {
+            if (fleet.Admiral != null)
+                fleet.Admiral.Locked = false;
+            fleet.Admiral = null;
         }
 
         public const int MaxRank = 5;
@@ -141,43 +194,86 @@ namespace Ship_Game.Officers
             return holding < cap;
         }
 
-        // the free admirals to the fleets that need them, then every fleet's bonus for its admiral
+        // the free admirals to the fleets that need them, then every fleet's bonus for its admiral; runs when a fleet or an
+        // admiral changed, and once a turn, never every frame
         void Assign(Empire empire)
         {
             Changed = false;
-            GiveOutAdmirals(empire);
+            float starDate = empire.Universe.StarDate;
+            NextReturn = 0f;
+            foreach (Officer officer in All)
+                if (!IsAvailable(officer, starDate) && (NextReturn == 0f || officer.AwayUntil < NextReturn))
+                    NextReturn = officer.AwayUntil;
+            GiveOutAdmirals(empire, starDate);
             foreach (Fleet fleet in empire.ActiveFleets)
                 RefreshBonus(fleet);
         }
 
-        // the highest ranked free admirals go to the strongest fleets without one
-        void GiveOutAdmirals(Empire empire)
+        // the fleets that can have an admiral are sorted by importance; the best free admirals go to the most important
+        // fleets without one, then a free admiral at least AdmiralSwapRankGap ranks above the admiral of a more important
+        // fleet takes it, unless that admiral is locked or took the fleet less than AdmiralSwapCooldownTurns ago
+        void GiveOutAdmirals(Empire empire, float starDate)
         {
+            var qualifying = new Array<Fleet>();
             var leading = new HashSet<Officer>();
-            var needAdmiral = new Array<Fleet>();
             foreach (Fleet fleet in empire.ActiveFleets)
             {
                 if (!Qualifies(fleet))
-                    fleet.Admiral = null;
-                else if (fleet.Admiral != null)
+                {
+                    Unseat(fleet);
+                    fleet.OfficerImportanceRank = 0;
+                    continue;
+                }
+                fleet.OfficerImportance = Importance(fleet);
+                qualifying.Add(fleet);
+                if (fleet.Admiral != null)
                     leading.Add(fleet.Admiral);
-                else
-                    needAdmiral.Add(fleet);
             }
-            if (needAdmiral.IsEmpty)
+            if (qualifying.IsEmpty)
                 return;
 
-            Officer[] free = All.Filter(o => !leading.Contains(o));
-            if (free.Length == 0)
-                return;
+            Fleet[] byImportance = qualifying.ToArray();
+            float[] keys = Array.ConvertAll(byImportance, f => -f.OfficerImportance);
+            Array.Sort(keys, byImportance);
+            for (int i = 0; i < byImportance.Length; ++i)
+                byImportance[i].OfficerImportanceRank = i + 1;
 
-            Array.Sort(free, (a, b) => a.Rank != b.Rank ? b.Rank.CompareTo(a.Rank) : b.Experience.CompareTo(a.Experience));
-            Fleet[] strongestFirst = needAdmiral.ToArray();
-            float[] strength = Array.ConvertAll(strongestFirst, f => -f.GetStrength());
-            Array.Sort(strength, strongestFirst);
-            for (int i = 0; i < free.Length && i < strongestFirst.Length; ++i)
-                strongestFirst[i].Admiral = free[i];
+            var free = new Array<Officer>(All.Filter(o => !leading.Contains(o) && IsAvailable(o, starDate)));
+            free.Sort(BestFirst);
+            foreach (Fleet fleet in byImportance)
+            {
+                if (fleet.Admiral == null && free.NotEmpty)
+                {
+                    Seat(fleet, free[0], starDate);
+                    free.RemoveAt(0);
+                }
+            }
+
+            GamePlayGlobals g = GlobalStats.Defaults;
+            int gap = Math.Max(1, g.AdmiralSwapRankGap); // each swap raises the seated ranks, so this ends
+            float cooldown = TurnsToStarDate(g.AdmiralSwapCooldownTurns);
+            for (bool swapped = true; swapped && free.NotEmpty;)
+            {
+                swapped = false;
+                Officer best = free[0];
+                foreach (Fleet fleet in byImportance)
+                {
+                    if (fleet.Admiral is { Locked: false } seated && best.Rank - seated.Rank >= gap
+                        && starDate >= seated.AssignedAt + cooldown)
+                    {
+                        Seat(fleet, best, starDate);
+                        free[0] = seated;
+                        free.Sort(BestFirst);
+                        swapped = true;
+                        break;
+                    }
+                }
+            }
         }
+
+        // the higher rank first, then the more experienced
+        static int BestFirst(Officer a, Officer b)
+            => a.Rank != b.Rank ? b.Rank.CompareTo(a.Rank) : b.Experience.CompareTo(a.Experience);
 
         // the officers of an empire that joins this one come into its pool
         public static void TakeIn(Empire empire, Empire joining)
@@ -192,7 +288,7 @@ namespace Ship_Game.Officers
                 empire.Officers.All.Add(officer);
             }
             foreach (Fleet fleet in joining.ActiveFleets)
-                Release(fleet);
+                Release(fleet, evenLocked: true); // the joining empire is gone
             joining.Officers = null;
         }
 

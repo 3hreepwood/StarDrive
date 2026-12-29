@@ -79,6 +79,9 @@ Globals:
   MaxAdmiralsRank4: 2 # how many of an empire's admirals may hold rank 4, and rank 5
   MaxAdmiralsRank5: 1
   AdmiralXpBonusPerRank: 0.1 # ships in an admiral's fleet earn experience this much faster per rank
+  AdmiralSwapRankGap: 1 # a free admiral takes a fleet from one at least this many ranks lower
+  AdmiralSwapCooldownTurns: 10 # turns an admiral leads a fleet before a better one can take it over
+  AdmiralLostTurns: 20 # turns an admiral is away after its flagship is destroyed or captured
 
   # visuals modifiers
   SpaceportScale: 0.5

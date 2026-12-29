@@ -1,5 +1,7 @@
+using System;
 using Microsoft.Xna.Framework.Graphics;
 using Color = Microsoft.Xna.Framework.Color;
+using SDGraphics.Input;
 using SDUtils;
 using Ship_Game.Fleets;
 using Ship_Game.Officers;
@@ -43,16 +45,45 @@ public class OfficersDebug : DebugPage
         Line(e.data.Traits.Name);
         Line($"Admirals: {officers.Length}   Fleets: {fleets.Length}");
 
+        int qualifying = fleets.Count(f => f.OfficerImportanceRank > 0);
+        float now = Universe.StarDate;
         foreach (Officer officer in officers)
         {
             Fleet led = fleets.Find(f => f.Admiral == officer);
             string next = officer.Rank < EmpireOfficers.MaxRank ? $"/{EmpireOfficers.RankXp(officer.Rank + 1):0}" : " (top rank)";
             Line($"Admiral {officer.Name}");
             Line($"   rank {officer.Rank}  xp {officer.Experience:0}{next}");
-            Line(led != null ? $"   {led.Name} ({led.Ships.Count} ships), ships earn xp +{led.OfficerXpBonus * 100f:0}%" : "   in the pool");
             if (led != null)
+            {
+                Line($"   {led.Name} ({led.Ships.Count} ships), ships earn xp +{led.OfficerXpBonus * 100f:0}%");
                 Line($"   flagship {led.CommandShip?.Name ?? "none"}");
+                // why it leads this fleet: the fleet's place by importance, and whether it can be moved
+                string task = led.OfficerImportance >= 1e9f ? ", on a task" : "";
+                Line($"   fleet {led.OfficerImportanceRank} of {qualifying} by importance (str {led.GetStrength():0}{task})");
+                int cooldown = (int)Math.Ceiling((officer.AssignedAt + GlobalStats.Defaults.AdmiralSwapCooldownTurns * 0.1f - now) * 10f);
+                Line(officer.Locked ? "   LOCKED by the player (Insert unlocks)" : cooldown > 0 ? $"   can be swapped out in {cooldown} turns" : "   can be swapped out");
+            }
+            else if (!EmpireOfficers.IsAvailable(officer, now))
+            {
+                Line($"   away: flagship lost, back in {(int)Math.Ceiling((officer.AwayUntil - now) * 10f)} turns");
+            }
+            else
+            {
+                Line("   in the pool: every fleet has an admiral");
+                Line("   it does not outrank enough to replace");
+            }
         }
+    }
+
+    // Insert: lock or unlock the admiral of the selected fleet, so it is never moved automatically
+    public override bool HandleInput(InputState input)
+    {
+        if (Visible && input.KeyPressed(Keys.Insert) && Screen.SelectedFleet is { Admiral: { } admiral } fleet)
+        {
+            EmpireOfficers.SetLocked(fleet, !admiral.Locked);
+            return true;
+        }
+        return base.HandleInput(input);
     }
 
     const int ColumnWidth = 255;

@@ -10,6 +10,9 @@ namespace Ship_Game.Officers
         [StarData] public string Name;
         [StarData] public int Rank = 1;
         [StarData] public float Experience;
+        [StarData] public bool Locked; // the player locked it to the fleet it leads: never moved automatically
+        [StarData] public float AwayUntil; // the star date it is back after losing its flagship; until then it gets no fleet
+        [StarData] public float AssignedAt; // the star date it took its fleet, for the swap cooldown
 
         public Officer()
         {
