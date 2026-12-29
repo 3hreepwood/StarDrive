@@ -20,10 +20,11 @@ namespace UnitTests.Officers;
 public class OfficerAssignmentTests : StarDriveTest
 {
     const string Warship = "Terran-Prototype";
+    const string SmallWarship = "Corsair";
 
     public OfficerAssignmentTests()
     {
-        LoadStarterShips(Warship);
+        LoadStarterShips(Warship, SmallWarship);
         CreateUniverseAndPlayerEmpire();
         UState.Objects.EnableParallelUpdate = false;
         AddHomeWorldToEmpire(new Vector2(400_000f), Player);
@@ -40,6 +41,106 @@ public class OfficerAssignmentTests : StarDriveTest
             fleet.AddShip(SpawnShip(Warship, Player, new Vector2(20_000f * key, 1000f * i)));
         fleet.Update(FixedSimTime.Zero);
         return fleet;
+    }
+
+    [TestMethod]
+    public void AnAdmiralMovesAtOnceToAClearlyMoreImportantFleetWithoutOne()
+    {
+        Fleet small = PlayerFleet(1, 1);
+        Officer admiral = Admirals(1)[0];
+        EmpireOfficers.UpdateTurn(Player);
+        Assert.AreSame(admiral, small.Admiral, "setup");
+
+        Fleet big = PlayerFleet(2, 3); // formed now: the admiral took the small fleet this very turn
+        EmpireOfficers.UpdateStep(Player);
+        Assert.AreSame(admiral, big.Admiral, "it replaces nobody, so it does not wait for the swap cooldown");
+        Assert.IsNull(small.Admiral);
+    }
+
+    [TestMethod]
+    public void AnAdmiralStaysForAFleetOnlySlightlyMoreImportant()
+    {
+        Fleet first = PlayerFleet(1, 5);
+        Officer admiral = Admirals(1)[0];
+        EmpireOfficers.UpdateTurn(Player);
+        Fleet second = PlayerFleet(2, 6); // a fifth stronger: more important, but under AdmiralMoveImportanceMargin
+        EmpireOfficers.UpdateStep(Player);
+        Assert.AreSame(admiral, first.Admiral, "it does not go back and forth between fleets of about the same strength");
+        Assert.IsNull(second.Admiral);
+    }
+
+    [TestMethod]
+    public void ALockedAdmiralDoesNotMoveToAMoreImportantFleet()
+    {
+        Fleet small = PlayerFleet(1, 1);
+        Officer admiral = Admirals(1)[0];
+        EmpireOfficers.UpdateTurn(Player);
+        EmpireOfficers.SetLocked(small, true);
+        Fleet big = PlayerFleet(2, 3);
+        EmpireOfficers.UpdateStep(Player);
+        Assert.AreSame(admiral, small.Admiral);
+        Assert.IsNull(big.Admiral);
+    }
+
+    [TestMethod]
+    public void SeatedAdmiralsTradePlacesSoTheHigherRankLeadsTheMoreImportantFleet()
+    {
+        Fleet second = PlayerFleet(1, 2);
+        Officer[] a = Admirals(3, 1);
+        EmpireOfficers.UpdateTurn(Player);
+        Assert.AreSame(a[0], second.Admiral, "setup: rank 3 takes the only fleet");
+        Turns(5);
+        Fleet first = PlayerFleet(2, 4); // more important, and the free rank 1 takes it, five turns later
+        EmpireOfficers.UpdateStep(Player);
+        Assert.AreSame(a[1], first.Admiral, "setup: rank 1 leads the more important fleet");
+
+        Turns(G.AdmiralSwapCooldownTurns - 5);
+        EmpireOfficers.UpdateTurn(Player);
+        Assert.AreSame(a[1], first.Admiral, "rank 3's cooldown is over, rank 1's is not: no trade yet");
+        Turns(5);
+        EmpireOfficers.UpdateTurn(Player);
+        Assert.AreSame(a[0], first.Admiral, "rank 3 to the more important fleet");
+        Assert.AreSame(a[1], second.Admiral, "rank 1 to the other");
+    }
+
+    [TestMethod]
+    public void TheSwapCooldownCountsGameTurnsOnTheRealTurnClock()
+    {
+        PlayerFleet(1, 2);
+        Officer admiral = Admirals(1)[0];
+        UState.Paused = false; // empires take their turns only while the game runs
+        // the game's own sim steps, which move the star date on at each of the player's turns
+        RunFullSimWhile((60.0, true), () => admiral.AssignedAt == 0f);
+        float seated = UState.StarDate;
+        AssertEqual(seated, admiral.AssignedAt, "seated at the turn's star date");
+        AssertEqual(G.AdmiralSwapCooldownTurns, EmpireOfficers.SwapCooldownLeft(admiral, UState.StarDate), "the whole cooldown");
+
+        for (int turn = 1; turn <= 3; ++turn)
+        {
+            float before = UState.StarDate;
+            RunFullSimWhile((60.0, true), () => UState.StarDate == before);
+            AssertEqual(G.AdmiralSwapCooldownTurns - turn, EmpireOfficers.SwapCooldownLeft(admiral, UState.StarDate), $"one less each turn ({turn})");
+        }
+    }
+
+    [TestMethod]
+    public void TheLargestWarshipLeadsAlsoWhenItJoinsAfterASmallerOne()
+    {
+        Fleet fleet = Player.CreateFleet(1, null);
+        Ship small = SpawnShip(SmallWarship, Player, new Vector2(20_000f, 0f));
+        fleet.AddShip(small);
+        fleet.Update(FixedSimTime.Zero);
+        Assert.AreSame(small, fleet.CommandShip, "setup: the only ship leads");
+        Officer admiral = Admirals(1)[0];
+        EmpireOfficers.UpdateTurn(Player);
+
+        Ship big = SpawnShip(Warship, Player, new Vector2(20_000f, 2000f));
+        Assert.IsTrue(big.SurfaceArea > small.SurfaceArea, "setup: a larger warship");
+        fleet.AddShip(big);
+        fleet.Update(FixedSimTime.Zero);
+        Assert.AreSame(big, fleet.CommandShip, "the larger warship that joined leads");
+        fleet.Update(FixedSimTime.Zero);
+        Assert.AreSame(big, fleet.AdmiralShip, "and the admiral, out of combat, moves aboard it");
     }
 
     // the empire's admirals, of these ranks, all free: none is given a fleet before the others are made

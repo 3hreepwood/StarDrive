@@ -157,7 +157,7 @@ namespace Ship_Game.Officers
         const float OnTaskImportance = 1e9f; // above any fleet's strength
 
         // the admiral takes the fleet, aboard its flagship, and starts the full swap cooldown
-        static void Seat(Fleet fleet, Officer admiral, float starDate)
+        static void Seat(Fleet fleet, Officer admiral, float starDate, bool log = true)
         {
             Officer before = fleet.Admiral;
             fleet.Admiral = admiral;
@@ -165,7 +165,8 @@ namespace Ship_Game.Officers
             admiral.AssignedAt = starDate;
             admiral.Locked = false; // a lock is to one fleet
             string from = before != null ? $" from {before.Name} (to the pool)" : "";
-            Note(fleet.Owner, $"{admiral.Name} takes {fleet.Name}{from} (flagship {fleet.CommandShip?.Name ?? "none yet"})");
+            if (log)
+                Note(fleet.Owner, $"{admiral.Name} takes {fleet.Name}{from} (flagship {fleet.CommandShip?.Name ?? "none yet"})");
             if (fleet.CommandShip is { Active: true } flagship && flagship.Fleet == fleet && !flagship.IsDeadOrDying)
                 fleet.AdmiralShip = flagship; // aboard at once; a dying flagship is not boarded
         }
@@ -313,6 +314,61 @@ namespace Ship_Game.Officers
                         free.Sort(BestFirst);
                         swapped = true;
                         break;
+                    }
+                }
+            }
+
+            MoveToFleetsWithoutAdmiral(byImportance, starDate, g.AdmiralMoveImportanceMargin);
+            TradePlaces(byImportance, starDate, gap, cooldown);
+        }
+
+        // a fleet with no admiral, and no free admiral left for it, takes the admiral of the least important fleet clearly
+        // below it (by AdmiralMoveImportanceMargin, so an admiral does not go back and forth as strengths shift), at once:
+        // the move replaces nobody, so it does not wait for the swap cooldown; a locked admiral stays
+        static void MoveToFleetsWithoutAdmiral(Fleet[] byImportance, float starDate, float margin)
+        {
+            for (int i = 0; i < byImportance.Length; ++i)
+            {
+                Fleet target = byImportance[i];
+                if (target.Admiral != null)
+                    continue;
+                for (int j = byImportance.Length - 1; j > i; --j)
+                {
+                    Fleet from = byImportance[j];
+                    if (from.Admiral is { Locked: false } admiral && target.OfficerImportance >= from.OfficerImportance * (1f + margin))
+                    {
+                        Note(target.Owner, $"{admiral.Name} leaves {from.Name} for the more important {target.Name}");
+                        Unseat(from);
+                        Seat(target, admiral, starDate);
+                        break;
+                    }
+                }
+            }
+        }
+
+        // seated admirals trade places so the higher rank leads the more important fleet: a more important fleet's admiral
+        // at least `gap` ranks below a less important fleet's, neither locked and both past the swap cooldown; each trade
+        // moves a higher rank up the order, so this ends
+        static void TradePlaces(Fleet[] byImportance, float starDate, int gap, float cooldown)
+        {
+            for (bool traded = true; traded;)
+            {
+                traded = false;
+                for (int i = 0; i < byImportance.Length && !traded; ++i)
+                {
+                    if (byImportance[i].Admiral is not { Locked: false } lower || starDate < lower.AssignedAt + cooldown)
+                        continue;
+                    for (int j = i + 1; j < byImportance.Length; ++j)
+                    {
+                        if (byImportance[j].Admiral is { Locked: false } higher && higher.Rank - lower.Rank >= gap
+                            && starDate >= higher.AssignedAt + cooldown)
+                        {
+                            Note(byImportance[i].Owner, $"{higher.Name} and {lower.Name} trade places: {higher.Name} to the more important {byImportance[i].Name}");
+                            Seat(byImportance[i], higher, starDate, log: false);
+                            Seat(byImportance[j], lower, starDate, log: false);
+                            traded = true;
+                            break;
+                        }
                     }
                 }
             }

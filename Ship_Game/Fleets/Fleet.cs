@@ -3406,7 +3406,9 @@ namespace Ship_Game.Fleets
                 }
             }
 
-            if (warship != null && (CommandShip == null || !Officers.EmpireOfficers.IsWarship(CommandShip)))
+            // with officers on, the largest warship that can lead is the flagship, also when a larger one joins later
+            if (warship != null && (CommandShip == null || !Officers.EmpireOfficers.IsWarship(CommandShip)
+                                    || warship.SurfaceArea > CommandShip.SurfaceArea))
                 SetCommandShip(warship);
             else if (commandShip != null)
                 SetCommandShip(commandShip);

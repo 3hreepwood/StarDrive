@@ -142,6 +142,8 @@ public class GamePlayGlobals
     [StarData] public int AdmiralSwapCooldownTurns = 10;
     // an admiral whose flagship is destroyed or captured is away this many turns before taking a fleet again
     [StarData] public int AdmiralLostTurns = 20;
+    // an admiral leaves its fleet for one with no admiral when that fleet is at least this much more important (0.25 = 25%)
+    [StarData] public float AdmiralMoveImportanceMargin = 0.25f;
 
     // visual modifiers
     [StarData] public float SpaceportScale = 0.5f;

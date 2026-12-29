@@ -64,7 +64,7 @@ public class OfficersDebug : DebugPage
                 string task = led.OfficerImportance >= 1e9f ? ", on a task" : "";
                 Line($"   fleet {led.OfficerImportanceRank} of {qualifying} by importance (str {led.GetStrength():0}{task})");
                 int cooldown = EmpireOfficers.SwapCooldownLeft(officer, now);
-                Line(officer.Locked ? "   LOCKED by the player (Insert unlocks)" : cooldown > 0 ? $"   can be swapped out in {cooldown} turns" : "   can be swapped out");
+                Line(officer.Locked ? "   LOCKED by the player (Insert unlocks)" : cooldown > 0 ? $"   took it {officer.AssignedAt:0.0}, can be swapped out in {cooldown} turns" : $"   took it {officer.AssignedAt:0.0}, can be swapped out");
             }
             else if (!EmpireOfficers.IsAvailable(officer, now))
             {

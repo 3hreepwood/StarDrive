@@ -82,6 +82,7 @@ Globals:
   AdmiralSwapRankGap: 1 # a free admiral takes a fleet from one at least this many ranks lower
   AdmiralSwapCooldownTurns: 10 # turns an admiral leads a fleet before a better one can take it over
   AdmiralLostTurns: 20 # turns an admiral is away after its flagship is destroyed or captured
+  AdmiralMoveImportanceMargin: 0.25 # an admiral leaves its fleet for one with none that is this much more important (0.25 = 25%)
 
   # visuals modifiers
   SpaceportScale: 0.5
