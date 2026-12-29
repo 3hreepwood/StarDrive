@@ -80,23 +80,59 @@ namespace Ship_Game.Officers
 
         // the fleet's admiral goes back to the pool, as when it is split or merged; one the player locked to the fleet
         // stays, unless the fleet is disbanded or replaced (evenLocked)
-        public static void Release(Fleet fleet, bool evenLocked = false)
+        // why: for the event log ("split", "disbanded", ...)
+        public static void Release(Fleet fleet, string why = "released", bool evenLocked = false)
         {
             if (fleet.Admiral is { Locked: true } && !evenLocked)
                 return;
+            if (fleet.Admiral is { } admiral && why != null)
+                Note(fleet.Owner, $"{fleet.Name} {why} -> {admiral.Name} to the pool");
             Unseat(fleet);
             RefreshBonus(fleet);
             FleetChanged(fleet.Owner);
         }
 
-        // the fleet's flagship was destroyed or captured: its admiral leaves the fleet, away for AdmiralLostTurns, and the
-        // next free admiral takes the fleet on the next sim step
-        public static void FlagshipLost(Fleet fleet)
+        // the ship the fleet's admiral was aboard was destroyed, left a derelict or was captured: the admiral leaves the
+        // fleet, away for AdmiralLostTurns, and the next free admiral takes the fleet on the next sim step
+        public static void FlagshipLost(Fleet fleet, Ship flagship)
         {
             if (fleet.Admiral is not { } admiral)
                 return;
-            admiral.AwayUntil = fleet.Owner.Universe.StarDate + TurnsToStarDate(GlobalStats.Defaults.AdmiralLostTurns);
-            Release(fleet, evenLocked: true);
+            int turns = GlobalStats.Defaults.AdmiralLostTurns;
+            admiral.AwayUntil = fleet.Owner.Universe.StarDate + TurnsToStarDate(turns);
+            string how = flagship.Loyalty != fleet.Owner ? "captured" : flagship.RolledADerelict ? "became derelict" : "destroyed";
+            Note(fleet.Owner, $"{fleet.Name}: flagship {flagship.Name} {how} -> {admiral.Name} away {turns} turns");
+            Release(fleet, why: null, evenLocked: true);
+        }
+
+        // the turns before another admiral can take the fleet from this one, 0 when it can now
+        public static int SwapCooldownLeft(Officer admiral, float starDate)
+        {
+            float left = admiral.AssignedAt + TurnsToStarDate(GlobalStats.Defaults.AdmiralSwapCooldownTurns) - starDate;
+            return Math.Max(0, (int)Math.Round(left * 10f));
+        }
+
+        public const int MaxEvents = 15;
+        readonly Array<string> Events = new(); // the latest officer events, newest last; not saved
+
+        // an officer event for the debug page's log, with the star date; from the sim thread, read by the UI thread
+        public static void Note(Empire empire, string text)
+        {
+            if (empire?.Officers is not { } officers)
+                return;
+            lock (officers.Events)
+            {
+                officers.Events.Add($"{empire.Universe.StarDate:0.0}  {text}");
+                if (officers.Events.Count > MaxEvents)
+                    officers.Events.RemoveAt(0);
+            }
+        }
+
+        // a copy of the latest events, newest last
+        public string[] RecentEvents()
+        {
+            lock (Events)
+                return Events.ToArray();
         }
 
         // the player locks or unlocks the admiral of a fleet; a locked admiral is never moved automatically
@@ -120,11 +156,18 @@ namespace Ship_Game.Officers
         public static float Importance(Fleet fleet) => fleet.GetStrength() + (fleet.FleetTask != null ? OnTaskImportance : 0f);
         const float OnTaskImportance = 1e9f; // above any fleet's strength
 
+        // the admiral takes the fleet, aboard its flagship, and starts the full swap cooldown
         static void Seat(Fleet fleet, Officer admiral, float starDate)
         {
+            Officer before = fleet.Admiral;
             fleet.Admiral = admiral;
+            fleet.AdmiralShip = null;
             admiral.AssignedAt = starDate;
             admiral.Locked = false; // a lock is to one fleet
+            string from = before != null ? $" from {before.Name} (to the pool)" : "";
+            Note(fleet.Owner, $"{admiral.Name} takes {fleet.Name}{from} (flagship {fleet.CommandShip?.Name ?? "none yet"})");
+            if (fleet.CommandShip is { Active: true } flagship && flagship.Fleet == fleet && !flagship.IsDeadOrDying)
+                fleet.AdmiralShip = flagship; // aboard at once; a dying flagship is not boarded
         }
 
         static void Unseat(Fleet fleet)
@@ -132,6 +175,7 @@ namespace Ship_Game.Officers
             if (fleet.Admiral != null)
                 fleet.Admiral.Locked = false;
             fleet.Admiral = null;
+            fleet.AdmiralShip = null;
         }
 
         public const int MaxRank = 5;
@@ -218,8 +262,11 @@ namespace Ship_Game.Officers
             var leading = new HashSet<Officer>();
             foreach (Fleet fleet in empire.ActiveFleets)
             {
+                fleet.CheckAdmiralShip(); // a lost flagship sends its admiral away before its fleet is judged without a warship
                 if (!Qualifies(fleet))
                 {
+                    if (fleet.Admiral != null)
+                        Note(empire, $"{fleet.Name} has no warship left -> {fleet.Admiral.Name} to the pool");
                     Unseat(fleet);
                     fleet.OfficerImportanceRank = 0;
                     continue;
@@ -288,7 +335,7 @@ namespace Ship_Game.Officers
                 empire.Officers.All.Add(officer);
             }
             foreach (Fleet fleet in joining.ActiveFleets)
-                Release(fleet, evenLocked: true); // the joining empire is gone
+                Release(fleet, "of an empire that joined another", evenLocked: true); // the joining empire is gone
             joining.Officers = null;
         }
 

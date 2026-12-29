@@ -1297,12 +1297,12 @@ namespace Ship_Game
             {
                 if (ships[i].Fleet is { } from && from != fleet)
                 {
-                    Officers.EmpireOfficers.Release(from);
+                    Officers.EmpireOfficers.Release(from, "gave ships to another fleet");
                     merged = true;
                 }
             }
             if (merged)
-                Officers.EmpireOfficers.Release(fleet);
+                Officers.EmpireOfficers.Release(fleet, "took ships from another fleet");
         }
 
         void ClearShipFleetsWithDataNodes(IReadOnlyList<Ship> ships)

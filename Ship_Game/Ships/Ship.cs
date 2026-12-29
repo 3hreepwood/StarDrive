@@ -161,6 +161,7 @@ namespace Ship_Game.Ships
         private bool HasExploded;
         // rolled a derelict death: no main explosion and no death blast
         bool RolledDerelict;
+        public bool RolledADerelict => RolledDerelict; // its death leaves a derelict (the officer event log says so)
         // the derelict drifts, by its hull's roll or as salvage ops are off
         bool RolledDrifting;
         // the Derelict* flags of a rolled derelict death that leaves one: a derelict takes the hull when the ship is removed, once

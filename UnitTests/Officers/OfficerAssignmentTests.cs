@@ -1,5 +1,6 @@
 using Microsoft.VisualStudio.TestTools.UnitTesting;
 using Ship_Game;
+using Ship_Game.AI;
 using Ship_Game.AI.Tasks;
 using Ship_Game.Fleets;
 using Ship_Game.Officers;
@@ -230,6 +231,140 @@ public class OfficerAssignmentTests : StarDriveTest
         });
         Assert.IsFalse(EmpireOfficers.IsAvailable(lost, UState.StarDate));
         Assert.AreSame(next, fleet.Admiral);
+    }
+
+    // the led fleet of two warships, its admiral aboard the flagship, and the other ship
+    (Fleet Fleet, Officer Admiral, Ship Flagship, Ship Other) LedFleetOfTwo()
+    {
+        Fleet fleet = PlayerFleet(1, 2);
+        Officer admiral = Admirals(2)[0];
+        EmpireOfficers.UpdateTurn(Player);
+        Ship flagship = fleet.CommandShip;
+        Assert.AreSame(flagship, fleet.AdmiralShip, "setup: the admiral is aboard the flagship");
+        return (fleet, admiral, flagship, fleet.Ships.Find(s => s != flagship));
+    }
+
+    bool Away(Officer admiral) => !EmpireOfficers.IsAvailable(admiral, UState.StarDate);
+
+    [TestMethod]
+    public void AFlagshipTumblingToItsDeathSendsTheAdmiralAway()
+    {
+        (Fleet fleet, Officer admiral, Ship flagship, _) = LedFleetOfTwo();
+        flagship.Dying = true; // hit, tumbling, still in the universe
+        fleet.Update(FixedSimTime.Zero);
+        Assert.IsTrue(Away(admiral));
+    }
+
+    [TestMethod]
+    public void AFlagshipThatTurnsAwayMidFightAndIsThenDestroyedStillSendsTheAdmiralAway()
+    {
+        (Fleet fleet, Officer admiral, Ship flagship, Ship other) = LedFleetOfTwo();
+        flagship.InCombat = true;
+        flagship.AI.ChangeAIState(AIState.Resupply); // can no longer lead: the fleet picks another flagship
+        fleet.Update(FixedSimTime.Zero);
+        fleet.Update(FixedSimTime.Zero);
+        Assert.AreSame(other, fleet.CommandShip, "setup: the fleet leads from the other ship");
+        Assert.AreSame(flagship, fleet.AdmiralShip, "the admiral stays aboard the ship that is fighting");
+
+        flagship.InstantKill();
+        fleet.Update(FixedSimTime.Zero);
+        Assert.IsTrue(Away(admiral), "the first loss counts, though the fleet had picked another flagship");
+    }
+
+    [TestMethod]
+    public void OutOfCombatTheAdmiralMovesToTheNewFlagshipAndTheOldOnesFateIsNotTheirs()
+    {
+        (Fleet fleet, Officer admiral, Ship flagship, Ship other) = LedFleetOfTwo();
+        flagship.AI.ChangeAIState(AIState.Resupply); // leaves to resupply, not fighting
+        fleet.Update(FixedSimTime.Zero);
+        fleet.Update(FixedSimTime.Zero);
+        Assert.AreSame(other, fleet.AdmiralShip, "the admiral moved to the new flagship");
+        flagship.InstantKill();
+        fleet.Update(FixedSimTime.Zero);
+        Assert.IsFalse(Away(admiral));
+        Assert.AreSame(admiral, fleet.Admiral);
+    }
+
+    [TestMethod]
+    public void AWholeFleetDestroyedAtOnceSendsTheAdmiralAway()
+    {
+        (Fleet fleet, Officer admiral, Ship flagship, Ship other) = LedFleetOfTwo();
+        flagship.InstantKill();
+        other.InstantKill();
+        EmpireOfficers.UpdateTurn(Player); // the admirals are given out before the fleet's next update
+        Assert.IsTrue(Away(admiral), "not sent to the pool as a fleet with no warship left");
+    }
+
+    [TestMethod]
+    public void AWholeFleetRemovedAndDisbandedAtOnceSendsTheAdmiralAway()
+    {
+        (Fleet fleet, Officer admiral, Ship flagship, Ship other) = LedFleetOfTwo();
+        foreach (Ship ship in new[] { other, flagship })
+        {
+            ship.InstantKill();
+            ship.RemoveFromPoolAndFleet(clearOrders: false); // as their removal from the universe does
+        }
+        fleet.Reset(fleeIfOutmatched: false);
+        Assert.IsTrue(Away(admiral));
+    }
+
+    [TestMethod]
+    public void AFlagshipThatBecomesADerelictSendsTheAdmiralAway()
+    {
+        // real ships, not test ships, which never roll for a derelict
+        Fleet fleet = Player.CreateFleet(1, null);
+        for (int i = 0; i < 2; ++i)
+            fleet.AddShip(Ship.CreateShipAtPoint(UState, Warship, Player, new Vector2(20_000f, 1000f * i)));
+        RunObjectsSim(TestSimStep);
+        fleet.Update(FixedSimTime.Zero);
+        Officer admiral = Admirals(2)[0];
+        EmpireOfficers.UpdateTurn(Player);
+        Ship flagship = fleet.AdmiralShip;
+        Assert.IsNotNull(flagship, "setup: the admiral is aboard the flagship");
+        Assert.IsTrue(flagship.CanBecomeDerelict, "setup");
+        // the debug switch DebugDieAsDerelict sets, so the death leaves a drifting derelict whatever this small universe's cap
+        System.Reflection.FieldInfo debug = typeof(Ship).GetField("DebugDerelict", System.Reflection.BindingFlags.Instance | System.Reflection.BindingFlags.NonPublic)!;
+        debug.SetValue(flagship, System.Enum.ToObject(debug.FieldType, 1)); // Drifting
+        flagship.Die(null, cleanupOnly: false);
+        Assert.IsTrue(flagship.RolledADerelict, "setup: left a derelict");
+        fleet.Update(FixedSimTime.Zero);
+        Assert.IsTrue(Away(admiral));
+        StringAssert.Contains(Player.Officers.RecentEvents()[^1], $"became derelict -> {admiral.Name} away {G.AdmiralLostTurns} turns");
+    }
+
+    [TestMethod]
+    public void DisbandingAFleetWithNoLossFreesTheAdmiralWithoutPenalty()
+    {
+        (Fleet fleet, Officer admiral, _, _) = LedFleetOfTwo();
+        fleet.Reset(fleeIfOutmatched: false);
+        Assert.IsFalse(Away(admiral));
+        StringAssert.Contains(Player.Officers.RecentEvents()[^1], $"disbanded -> {admiral.Name} to the pool");
+    }
+
+    [TestMethod]
+    public void ANewlySeatedAdmiralStartsTheFullSwapCooldown()
+    {
+        Fleet first = PlayerFleet(1, 2);
+        Officer admiral = Admirals(2)[0];
+        EmpireOfficers.UpdateTurn(Player);
+        Turns(7);
+        first.Reset(fleeIfOutmatched: false);
+        Fleet second = PlayerFleet(2, 2);
+        EmpireOfficers.UpdateStep(Player);
+        Assert.AreSame(admiral, second.Admiral, "setup: the admiral takes the other fleet");
+        AssertEqual(G.AdmiralSwapCooldownTurns, EmpireOfficers.SwapCooldownLeft(admiral, UState.StarDate), "the whole cooldown");
+        StringAssert.Contains(Player.Officers.RecentEvents()[^1], $"{admiral.Name} takes {second.Name}");
+    }
+
+    [TestMethod]
+    public void TheEventLogKeepsTheLatestEvents()
+    {
+        (Fleet fleet, _, _, _) = LedFleetOfTwo();
+        for (int i = 0; i < EmpireOfficers.MaxEvents + 5; ++i)
+            EmpireOfficers.Note(Player, $"event {i}");
+        string[] events = Player.Officers.RecentEvents();
+        AssertEqual(EmpireOfficers.MaxEvents, events.Length);
+        StringAssert.EndsWith(events[^1], $"event {EmpireOfficers.MaxEvents + 4}");
     }
 
     [TestMethod]

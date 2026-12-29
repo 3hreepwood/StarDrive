@@ -85,6 +85,11 @@ namespace Ship_Game.Fleets
         public int OfficerImportanceRank;
         public float OfficerImportance;
 
+        // the ship the admiral is aboard, the flagship it took or moved to; not saved: the flagship after a load
+        public Ship AdmiralShip;
+        // the admiral's ship left the fleet whole, or is being captured; CheckAdmiralShip tells which
+        bool AdmiralShipLeft;
+
         // how long the fleet has been in its current battle; its admiral gains experience when it leaves one
         float BattleSeconds;
         const float BattleSecondsForXp = 10f;
@@ -2998,8 +3003,13 @@ namespace Ship_Game.Fleets
                 return false;
             }
 
-            if (ship == CommandShip)
-                CheckFlagshipLost(); // a destroyed flagship removed from the universe before the fleet's next update
+            if (ship == AdmiralShip && Admiral != null)
+            {
+                if (ship.IsDeadOrDying)
+                    AdmiralLost(ship); // the admiral's ship destroyed, removed before the fleet's next update
+                else
+                    AdmiralShipLeft = true; // it leaves whole (refit, scrap, another fleet) or is being captured
+            }
             RemoveFromAllSquads(ship);
             bool removed = Ships.RemoveRef(ship);
             if (LongestSensorShip == ship)
@@ -3060,8 +3070,8 @@ namespace Ship_Game.Fleets
             DropFlankPlans();
             FlankPlansTask = null;
             Key = 0;
-            CheckFlagshipLost(); // the last ship, its flagship, was destroyed or captured
-            Officers.EmpireOfficers.Release(this, evenLocked: true);
+            CheckAdmiralShip(); // the admiral's ship, its last, was destroyed or captured
+            Officers.EmpireOfficers.Release(this, "disbanded", evenLocked: true);
         }
 
         /// <summary>
@@ -3238,17 +3248,48 @@ namespace Ship_Game.Fleets
             node.ShipName = name;
         }
 
-        // the flagship the admiral leads from was destroyed (gone while still in the fleet: a ship scrapped or refitted
-        // leaves its fleet first) or captured (another owner's): the admiral leaves the fleet; checked on the sim thread as
-        // the fleet lets the ship go, and before the flagship is picked again
-        void CheckFlagshipLost()
+        // on the sim thread, before the fleet leads again and before the admirals are given out: the admiral's ship was
+        // captured (another owner's, even as it left the fleet) or destroyed, dying or left a derelict while still in the
+        // fleet, and the admiral leaves the fleet, away; a ship that left the fleet whole takes no admiral with it. While
+        // the admiral's ship fights, the admiral stays aboard though the fleet picks another ship to lead (its engines
+        // are out, it turns to resupply); out of combat the admiral moves to the fleet's flagship.
+        public void CheckAdmiralShip()
         {
-            if (Admiral != null && CommandShip is { } flagship
-                && ((!flagship.Active && flagship.Fleet == this) || flagship.Loyalty != Owner))
+            if (Admiral == null)
             {
-                Officers.EmpireOfficers.FlagshipLost(this);
-                SetCommandShip(null);
+                AdmiralShip = null;
+                AdmiralShipLeft = false;
+                return;
             }
+            if (AdmiralShip is { } aboard)
+            {
+                if (aboard.Loyalty != Owner)
+                    AdmiralLost(aboard);
+                else if (AdmiralShipLeft)
+                    AdmiralShip = null;
+                else if (aboard.IsDeadOrDying)
+                    AdmiralLost(aboard);
+                else if (!aboard.InCombat && CommandShip is { Active: true } flagship && flagship != aboard && flagship.Fleet == this)
+                {
+                    AdmiralShip = flagship;
+                    Officers.EmpireOfficers.Note(Owner, $"{Admiral.Name}: flagship of {Name} changed to {flagship.Name}");
+                }
+                AdmiralShipLeft = false;
+                if (Admiral == null)
+                    return;
+            }
+            if (AdmiralShip == null && CommandShip is { Active: true } leader && leader.Fleet == this && !leader.IsDeadOrDying)
+            {
+                AdmiralShip = leader;
+                Officers.EmpireOfficers.Note(Owner, $"{Admiral.Name} boards {leader.Name}, flagship of {Name}");
+            }
+        }
+
+        void AdmiralLost(Ship ship)
+        {
+            AdmiralShip = null;
+            AdmiralShipLeft = false;
+            Officers.EmpireOfficers.FlagshipLost(this, ship);
         }
 
         // its admiral gains part of its ships' kill experience, and more when it leaves a battle it fought for a while
@@ -3277,7 +3318,7 @@ namespace Ship_Game.Fleets
         {
             InFormationMove = false;
             HasRepair = false;
-            CheckFlagshipLost();
+            CheckAdmiralShip();
             if (Ships.Count == 0)
                 return;
 

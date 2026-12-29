@@ -67,7 +67,7 @@ namespace Ship_Game.Fleets
                 if (RemoveShip(ship, clearOrders: true) && ship.Active)
                     other.AddShip(ship);
             }
-            Officers.EmpireOfficers.Release(other);
+            Officers.EmpireOfficers.Release(other, "merged with another fleet");
             Reset(fleeIfOutmatched: false);
         }
 
@@ -340,7 +340,7 @@ namespace Ship_Game.Fleets
             }
 
             DropEmptyNodes(); // not rearranged, so the staying ships keep their orbit
-            Officers.EmpireOfficers.Release(this);
+            Officers.EmpireOfficers.Release(this, "split");
             split.Kept = true;
             split.AutoArrange();
             split.GoToIdleRally(IdleRally);

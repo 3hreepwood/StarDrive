@@ -5,6 +5,7 @@ using SDGraphics.Input;
 using SDUtils;
 using Ship_Game.Fleets;
 using Ship_Game.Officers;
+using Ship_Game.Ships;
 
 namespace Ship_Game.Debug.Page;
 
@@ -56,16 +57,22 @@ public class OfficersDebug : DebugPage
             if (led != null)
             {
                 Line($"   {led.Name} ({led.Ships.Count} ships), ships earn xp +{led.OfficerXpBonus * 100f:0}%");
-                Line($"   flagship {led.CommandShip?.Name ?? "none"}");
+                // the ship the admiral is aboard, and the fleet's flagship when it leads from another (its own fights on)
+                Ship aboard = led.AdmiralShip, leader = led.CommandShip;
+                Line($"   aboard {aboard?.Name ?? "none yet"}" + (leader != null && leader != aboard ? $" (fleet led by {leader.Name})" : ""));
                 // why it leads this fleet: the fleet's place by importance, and whether it can be moved
                 string task = led.OfficerImportance >= 1e9f ? ", on a task" : "";
                 Line($"   fleet {led.OfficerImportanceRank} of {qualifying} by importance (str {led.GetStrength():0}{task})");
-                int cooldown = (int)Math.Ceiling((officer.AssignedAt + GlobalStats.Defaults.AdmiralSwapCooldownTurns * 0.1f - now) * 10f);
+                int cooldown = EmpireOfficers.SwapCooldownLeft(officer, now);
                 Line(officer.Locked ? "   LOCKED by the player (Insert unlocks)" : cooldown > 0 ? $"   can be swapped out in {cooldown} turns" : "   can be swapped out");
             }
             else if (!EmpireOfficers.IsAvailable(officer, now))
             {
-                Line($"   away: flagship lost, back in {(int)Math.Ceiling((officer.AwayUntil - now) * 10f)} turns");
+                Line($"   away: flagship lost, back in {(int)Math.Round((officer.AwayUntil - now) * 10f)} turns");
+            }
+            else if (qualifying == 0)
+            {
+                Line("   in the pool: no fleet to lead");
             }
             else
             {
@@ -73,6 +80,14 @@ public class OfficersDebug : DebugPage
                 Line("   it does not outrank enough to replace");
             }
         }
+
+        // the latest officer events, newest first: all of the player's, the last few of an AI's
+        string[] events = e.Officers.RecentEvents();
+        int shown = Math.Min(events.Length, e.isPlayer ? EmpireOfficers.MaxEvents : 5);
+        Line("");
+        Line("Events:");
+        for (int i = 0; i < shown; ++i)
+            Line(events[events.Length - 1 - i]);
     }
 
     // Insert: lock or unlock the admiral of the selected fleet, so it is never moved automatically
