@@ -109,6 +109,7 @@ public class OfficerAssignmentTests : StarDriveTest
         PlayerFleet(1, 2);
         Officer admiral = Admirals(1)[0];
         UState.Paused = false; // empires take their turns only while the game runs
+        UState.Events.Disabled = true; // as other full-sim tests: a random meteor shower needs an empire this universe lacks
         // the game's own sim steps, which move the star date on at each of the player's turns
         RunFullSimWhile((60.0, true), () => admiral.AssignedAt == 0f);
         float seated = UState.StarDate;
