@@ -430,7 +430,7 @@ public class OfficerAssignmentTests : StarDriveTest
         Assert.IsTrue(flagship.RolledADerelict, "setup: left a derelict");
         fleet.Update(FixedSimTime.Zero);
         Assert.IsTrue(Away(admiral));
-        StringAssert.Contains(Player.Officers.RecentEvents()[^1], $"became derelict -> {admiral.Name} away {G.AdmiralLostTurns} turns");
+        StringAssert.Contains(Player.Officers.RecentEvents()[^1], $"{Localizer.Token(GameText.FlagshipBecameDerelict)} -> {admiral.Name} away {G.AdmiralLostTurns} turns");
     }
 
     [TestMethod]

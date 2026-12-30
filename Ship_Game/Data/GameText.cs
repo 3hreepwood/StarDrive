@@ -6450,6 +6450,28 @@ namespace Ship_Game
         OfficersRule = 5410,
         /// <summary>Named admirals lead the fleets of every empire from their flagships. Every empire, the AI's as well as yours, starts with one admiral.</summary>
         OfficersRuleTip = 5411,
+        /// <summary>Admiral {0} (rank {1}) takes command of {2}.</summary>
+        AdmiralTakesFleetNotify = 5412,
+        /// <summary>Admiral {0} leaves {1} to command the more important {2}.</summary>
+        AdmiralMovesNotify = 5413,
+        /// <summary>Admirals {0} and {1} trade places: {0} now commands {2}, {1} commands {3}.</summary>
+        AdmiralsTradeNotify = 5414,
+        /// <summary>Admiral {0} moves the flag of {1} to {2}.</summary>
+        AdmiralBoardsNotify = 5415,
+        /// <summary>{0}: flagship {1} {2}. Admiral {3} is away for {4} turns.</summary>
+        AdmiralFlagshipLostNotify = 5416,
+        /// <summary>destroyed</summary>
+        FlagshipDestroyed = 5417,
+        /// <summary>captured</summary>
+        FlagshipCaptured = 5418,
+        /// <summary>left a derelict</summary>
+        FlagshipBecameDerelict = 5419,
+        /// <summary>Admiral {0} is back and ready to command a fleet.</summary>
+        AdmiralBackNotify = 5420,
+        /// <summary>Admiral {0} of {1} reaches rank {2}.</summary>
+        AdmiralPromotedNotify = 5421,
+        /// <summary>Adm. {0} (rank {1})</summary>
+        AdmiralLabel = 5422,
         /// <summary>At this resolution a UI Scale of {0}x lays the screens out as if the display were {1}x{2}, but they are made for at least {3}x{4}, so some may be cramped or overlap.</summary>
         UIScaleBelowSupportedTip = 7676,
         /// <summary>Windows scaling is {0}%. With Enable UI Scale off the game is drawn at {0}%, as Windows draws everything else, so the largest resolution is {1}x{2} on your {3}x{4} display. Tick Enable UI Scale to play at your display's own {3}x{4} and pick the size of menus and text in the list beside it; at 1x they are drawn at their own pixel size.</summary>

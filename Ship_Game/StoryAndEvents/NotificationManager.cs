@@ -1269,6 +1269,34 @@ namespace Ship_Game
             Screen.SnapViewShip(s);
         }
 
+        // a click on an admiral notification shows the fleet, while it still has ships
+        public void SnapToFleet(Fleet fleet)
+        {
+            GameAudio.SubBassWhoosh();
+            if (fleet is { Ships.Count: > 0 })
+                Screen.SnapViewFleet(fleet);
+        }
+
+        // one of the player's admirals took, left or traded a fleet, lost a flagship, is back or ranks up; it does not
+        // pause the game, and only a lost flagship sounds the alarm
+        public void AddAdmiralNotification(string message, Fleet fleet, bool flagshipLost = false)
+        {
+            Ship ship = fleet?.AdmiralShip ?? fleet?.CommandShip;
+            var notify = new Notification
+            {
+                Message         = message,
+                Action          = fleet != null ? "SnapToFleet" : "",
+                ReferencedItem1 = fleet,
+                RelevantEmpire  = fleet?.Owner, // its flag
+                IconPath        = ship?.BaseHull.IconPath,
+                Pause           = false,
+            };
+            if (flagshipLost)
+                AddNotification(notify, "sd_ui_notification_encounter");
+            else
+                AddNotification(notify);
+        }
+
         // a click on a ship no longer in play, or no longer the player's, shows its system
         public void SnapToShipOrSystem(Ship ship, SolarSystem system)
         {

@@ -25,5 +25,21 @@ namespace Ship_Game.Officers
         }
 
         public override string ToString() => $"Admiral {Name} rank {Rank}";
+
+        // "Adm. Name (rank N)" under the ring of the ship it is aboard; made again only when the rank changes, not each frame
+        string LabelText;
+        int LabelRank;
+        public string Label
+        {
+            get
+            {
+                if (LabelText == null || LabelRank != Rank)
+                {
+                    LabelRank = Rank;
+                    LabelText = string.Format(Localizer.Token(GameText.AdmiralLabel), Name, Rank);
+                }
+                return LabelText;
+            }
+        }
     }
 }

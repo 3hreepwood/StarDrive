@@ -3272,7 +3272,7 @@ namespace Ship_Game.Fleets
                 else if (!aboard.InCombat && CommandShip is { Active: true } flagship && flagship != aboard && flagship.Fleet == this)
                 {
                     AdmiralShip = flagship;
-                    Officers.EmpireOfficers.Note(Owner, $"{Admiral.Name}: flagship of {Name} changed to {flagship.Name}");
+                    Officers.EmpireOfficers.Boarded(this, flagship);
                 }
                 AdmiralShipLeft = false;
                 if (Admiral == null)

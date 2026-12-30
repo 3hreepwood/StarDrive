@@ -23489,6 +23489,83 @@ OfficersRuleTip:
  SPA: "Almirantes con nombre dirigen las flotas de todos los imperios desde sus buques insignia. Cada imperio, tanto los de la IA como el tuyo, empieza con un almirante."
  UKR: "Іменні адмірали командують флотами всіх імперій зі своїх флагманів. Кожна імперія, і ШІ, і ваша, починає з одним адміралом."
  PTB: "Almirantes nomeados lideram as frotas de todos os impérios a partir de suas naus capitânias. Todo império, os da IA e o seu, começa com um almirante."
+AdmiralTakesFleetNotify:
+ Id: 5412
+ ENG: "Admiral {0} (rank {1}) takes command of {2}."
+ RUS: "Адмирал {0} (ранг {1}) принимает командование: {2}."
+ SPA: "El almirante {0} (rango {1}) toma el mando de {2}."
+ UKR: "Адмірал {0} (ранг {1}) бере командування: {2}."
+ PTB: "O almirante {0} (patente {1}) assume o comando de {2}."
+AdmiralMovesNotify:
+ Id: 5413
+ ENG: "Admiral {0} leaves {1} to command the more important {2}."
+ RUS: "Адмирал {0} покидает {1}, чтобы командовать более важным флотом: {2}."
+ SPA: "El almirante {0} deja {1} para mandar la flota más importante {2}."
+ UKR: "Адмірал {0} залишає {1}, щоб командувати важливішим флотом: {2}."
+ PTB: "O almirante {0} deixa {1} para comandar a frota mais importante {2}."
+AdmiralsTradeNotify:
+ Id: 5414
+ ENG: "Admirals {0} and {1} trade places: {0} now commands {2}, {1} commands {3}."
+ RUS: "Адмиралы {0} и {1} меняются местами: {0} теперь командует {2}, {1} командует {3}."
+ SPA: "Los almirantes {0} y {1} intercambian puestos: {0} manda ahora {2} y {1} manda {3}."
+ UKR: "Адмірали {0} і {1} міняються місцями: {0} тепер командує {2}, {1} командує {3}."
+ PTB: "Os almirantes {0} e {1} trocam de lugar: {0} agora comanda {2} e {1} comanda {3}."
+AdmiralBoardsNotify:
+ Id: 5415
+ ENG: "Admiral {0} moves the flag of {1} to {2}."
+ RUS: "Адмирал {0} переносит флаг {1} на {2}."
+ SPA: "El almirante {0} traslada la insignia de {1} a {2}."
+ UKR: "Адмірал {0} переносить прапор {1} на {2}."
+ PTB: "O almirante {0} transfere a insígnia de {1} para {2}."
+AdmiralFlagshipLostNotify:
+ Id: 5416
+ ENG: "{0}: flagship {1} {2}. Admiral {3} is away for {4} turns."
+ RUS: "{0}: флагман {1} {2}. Адмирал {3} выбывает на {4} ход(ов)."
+ SPA: "{0}: buque insignia {1} {2}. El almirante {3} estará ausente {4} turnos."
+ UKR: "{0}: флагман {1} {2}. Адмірал {3} вибуває на {4} ход(ів)."
+ PTB: "{0}: nau capitânia {1} {2}. O almirante {3} fica afastado por {4} turnos."
+FlagshipDestroyed:
+ Id: 5417
+ ENG: "destroyed"
+ RUS: "уничтожен"
+ SPA: "destruido"
+ UKR: "знищено"
+ PTB: "destruída"
+FlagshipCaptured:
+ Id: 5418
+ ENG: "captured"
+ RUS: "захвачен"
+ SPA: "capturado"
+ UKR: "захоплено"
+ PTB: "capturada"
+FlagshipBecameDerelict:
+ Id: 5419
+ ENG: "left a derelict"
+ RUS: "остался обломком"
+ SPA: "quedó a la deriva"
+ UKR: "залишився уламком"
+ PTB: "ficou à deriva"
+AdmiralBackNotify:
+ Id: 5420
+ ENG: "Admiral {0} is back and ready to command a fleet."
+ RUS: "Адмирал {0} вернулся и готов командовать флотом."
+ SPA: "El almirante {0} ha vuelto y está listo para mandar una flota."
+ UKR: "Адмірал {0} повернувся і готовий командувати флотом."
+ PTB: "O almirante {0} voltou e está pronto para comandar uma frota."
+AdmiralPromotedNotify:
+ Id: 5421
+ ENG: "Admiral {0} of {1} reaches rank {2}."
+ RUS: "Адмирал {0} ({1}) получает ранг {2}."
+ SPA: "El almirante {0} de {1} alcanza el rango {2}."
+ UKR: "Адмірал {0} ({1}) отримує ранг {2}."
+ PTB: "O almirante {0} de {1} alcança a patente {2}."
+AdmiralLabel:
+ Id: 5422
+ ENG: "Adm. {0} (rank {1})"
+ RUS: "Адм. {0} (ранг {1})"
+ SPA: "Alm. {0} (rango {1})"
+ UKR: "Адм. {0} (ранг {1})"
+ PTB: "Alm. {0} (patente {1})"
 SolarArray:
  Id: 12005
  ENG: "Solar Array"

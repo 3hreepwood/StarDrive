@@ -591,6 +591,7 @@ namespace Ship_Game
             DrawFTLInhibitionNodes();
             DrawShipRangeOverlay();
             DrawFleetIcons(batch);
+            DrawAdmiralRings(batch);
             DrawIcons.Stop();
         }
 
@@ -855,6 +856,30 @@ namespace Ship_Game
                     batch.Draw(icon, fleetAveragePosOnScreen, fleet.Owner.EmpireColor.Alpha(0.5f), 0.0f, icon.CenterF, 0.35f, SpriteEffects.None, 1f); ;
                     FleetAveragePosLine(batch, commandShipCenterOnScreen, fleetAveragePosOnScreen, fleet.Owner.EmpireColor);
                 }
+            }
+        }
+
+        // with the Admirals rule on: a plain ring around the ship each of the player's admirals is aboard, and "Adm. Name
+        // (rank N)" under it; one circle and one label per led fleet, up to sector view
+        void DrawAdmiralRings(SpriteBatch batch)
+        {
+            if (!UState.P.EnableOfficers || LookingAtPlanet || viewState > UnivScreenState.SectorView)
+                return;
+
+            foreach (Fleet fleet in Player.ActiveFleets)
+            {
+                // read once: the sim thread changes them
+                Ship ship = fleet.AdmiralShip;
+                Officers.Officer admiral = fleet.Admiral;
+                if (admiral == null || ship is not { Active: true } || ship.Loyalty != Player)
+                    continue;
+
+                float radius = ship.Radius * 1.5f;
+                DrawCircleProjected(ship.Position, radius, Color.Gold, 2f);
+                string label = admiral.Label;
+                Vector2 under = ProjectToScreenPosition(ship.Position + new Vector2(0f, radius)).ToVec2fRounded();
+                Graphics.Font font = Fonts.Arial8Bold;
+                batch.DrawDropShadowText(label, under + new Vector2(-font.TextWidth(label) / 2f, 4f), font, Color.Gold);
             }
         }
 

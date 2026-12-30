@@ -100,9 +100,26 @@ namespace Ship_Game.Officers
                 return;
             int turns = GlobalStats.Defaults.AdmiralLostTurns;
             admiral.AwayUntil = fleet.Owner.Universe.StarDate + TurnsToStarDate(turns);
-            string how = flagship.Loyalty != fleet.Owner ? "captured" : flagship.RolledADerelict ? "became derelict" : "destroyed";
-            Note(fleet.Owner, $"{fleet.Name}: flagship {flagship.Name} {how} -> {admiral.Name} away {turns} turns");
+            GameText how = flagship.Loyalty != fleet.Owner ? GameText.FlagshipCaptured
+                         : flagship.RolledADerelict ? GameText.FlagshipBecameDerelict : GameText.FlagshipDestroyed;
+            Note(fleet.Owner, $"{fleet.Name}: flagship {flagship.Name} {Localizer.Token(how)} -> {admiral.Name} away {turns} turns");
+            Notify(fleet.Owner, fleet, string.Format(Localizer.Token(GameText.AdmiralFlagshipLostNotify), fleet.Name, flagship.Name,
+                                                     Localizer.Token(how), admiral.Name, turns), flagshipLost: true);
             Release(fleet, why: null, evenLocked: true);
+        }
+
+        // a notification of one of the player's admirals; none of the AI's, and none in a universe with no screen to show it
+        static void Notify(Empire empire, Fleet fleet, string message, bool flagshipLost = false)
+        {
+            if (empire is { isPlayer: true } && empire.Universe.Screen?.NotificationManager is { } notifications)
+                notifications.AddAdmiralNotification(message, fleet, flagshipLost);
+        }
+
+        // the admiral of the fleet moved aboard its new flagship
+        public static void Boarded(Fleet fleet, Ship flagship)
+        {
+            Note(fleet.Owner, $"{fleet.Admiral.Name}: flagship of {fleet.Name} changed to {flagship.Name}");
+            Notify(fleet.Owner, fleet, string.Format(Localizer.Token(GameText.AdmiralBoardsNotify), fleet.Admiral.Name, fleet.Name, flagship.Name));
         }
 
         // the turns before another admiral can take the fleet from this one, 0 when it can now
@@ -166,7 +183,10 @@ namespace Ship_Game.Officers
             admiral.Locked = false; // a lock is to one fleet
             string from = before != null ? $" from {before.Name} (to the pool)" : "";
             if (log)
+            {
                 Note(fleet.Owner, $"{admiral.Name} takes {fleet.Name}{from} (flagship {fleet.CommandShip?.Name ?? "none yet"})");
+                Notify(fleet.Owner, fleet, string.Format(Localizer.Token(GameText.AdmiralTakesFleetNotify), admiral.Name, admiral.Rank, fleet.Name));
+            }
             if (fleet.CommandShip is { Active: true } flagship && flagship.Fleet == fleet && !flagship.IsDeadOrDying)
                 fleet.AdmiralShip = flagship; // aboard at once; a dying flagship is not boarded
         }
@@ -205,7 +225,11 @@ namespace Ship_Game.Officers
         public static void AddFleetXp(Fleet fleet, float xp)
         {
             if (fleet.Admiral is { } admiral && xp > 0f && fleet.Owner.Officers is { } officers && officers.Gain(admiral, xp))
+            {
                 RefreshBonus(fleet);
+                Note(fleet.Owner, $"{admiral.Name} of {fleet.Name} reaches rank {admiral.Rank}");
+                Notify(fleet.Owner, fleet, string.Format(Localizer.Token(GameText.AdmiralPromotedNotify), admiral.Name, fleet.Name, admiral.Rank));
+            }
         }
 
         // the fleet left a battle it fought for a while, more for one in a system with one of our planets
@@ -247,8 +271,18 @@ namespace Ship_Game.Officers
             float starDate = empire.Universe.StarDate;
             NextReturn = 0f;
             foreach (Officer officer in All)
-                if (!IsAvailable(officer, starDate) && (NextReturn == 0f || officer.AwayUntil < NextReturn))
+            {
+                if (officer.AwayUntil > 0f && IsAvailable(officer, starDate))
+                {
+                    officer.AwayUntil = 0f; // back: told once
+                    Note(empire, $"{officer.Name} is back");
+                    Notify(empire, null, string.Format(Localizer.Token(GameText.AdmiralBackNotify), officer.Name));
+                }
+                else if (!IsAvailable(officer, starDate) && (NextReturn == 0f || officer.AwayUntil < NextReturn))
+                {
                     NextReturn = officer.AwayUntil;
+                }
+            }
             GiveOutAdmirals(empire, starDate);
             foreach (Fleet fleet in empire.ActiveFleets)
                 RefreshBonus(fleet);
@@ -338,8 +372,9 @@ namespace Ship_Game.Officers
                     if (from.Admiral is { Locked: false } admiral && target.OfficerImportance >= from.OfficerImportance * (1f + margin))
                     {
                         Note(target.Owner, $"{admiral.Name} leaves {from.Name} for the more important {target.Name}");
+                        Notify(target.Owner, target, string.Format(Localizer.Token(GameText.AdmiralMovesNotify), admiral.Name, from.Name, target.Name));
                         Unseat(from);
-                        Seat(target, admiral, starDate);
+                        Seat(target, admiral, starDate, log: false);
                         break;
                     }
                 }
@@ -364,6 +399,8 @@ namespace Ship_Game.Officers
                             && starDate >= higher.AssignedAt + cooldown)
                         {
                             Note(byImportance[i].Owner, $"{higher.Name} and {lower.Name} trade places: {higher.Name} to the more important {byImportance[i].Name}");
+                            Notify(byImportance[i].Owner, byImportance[i], string.Format(Localizer.Token(GameText.AdmiralsTradeNotify),
+                                   higher.Name, lower.Name, byImportance[i].Name, byImportance[j].Name));
                             Seat(byImportance[i], higher, starDate, log: false);
                             Seat(byImportance[j], lower, starDate, log: false);
                             traded = true;
