@@ -3,6 +3,7 @@ using System.Collections.Generic;
 using System.Diagnostics;
 using System.Globalization;
 using System.IO;
+using System.Linq;
 using System.Reflection;
 using System.Text;
 using Microsoft.VisualStudio.TestTools.UnitTesting;
@@ -29,7 +30,7 @@ namespace UnitTests.Probes;
 ///   PROBE_SAVE (file), PROBE_ONLY (galaxy names, comma separated), PROBE_TURNS (1500), PROBE_FPS (20 sim steps per
 ///   game second), PROBE_SAMPLE (10 turns), PROBE_LIMIT (900 wall seconds per game, 0 for none), PROBE_REPEAT (1),
 ///   PROBE_OFFICERS (1 turns the Admirals rule on in the loaded game and writes officers.tsv at each sample,
-///   officer_losses.tsv and officer_unfilled.tsv each turn), PROBE_ADMIRALS (1: each AI empire starts with this many)
+///   officer_losses.tsv and officer_unfilled.tsv each turn, officer_perks.tsv every 250 turns), PROBE_ADMIRALS (1: each AI empire starts with this many)
 ///   Files: summary.tsv, samples.tsv, progress.tsv, errors.tsv and warnings.tsv (each distinct message and its count)
 /// Both: PROBE_MOD (folder under game/Mods; unset for the base game), PROBE_THREADS (4)
 /// </summary>
@@ -237,6 +238,23 @@ public class AiGameProbe : StarDriveTest
         }
     }
 
+    // each AI admiral's perks and their branches, beside its empire's personality and the branch the rule gives it
+    static void WritePerks(RunSettings run, string galaxy, int turn, UniverseState u)
+    {
+        foreach (Empire e in u.Empires)
+        {
+            if (e.isPlayer || e.IsDefeated || e.Officers == null)
+                continue;
+            foreach (Ship_Game.Officers.Officer o in e.Officers.All)
+            {
+                string[] branches = o.Perks.ToArray().Select(id => Ship_Game.Officers.AdmiralPerks.Find(id)?.Branch.ToString() ?? "?").ToArray();
+                Append(run.PathOf("officer_perks.tsv"), "arm\tgalaxy\tturn\tempire\tpersonality\teconomy\tpreferred\tadmiral\trank\tperks\tbranches",
+                       $"{run.Arm}\t{galaxy}\t{turn}\t{e.Name}\t{e.Personality}\t{e.data.EconomicPersonality?.Name ?? "-"}\t" +
+                       $"{Ship_Game.Officers.AdmiralPerks.PreferredBranch(e, null)}\t{o.Name}\t{o.Rank}\t{string.Join(",", o.Perks.ToArray())}\t{string.Join(",", branches)}");
+            }
+        }
+    }
+
     // every turn: each admiral that lost its flagship since the last turn, and each fleet left without an admiral while a
     // free one was there to take it (the next sim step should fill it, so none should be seen at a turn)
     static void CheckOfficersEveryTurn(RunSettings run, string galaxy, int turn, UniverseState u, Dictionary<Ship_Game.Officers.Officer, float> awayUntil)
@@ -326,6 +344,8 @@ public class AiGameProbe : StarDriveTest
                         if (officers)
                             WriteOfficers(run, galaxy, turn, u);
                     }
+                    if (officers && (turn % 250 == 0 || turn >= run.Turns))
+                        WritePerks(run, galaxy, turn, u);
                     if (turn % 50 == 0)
                         Append(run.PathOf("progress.tsv"), "arm\tgalaxy\tturn\twall_s\tships_in_universe\tai_warships",
                             $"{run.Arm}\t{galaxy}\t{turn}\t{F(wall.Elapsed.TotalSeconds)}\t{u.Objects.NumShips}\t{tracker.TotalWarships}");
