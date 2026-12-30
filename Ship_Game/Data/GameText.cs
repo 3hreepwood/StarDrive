@@ -6472,6 +6472,70 @@ namespace Ship_Game
         AdmiralPromotedNotify = 5421,
         /// <summary>Adm. {0} (rank {1})</summary>
         AdmiralLabel = 5422,
+        /// <summary>Admiral {0} can choose a rank {1} perk on the Officers page. One is chosen for them in {2} turns.</summary>
+        AdmiralPerkChoiceNotify = 5423,
+        /// <summary>Admiral {0} takes the perk {1}: {2}</summary>
+        AdmiralPerkTakenNotify = 5424,
+        /// <summary>Target Lock</summary>
+        PerkTargetLock = 5430,
+        /// <summary>The fleet's weapons aim better: 25% less aiming error.</summary>
+        PerkTargetLockDesc = 5431,
+        /// <summary>Shields Up</summary>
+        PerkShieldsUp = 5432,
+        /// <summary>The fleet's shields recharge 25% faster.</summary>
+        PerkShieldsUpDesc = 5433,
+        /// <summary>Academy Mentor</summary>
+        PerkAcademyMentor = 5434,
+        /// <summary>The fleet's ships earn experience 25% faster.</summary>
+        PerkAcademyMentorDesc = 5435,
+        /// <summary>Focused Fire</summary>
+        PerkFocusedFire = 5436,
+        /// <summary>The fleet's weapons deal 10% more damage.</summary>
+        PerkFocusedFireDesc = 5437,
+        /// <summary>Damage Control Teams</summary>
+        PerkDamageControl = 5438,
+        /// <summary>The fleet's ships repair 25% faster.</summary>
+        PerkDamageControlDesc = 5439,
+        /// <summary>Tight Formation</summary>
+        PerkTightFormation = 5440,
+        /// <summary>The fleet's ships move 10% faster at sub-light speed.</summary>
+        PerkTightFormationDesc = 5441,
+        /// <summary>Long Range Targeting</summary>
+        PerkLongRange = 5442,
+        /// <summary>The fleet's weapons reach 10% farther.</summary>
+        PerkLongRangeDesc = 5443,
+        /// <summary>Reinforced Hulls</summary>
+        PerkReinforcedHulls = 5444,
+        /// <summary>The fleet's armour takes damage as if it had 15% more hit points.</summary>
+        PerkReinforcedHullsDesc = 5445,
+        /// <summary>Veteran Crews</summary>
+        PerkVeteranCrews = 5446,
+        /// <summary>Each ship that serves in the fleet gains one level, once in its life.</summary>
+        PerkVeteranCrewsDesc = 5447,
+        /// <summary>Rapid Fire</summary>
+        PerkRapidFire = 5448,
+        /// <summary>The fleet's weapons fire 10% faster.</summary>
+        PerkRapidFireDesc = 5449,
+        /// <summary>Hold the Line</summary>
+        PerkHoldTheLine = 5450,
+        /// <summary>The fleet's shields are 15% stronger.</summary>
+        PerkHoldTheLineDesc = 5451,
+        /// <summary>Rapid Response</summary>
+        PerkRapidResponse = 5452,
+        /// <summary>The fleet's ships travel 15% faster at warp.</summary>
+        PerkRapidResponseDesc = 5453,
+        /// <summary>Tactical Genius</summary>
+        PerkTacticalGenius = 5454,
+        /// <summary>The admiral's Tactical perks count double.</summary>
+        PerkTacticalGeniusDesc = 5455,
+        /// <summary>Last Stand</summary>
+        PerkLastStand = 5456,
+        /// <summary>The fleet's ships below half health deal 25% more damage.</summary>
+        PerkLastStandDesc = 5457,
+        /// <summary>Inspiring Leader</summary>
+        PerkInspiringLeader = 5458,
+        /// <summary>The admiral's rank experience bonus for the fleet is doubled.</summary>
+        PerkInspiringLeaderDesc = 5459,
         /// <summary>At this resolution a UI Scale of {0}x lays the screens out as if the display were {1}x{2}, but they are made for at least {3}x{4}, so some may be cramped or overlap.</summary>
         UIScaleBelowSupportedTip = 7676,
         /// <summary>Windows scaling is {0}%. With Enable UI Scale off the game is drawn at {0}%, as Windows draws everything else, so the largest resolution is {1}x{2} on your {3}x{4} display. Tick Enable UI Scale to play at your display's own {3}x{4} and pick the size of menus and text in the list beside it; at 1x they are drawn at their own pixel size.</summary>

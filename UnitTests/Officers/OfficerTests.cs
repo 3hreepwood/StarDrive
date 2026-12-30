@@ -293,7 +293,11 @@ public class OfficerTests : StarDriveTest
         {
             fleet.Admiral.Locked = true; // locked by the player
             fleet.Admiral.AssignedAt = 1000.5f;
-            Player.Officers.Recruit(Player).AwayUntil = 1003f; // a second admiral, away after losing a flagship
+            fleet.Admiral.Perks.Add("FocusedFire"); // its rank 1 perk
+            Officer second = Player.Officers.Recruit(Player);
+            second.AwayUntil = 1003f; // a second admiral, away after losing a flagship
+            second.PerkChoiceSince = 1000.7f; // and asked to choose its perk
+            ships[0].VeteranCrewsGiven = true;
         }
 
         SavedGame save = Universe.Save("UnitTest.Officers", throwOnError: true);
@@ -313,8 +317,12 @@ public class OfficerTests : StarDriveTest
         AssertEqual(1000.5f, after.Admiral.AssignedAt, "with the date it took the fleet");
         AssertEqual(1003f, player.Officers.All[1].AwayUntil, "and the other admiral still away");
         Assert.AreSame(player.Officers.All[0], after.Admiral, "the same officer as in the pool");
+        CollectionAssert.AreEqual(new[] { "FocusedFire" }, after.Admiral.Perks.ToArray(), "its perks are saved");
+        AssertEqual(1000.7f, player.Officers.All[1].PerkChoiceSince, "and the other's choice waiting");
+        AssertEqual(1, after.Ships.Count(s => s.VeteranCrewsGiven), "a ship keeps that Veteran crews gave it its level");
         SimStep(player);
         AssertEqual(EmpireOfficers.RankBonus(after.Admiral), after.OfficerXpBonus, "its ships' experience bonus is worked out again on the first step");
+        Assert.IsTrue(after.Ships.All(s => s.OfficerBonus is { Damage: 0.1f }), "and its ships take the perks' bonus again");
 
         // two turns of play after the load
         for (int step = 0; step < 2 * 60 * loaded.UState.P.TurnTimer; ++step)

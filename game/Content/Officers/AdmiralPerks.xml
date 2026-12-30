@@ -1,0 +1,49 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+  Admiral perks, used with the Admirals rule. A mod can replace this file with its own Officers/AdmiralPerks.xml.
+  At each rank an admiral chooses one perk of that rank, one from each branch: Tactical, Defensive or Command.
+  The perk's bonus is for the ships of the fleet the admiral leads, and goes with the admiral to another fleet.
+
+  Id       a unique name, kept in saves (an id a mod removes just stops giving its bonus)
+  NameId   the text id of the perk's name; DescId the text id of its description (GameText.yaml)
+  Branch   Tactical, Defensive or Command
+  Rank     1 to 5
+  Effect   what it does, with Amount (placeholder numbers):
+    Weapon_Damage          +share of weapon damage                   (0.10 = +10%)
+    Weapon_Range           +share of weapon range
+    Accuracy               -share of the aiming error
+    Fire Rate              +share of shots per second
+    Repair Bonus           +share of repair rate
+    STL Speed Bonus        +share of sub-light speed
+    FTL Speed Bonus        +share of warp speed
+    Shield Power Bonus     +share of shield strength
+    Shield Recharge        +share of shield recharge
+    Module HP Bonus        armour absorbs damage as if it had this share more hit points
+    Ship Experience Bonus  +share of the experience the fleet's ships earn
+    Veteran Crews          levels a ship gets once in its life when it serves under the admiral
+    Tactical Genius        the admiral's Tactical perks count this many times (2 = doubled)
+    Last Stand             +share of weapon damage while a ship is below half its health
+    Inspiring Leader       the admiral's rank experience bonus counts this many times (2 = doubled)
+  The tech bonus names (Weapon_Damage ... Ship Experience Bonus) are the ones technologies use.
+-->
+<AdmiralPerks>
+  <Perk Id="TargetLock"      NameId="5430" DescId="5431" Branch="Tactical"  Rank="1" Effect="Accuracy"              Amount="0.25"/>
+  <Perk Id="ShieldsUp"       NameId="5432" DescId="5433" Branch="Defensive" Rank="1" Effect="Shield Recharge"       Amount="0.25"/>
+  <Perk Id="AcademyMentor"   NameId="5434" DescId="5435" Branch="Command"   Rank="1" Effect="Ship Experience Bonus" Amount="0.25"/>
+
+  <Perk Id="FocusedFire"     NameId="5436" DescId="5437" Branch="Tactical"  Rank="2" Effect="Weapon_Damage"         Amount="0.10"/>
+  <Perk Id="DamageControl"   NameId="5438" DescId="5439" Branch="Defensive" Rank="2" Effect="Repair Bonus"          Amount="0.25"/>
+  <Perk Id="TightFormation"  NameId="5440" DescId="5441" Branch="Command"   Rank="2" Effect="STL Speed Bonus"       Amount="0.10"/>
+
+  <Perk Id="LongRange"       NameId="5442" DescId="5443" Branch="Tactical"  Rank="3" Effect="Weapon_Range"          Amount="0.10"/>
+  <Perk Id="ReinforcedHulls" NameId="5444" DescId="5445" Branch="Defensive" Rank="3" Effect="Module HP Bonus"       Amount="0.15"/>
+  <Perk Id="VeteranCrews"    NameId="5446" DescId="5447" Branch="Command"   Rank="3" Effect="Veteran Crews"         Amount="1"/>
+
+  <Perk Id="RapidFire"       NameId="5448" DescId="5449" Branch="Tactical"  Rank="4" Effect="Fire Rate"             Amount="0.10"/>
+  <Perk Id="HoldTheLine"     NameId="5450" DescId="5451" Branch="Defensive" Rank="4" Effect="Shield Power Bonus"    Amount="0.15"/>
+  <Perk Id="RapidResponse"   NameId="5452" DescId="5453" Branch="Command"   Rank="4" Effect="FTL Speed Bonus"       Amount="0.15"/>
+
+  <Perk Id="TacticalGenius"  NameId="5454" DescId="5455" Branch="Tactical"  Rank="5" Effect="Tactical Genius"       Amount="2"/>
+  <Perk Id="LastStand"       NameId="5456" DescId="5457" Branch="Defensive" Rank="5" Effect="Last Stand"            Amount="0.25"/>
+  <Perk Id="InspiringLeader" NameId="5458" DescId="5459" Branch="Command"   Rank="5" Effect="Inspiring Leader"      Amount="2"/>
+</AdmiralPerks>

@@ -1,3 +1,4 @@
+using SDUtils;
 using Ship_Game.Data.Serialization;
 
 namespace Ship_Game.Officers
@@ -13,6 +14,10 @@ namespace Ship_Game.Officers
         [StarData] public bool Locked; // the player locked it to the fleet it leads: never moved automatically
         [StarData] public float AwayUntil; // the star date it is back after losing its flagship; until then it gets no fleet
         [StarData] public float AssignedAt; // the star date it took its fleet, for the swap cooldown
+        // the perk ids it chose, one per rank from rank 1; a save from before perks loads with none, and its admirals choose
+        [StarData] public Array<string> Perks = new();
+        // the star date the player was asked to choose this rank's perk, 0 when no choice waits; auto-picked PerkAutoPickTurns later
+        [StarData] public float PerkChoiceSince;
 
         public Officer()
         {

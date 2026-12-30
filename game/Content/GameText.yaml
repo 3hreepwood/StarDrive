@@ -23566,6 +23566,230 @@ AdmiralLabel:
  SPA: "Alm. {0} (rango {1})"
  UKR: "Адм. {0} (ранг {1})"
  PTB: "Alm. {0} (patente {1})"
+AdmiralPerkChoiceNotify:
+ Id: 5423
+ ENG: "Admiral {0} can choose a rank {1} perk on the Officers page. One is chosen for them in {2} turns."
+ RUS: "Адмирал {0} может выбрать умение ранга {1} на странице офицеров. Через {2} ход(ов) оно будет выбрано автоматически."
+ SPA: "El almirante {0} puede elegir una habilidad de rango {1} en la página de oficiales. Se elegirá una por él en {2} turnos."
+ UKR: "Адмірал {0} може обрати вміння рангу {1} на сторінці офіцерів. Через {2} ход(ів) його буде обрано автоматично."
+ PTB: "O almirante {0} pode escolher uma habilidade de patente {1} na página de oficiais. Uma será escolhida em {2} turnos."
+AdmiralPerkTakenNotify:
+ Id: 5424
+ ENG: "Admiral {0} takes the perk {1}: {2}"
+ RUS: "Адмирал {0} получает умение «{1}»: {2}"
+ SPA: "El almirante {0} obtiene la habilidad {1}: {2}"
+ UKR: "Адмірал {0} отримує вміння «{1}»: {2}"
+ PTB: "O almirante {0} recebe a habilidade {1}: {2}"
+PerkTargetLock:
+ Id: 5430
+ ENG: "Target Lock"
+ RUS: "Захват цели"
+ SPA: "Fijación de blanco"
+ UKR: "Захоплення цілі"
+ PTB: "Travamento de alvo"
+PerkTargetLockDesc:
+ Id: 5431
+ ENG: "The fleet's weapons aim better: 25% less aiming error."
+ RUS: "Оружие флота целится лучше: ошибка прицеливания на 25% меньше."
+ SPA: "Las armas de la flota apuntan mejor: un 25% menos de error de puntería."
+ UKR: "Зброя флоту цілиться краще: похибка прицілювання на 25% менша."
+ PTB: "As armas da frota miram melhor: 25% menos erro de mira."
+PerkShieldsUp:
+ Id: 5432
+ ENG: "Shields Up"
+ RUS: "Щиты наготове"
+ SPA: "Escudos arriba"
+ UKR: "Щити напоготові"
+ PTB: "Escudos ativos"
+PerkShieldsUpDesc:
+ Id: 5433
+ ENG: "The fleet's shields recharge 25% faster."
+ RUS: "Щиты флота перезаряжаются на 25% быстрее."
+ SPA: "Los escudos de la flota se recargan un 25% más rápido."
+ UKR: "Щити флоту перезаряджаються на 25% швидше."
+ PTB: "Os escudos da frota recarregam 25% mais rápido."
+PerkAcademyMentor:
+ Id: 5434
+ ENG: "Academy Mentor"
+ RUS: "Наставник академии"
+ SPA: "Mentor de la academia"
+ UKR: "Наставник академії"
+ PTB: "Mentor da academia"
+PerkAcademyMentorDesc:
+ Id: 5435
+ ENG: "The fleet's ships earn experience 25% faster."
+ RUS: "Корабли флота получают опыт на 25% быстрее."
+ SPA: "Las naves de la flota ganan experiencia un 25% más rápido."
+ UKR: "Кораблі флоту отримують досвід на 25% швидше."
+ PTB: "As naves da frota ganham experiência 25% mais rápido."
+PerkFocusedFire:
+ Id: 5436
+ ENG: "Focused Fire"
+ RUS: "Сосредоточенный огонь"
+ SPA: "Fuego concentrado"
+ UKR: "Зосереджений вогонь"
+ PTB: "Fogo concentrado"
+PerkFocusedFireDesc:
+ Id: 5437
+ ENG: "The fleet's weapons deal 10% more damage."
+ RUS: "Оружие флота наносит на 10% больше урона."
+ SPA: "Las armas de la flota causan un 10% más de daño."
+ UKR: "Зброя флоту завдає на 10% більше шкоди."
+ PTB: "As armas da frota causam 10% mais dano."
+PerkDamageControl:
+ Id: 5438
+ ENG: "Damage Control Teams"
+ RUS: "Аварийные команды"
+ SPA: "Equipos de control de daños"
+ UKR: "Аварійні команди"
+ PTB: "Equipes de controle de danos"
+PerkDamageControlDesc:
+ Id: 5439
+ ENG: "The fleet's ships repair 25% faster."
+ RUS: "Корабли флота ремонтируются на 25% быстрее."
+ SPA: "Las naves de la flota se reparan un 25% más rápido."
+ UKR: "Кораблі флоту ремонтуються на 25% швидше."
+ PTB: "As naves da frota se reparam 25% mais rápido."
+PerkTightFormation:
+ Id: 5440
+ ENG: "Tight Formation"
+ RUS: "Плотный строй"
+ SPA: "Formación cerrada"
+ UKR: "Щільний стрій"
+ PTB: "Formação cerrada"
+PerkTightFormationDesc:
+ Id: 5441
+ ENG: "The fleet's ships move 10% faster at sub-light speed."
+ RUS: "Корабли флота движутся на досветовой скорости на 10% быстрее."
+ SPA: "Las naves de la flota se mueven un 10% más rápido a velocidad sublumínica."
+ UKR: "Кораблі флоту рухаються на досвітловій швидкості на 10% швидше."
+ PTB: "As naves da frota se movem 10% mais rápido em velocidade sub-luz."
+PerkLongRange:
+ Id: 5442
+ ENG: "Long Range Targeting"
+ RUS: "Дальнее наведение"
+ SPA: "Puntería de largo alcance"
+ UKR: "Далеке наведення"
+ PTB: "Mira de longo alcance"
+PerkLongRangeDesc:
+ Id: 5443
+ ENG: "The fleet's weapons reach 10% farther."
+ RUS: "Дальность оружия флота на 10% больше."
+ SPA: "Las armas de la flota alcanzan un 10% más lejos."
+ UKR: "Дальність зброї флоту на 10% більша."
+ PTB: "As armas da frota alcançam 10% mais longe."
+PerkReinforcedHulls:
+ Id: 5444
+ ENG: "Reinforced Hulls"
+ RUS: "Усиленные корпуса"
+ SPA: "Cascos reforzados"
+ UKR: "Посилені корпуси"
+ PTB: "Cascos reforçados"
+PerkReinforcedHullsDesc:
+ Id: 5445
+ ENG: "The fleet's armour takes damage as if it had 15% more hit points."
+ RUS: "Броня флота получает урон так, будто у неё на 15% больше прочности."
+ SPA: "El blindaje de la flota recibe daño como si tuviera un 15% más de puntos de vida."
+ UKR: "Броня флоту отримує шкоду так, ніби має на 15% більше міцності."
+ PTB: "A blindagem da frota recebe dano como se tivesse 15% mais pontos de vida."
+PerkVeteranCrews:
+ Id: 5446
+ ENG: "Veteran Crews"
+ RUS: "Опытные экипажи"
+ SPA: "Tripulaciones veteranas"
+ UKR: "Досвідчені екіпажі"
+ PTB: "Tripulações veteranas"
+PerkVeteranCrewsDesc:
+ Id: 5447
+ ENG: "Each ship that serves in the fleet gains one level, once in its life."
+ RUS: "Каждый корабль, служащий во флоте, один раз получает уровень."
+ SPA: "Cada nave que sirve en la flota gana un nivel, una sola vez."
+ UKR: "Кожен корабель, що служить у флоті, один раз отримує рівень."
+ PTB: "Cada nave que serve na frota ganha um nível, uma única vez."
+PerkRapidFire:
+ Id: 5448
+ ENG: "Rapid Fire"
+ RUS: "Беглый огонь"
+ SPA: "Fuego rápido"
+ UKR: "Швидкий вогонь"
+ PTB: "Fogo rápido"
+PerkRapidFireDesc:
+ Id: 5449
+ ENG: "The fleet's weapons fire 10% faster."
+ RUS: "Оружие флота стреляет на 10% быстрее."
+ SPA: "Las armas de la flota disparan un 10% más rápido."
+ UKR: "Зброя флоту стріляє на 10% швидше."
+ PTB: "As armas da frota disparam 10% mais rápido."
+PerkHoldTheLine:
+ Id: 5450
+ ENG: "Hold the Line"
+ RUS: "Держать строй"
+ SPA: "Mantener la línea"
+ UKR: "Тримати стрій"
+ PTB: "Manter a linha"
+PerkHoldTheLineDesc:
+ Id: 5451
+ ENG: "The fleet's shields are 15% stronger."
+ RUS: "Щиты флота на 15% сильнее."
+ SPA: "Los escudos de la flota son un 15% más fuertes."
+ UKR: "Щити флоту на 15% сильніші."
+ PTB: "Os escudos da frota são 15% mais fortes."
+PerkRapidResponse:
+ Id: 5452
+ ENG: "Rapid Response"
+ RUS: "Быстрое реагирование"
+ SPA: "Respuesta rápida"
+ UKR: "Швидке реагування"
+ PTB: "Resposta rápida"
+PerkRapidResponseDesc:
+ Id: 5453
+ ENG: "The fleet's ships travel 15% faster at warp."
+ RUS: "Корабли флота летят в варпе на 15% быстрее."
+ SPA: "Las naves de la flota viajan un 15% más rápido en curvatura."
+ UKR: "Кораблі флоту летять у варпі на 15% швидше."
+ PTB: "As naves da frota viajam 15% mais rápido em dobra."
+PerkTacticalGenius:
+ Id: 5454
+ ENG: "Tactical Genius"
+ RUS: "Тактический гений"
+ SPA: "Genio táctico"
+ UKR: "Тактичний геній"
+ PTB: "Gênio tático"
+PerkTacticalGeniusDesc:
+ Id: 5455
+ ENG: "The admiral's Tactical perks count double."
+ RUS: "Тактические умения адмирала действуют вдвойне."
+ SPA: "Las habilidades tácticas del almirante cuentan el doble."
+ UKR: "Тактичні вміння адмірала діють удвічі."
+ PTB: "As habilidades táticas do almirante contam em dobro."
+PerkLastStand:
+ Id: 5456
+ ENG: "Last Stand"
+ RUS: "Последний рубеж"
+ SPA: "Última resistencia"
+ UKR: "Останній рубіж"
+ PTB: "Última resistência"
+PerkLastStandDesc:
+ Id: 5457
+ ENG: "The fleet's ships below half health deal 25% more damage."
+ RUS: "Корабли флота с прочностью ниже половины наносят на 25% больше урона."
+ SPA: "Las naves de la flota con menos de la mitad de vida causan un 25% más de daño."
+ UKR: "Кораблі флоту з міцністю нижче половини завдають на 25% більше шкоди."
+ PTB: "As naves da frota com menos da metade da vida causam 25% mais dano."
+PerkInspiringLeader:
+ Id: 5458
+ ENG: "Inspiring Leader"
+ RUS: "Вдохновляющий лидер"
+ SPA: "Líder inspirador"
+ UKR: "Надихаючий лідер"
+ PTB: "Líder inspirador"
+PerkInspiringLeaderDesc:
+ Id: 5459
+ ENG: "The admiral's rank experience bonus for the fleet is doubled."
+ RUS: "Бонус опыта за ранг адмирала для флота удваивается."
+ SPA: "La bonificación de experiencia por rango del almirante para la flota se duplica."
+ UKR: "Бонус досвіду за ранг адмірала для флоту подвоюється."
+ PTB: "O bônus de experiência por patente do almirante para a frota é dobrado."
 SolarArray:
  Id: 12005
  ENG: "Solar Array"

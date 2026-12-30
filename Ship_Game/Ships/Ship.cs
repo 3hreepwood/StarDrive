@@ -67,6 +67,10 @@ namespace Ship_Game.Ships
         [StarData] public int Kills;
         [StarData] public float Experience;
         public float OfficerXpEarned; // the worth of its kills since its fleet last handed them to its officers
+        // its fleet admiral's perk bonuses, null outside a fleet with one; set when the admiral, the fleet's ships, the
+        // rank or the perks change (EmpireOfficers.ApplyBonus), read where the matching empire bonuses are read
+        public Officers.OfficerBonus OfficerBonus;
+        [StarData] public bool VeteranCrewsGiven; // Veteran crews gave it its levels: once in its life
         public bool EnginesKnockedOut;
         public float InhibitionRadius;
         public bool IsPlatform;

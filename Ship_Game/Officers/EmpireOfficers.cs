@@ -219,7 +219,101 @@ namespace Ship_Game.Officers
         public static float RankBonus(Officer admiral) => admiral == null ? 0f : admiral.Rank * GlobalStats.Defaults.AdmiralXpBonusPerRank;
 
         // the fleet's experience bonus, worked out when its admiral or the admiral's rank changes
-        public static void RefreshBonus(Fleet fleet) => fleet.OfficerXpBonus = RankBonus(fleet.Admiral);
+        // and the perks' bonuses for its ships, worked out again only when the admiral, the rank or the perks changed (and
+        // the first time after a load); each ship of the fleet points at the fleet's one record
+        public static void RefreshBonus(Fleet fleet)
+        {
+            Officer admiral = fleet.Admiral;
+            var key = (admiral?.Id ?? 0, admiral?.Rank ?? 0, admiral?.Perks.Count ?? 0);
+            if (fleet.OfficerBonusKey == key)
+                return;
+            fleet.OfficerBonusKey = key;
+            OfficerBonus bonus = AdmiralPerks.BonusOf(admiral);
+            fleet.OfficerBonus = bonus;
+            fleet.OfficerXpBonus = RankBonus(admiral) * (bonus?.RankBonusMultiplier ?? 1f) + (bonus?.Experience ?? 0f);
+            for (int i = 0; i < fleet.Ships.Count; ++i)
+                ApplyBonus(fleet.Ships[i], bonus);
+        }
+
+        // a ship takes its fleet's officer bonuses, or none when it leaves; its stats are worked out again on its next
+        // update only when they changed. Veteran crews give a ship its levels once in its life, so leaving and joining
+        // again gives no more
+        public static void ApplyBonus(Ship ship, OfficerBonus bonus)
+        {
+            if (ship == null)
+                return;
+            if (ship.OfficerBonus != bonus)
+            {
+                ship.OfficerBonus = bonus;
+                ship.ShipStatusChanged = true; // speeds, repair, shields and weapon ranges
+            }
+            if (bonus is { VeteranLevels: > 0 } && !ship.VeteranCrewsGiven && ship.Active)
+            {
+                ship.VeteranCrewsGiven = true;
+                ship.AddToShipLevel(bonus.VeteranLevels);
+            }
+        }
+
+        // the fleet the admiral leads, null when in the pool
+        static Fleet FleetOf(Empire empire, Officer admiral)
+        {
+            foreach (Fleet fleet in empire.ActiveFleets)
+                if (fleet.Admiral == admiral)
+                    return fleet;
+            return null;
+        }
+
+        // the perk choices waiting: the AI picks at once by its personality and the fleet's role; the player is asked,
+        // and after PerkAutoPickTurns the same rule picks for them
+        void ChoosePerks(Empire empire, Officer admiral, float starDate)
+        {
+            for (int rank = AdmiralPerks.NextChoiceRank(admiral); rank != 0; rank = AdmiralPerks.NextChoiceRank(admiral))
+            {
+                Fleet fleet = FleetOf(empire, admiral);
+                if (!empire.isPlayer)
+                {
+                    Pick(empire, admiral, AdmiralPerks.PreferredBranch(empire, fleet), fleet, auto: false);
+                    continue;
+                }
+                int turns = GlobalStats.Defaults.PerkAutoPickTurns;
+                if (admiral.PerkChoiceSince <= 0f)
+                {
+                    admiral.PerkChoiceSince = starDate;
+                    Note(empire, $"{admiral.Name} can choose a rank {rank} perk (auto in {turns} turns)");
+                    Notify(empire, fleet, string.Format(Localizer.Token(GameText.AdmiralPerkChoiceNotify), admiral.Name, rank, turns));
+                    return;
+                }
+                if (starDate < admiral.PerkChoiceSince + TurnsToStarDate(turns))
+                    return; // still the player's to choose
+                Pick(empire, admiral, AdmiralPerks.PreferredBranch(empire, fleet), fleet, auto: true);
+            }
+            admiral.PerkChoiceSince = 0f;
+        }
+
+        // the player chooses the admiral's perk of this branch for the rank waiting; false when no choice waits
+        public static bool PickPerk(Empire empire, Officer admiral, PerkBranch branch)
+        {
+            if (AdmiralPerks.NextChoiceRank(admiral) == 0)
+                return false;
+            Fleet fleet = FleetOf(empire, admiral);
+            Pick(empire, admiral, branch, fleet, auto: false);
+            if (fleet != null)
+                RefreshBonus(fleet);
+            FleetChanged(empire); // the next rank's choice, if one waits too
+            return true;
+        }
+
+        static void Pick(Empire empire, Officer admiral, PerkBranch branch, Fleet fleet, bool auto)
+        {
+            int rank = AdmiralPerks.NextChoiceRank(admiral);
+            AdmiralPerk perk = AdmiralPerks.Of(rank, branch) ?? ResourceManager.AdmiralPerks.Find(p => p.Rank == rank);
+            if (perk == null)
+                return;
+            admiral.Perks.Add(perk.Id);
+            admiral.PerkChoiceSince = 0f;
+            Note(empire, $"{admiral.Name} takes {perk.Id} ({perk.Branch}, rank {rank}){(auto ? ", picked for them" : "")}");
+            Notify(empire, fleet, string.Format(Localizer.Token(GameText.AdmiralPerkTakenNotify), admiral.Name, perk.Name, perk.Description));
+        }
 
         // the fleet's admiral gains this experience; the rank, and the fleet's bonus, follow
         public static void AddFleetXp(Fleet fleet, float xp)
@@ -229,6 +323,7 @@ namespace Ship_Game.Officers
                 RefreshBonus(fleet);
                 Note(fleet.Owner, $"{admiral.Name} of {fleet.Name} reaches rank {admiral.Rank}");
                 Notify(fleet.Owner, fleet, string.Format(Localizer.Token(GameText.AdmiralPromotedNotify), admiral.Name, fleet.Name, admiral.Rank));
+                FleetChanged(fleet.Owner); // the new rank's perk choice, on the next sim step
             }
         }
 
@@ -284,6 +379,8 @@ namespace Ship_Game.Officers
                 }
             }
             GiveOutAdmirals(empire, starDate);
+            foreach (Officer officer in All)
+                ChoosePerks(empire, officer, starDate);
             foreach (Fleet fleet in empire.ActiveFleets)
                 RefreshBonus(fleet);
         }

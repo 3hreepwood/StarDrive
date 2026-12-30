@@ -83,6 +83,7 @@ Globals:
   AdmiralSwapCooldownTurns: 10 # turns an admiral leads a fleet before a better one can take it over
   AdmiralLostTurns: 20 # turns an admiral is away after its flagship is destroyed or captured
   AdmiralMoveImportanceMargin: 0.25 # an admiral leaves its fleet for one with none that is this much more important (0.25 = 25%)
+  PerkAutoPickTurns: 10 # turns the player has to choose an admiral's perk at a new rank before one is chosen for them
 
   # visuals modifiers
   SpaceportScale: 0.5

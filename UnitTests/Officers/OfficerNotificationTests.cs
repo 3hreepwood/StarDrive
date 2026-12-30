@@ -37,8 +37,6 @@ public class OfficerNotificationTests : StarDriveTest
     Notification[] Notifications => ((Array<Notification>)typeof(NotificationManager)
         .GetField("NotificationList", BindingFlags.Instance | BindingFlags.NonPublic)!.GetValue(Universe.NotificationManager)).ToArray();
 
-    Notification Last => Notifications[^1];
-
     Fleet FleetOf(Empire owner, int key, int ships, string design = Warship)
     {
         Fleet fleet = owner.CreateFleet(key, null);
@@ -62,10 +60,12 @@ public class OfficerNotificationTests : StarDriveTest
 
     void Turns(int turns) => UState.StarDate += turns * 0.1f;
 
+    // one of the notifications tells this, with all these words
     void AssertTold(string what, params string[] words)
     {
-        foreach (string word in words)
-            StringAssert.Contains(Last.Message, word, what);
+        bool told = System.Array.Exists(Notifications, n => System.Array.TrueForAll(words, w => n.Message.Contains(w)));
+        string all = string.Join(" | ", System.Array.ConvertAll(Notifications, n => n.Message));
+        Assert.IsTrue(told, $"{what}: no notification with {string.Join(", ", words)} in: {all}");
     }
 
     [TestMethod]
@@ -74,11 +74,12 @@ public class OfficerNotificationTests : StarDriveTest
         Fleet fleet = FleetOf(Player, 1, 2);
         Officer admiral = Admirals(Player, 1)[0];
         EmpireOfficers.UpdateTurn(Player);
-        AssertEqual(1, Notifications.Length);
-        AssertTold("takes", admiral.Name, fleet.Name);
-        AssertEqual("SnapToFleet", Last.Action);
-        Assert.AreSame(fleet, Last.ReferencedItem1, "a click jumps to the fleet");
-        Assert.IsFalse(Last.Pause, "it does not pause the game");
+        string takes = string.Format(Localizer.Token(GameText.AdmiralTakesFleetNotify), admiral.Name, admiral.Rank, fleet.Name);
+        Notification told = System.Array.Find(Notifications, n => n.Message == takes);
+        Assert.IsNotNull(told, "taking the fleet is told");
+        AssertEqual("SnapToFleet", told.Action);
+        Assert.AreSame(fleet, told.ReferencedItem1, "a click jumps to the fleet");
+        Assert.IsFalse(told.Pause, "it does not pause the game");
     }
 
     [TestMethod]
@@ -170,6 +171,19 @@ public class OfficerNotificationTests : StarDriveTest
         EmpireOfficers.AddFleetXp(fleet, G.AdmiralRank2Xp);
         AssertEqual(2, admiral.Rank, "setup");
         AssertTold("rank", admiral.Name, fleet.Name, "2");
+    }
+
+    [TestMethod]
+    public void APerkChoiceAndThePerkTakenAreTold()
+    {
+        Fleet fleet = FleetOf(Player, 1, 2);
+        Officer admiral = Admirals(Player, 1)[0];
+        EmpireOfficers.UpdateTurn(Player);
+        AssertTold("choice", admiral.Name, "1", G.PerkAutoPickTurns.ToString());
+        EmpireOfficers.PickPerk(Player, admiral, PerkBranch.Tactical);
+        AdmiralPerk perk = AdmiralPerks.Of(1, PerkBranch.Tactical);
+        AssertTold("taken", admiral.Name, perk.Name, perk.Description);
+        Assert.IsTrue(System.Array.Exists(Player.Officers.RecentEvents(), e => e.Contains(perk.Id)), "and the event log has it");
     }
 
     [TestMethod]

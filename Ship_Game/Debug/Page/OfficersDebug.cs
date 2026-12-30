@@ -54,9 +54,11 @@ public class OfficersDebug : DebugPage
             string next = officer.Rank < EmpireOfficers.MaxRank ? $"/{EmpireOfficers.RankXp(officer.Rank + 1):0}" : " (top rank)";
             Line($"Admiral {officer.Name}");
             Line($"   rank {officer.Rank}  xp {officer.Experience:0}{next}");
+            DrawPerks(e, officer, led, now);
             if (led != null)
             {
                 Line($"   {led.Name} ({led.Ships.Count} ships), ships earn xp +{led.OfficerXpBonus * 100f:0}%");
+                Line($"   bonuses: {led.OfficerBonus?.ToString() ?? "none"}");
                 // the ship the admiral is aboard, and the fleet's flagship when it leads from another (its own fights on)
                 Ship aboard = led.AdmiralShip, leader = led.CommandShip;
                 Line($"   aboard {aboard?.Name ?? "none yet"}" + (leader != null && leader != aboard ? $" (fleet led by {leader.Name})" : ""));
@@ -90,13 +92,46 @@ public class OfficersDebug : DebugPage
             Line(events[events.Length - 1 - i]);
     }
 
-    // Insert: lock or unlock the admiral of the selected fleet, so it is never moved automatically
+    // the admiral's perks, and for the player the choice waiting: F7, F8 or F9 picks it for the selected fleet's admiral
+    void DrawPerks(Empire e, Officer officer, Fleet led, float now)
+    {
+        string[] perks = officer.Perks.ToArray(); // read once: the sim thread changes it
+        Line(perks.Length == 0 ? "   perks: none" : $"   perks: {string.Join(", ", perks)}");
+        int rank = AdmiralPerks.NextChoiceRank(officer);
+        if (rank == 0 || !e.isPlayer)
+            return;
+        int left = officer.PerkChoiceSince > 0f
+            ? Math.Max(0, (int)Math.Round((officer.PerkChoiceSince + GlobalStats.Defaults.PerkAutoPickTurns * 0.1f - now) * 10f))
+            : GlobalStats.Defaults.PerkAutoPickTurns;
+        bool selected = led != null && Screen.SelectedFleet == led;
+        Line($"   CHOOSE rank {rank} perk (auto in {left} turns){(selected ? ":" : ", select its fleet")}");
+        if (selected)
+        {
+            Line($"   F7 {AdmiralPerks.Of(rank, PerkBranch.Tactical)?.Name ?? "-"}");
+            Line($"   F8 {AdmiralPerks.Of(rank, PerkBranch.Defensive)?.Name ?? "-"}");
+            Line($"   F9 {AdmiralPerks.Of(rank, PerkBranch.Command)?.Name ?? "-"}");
+        }
+    }
+
+    // Insert: lock or unlock the admiral of the selected fleet, so it is never moved automatically. F7, F8, F9: choose
+    // that admiral's Tactical, Defensive or Command perk, on the sim thread
     public override bool HandleInput(InputState input)
     {
-        if (Visible && input.KeyPressed(Keys.Insert) && Screen.SelectedFleet is { Admiral: { } admiral } fleet)
+        if (Visible && Screen.SelectedFleet is { Admiral: { } admiral } fleet)
         {
-            EmpireOfficers.SetLocked(fleet, !admiral.Locked);
-            return true;
+            if (input.KeyPressed(Keys.Insert))
+            {
+                EmpireOfficers.SetLocked(fleet, !admiral.Locked);
+                return true;
+            }
+            PerkBranch? branch = input.KeyPressed(Keys.F7) ? PerkBranch.Tactical
+                               : input.KeyPressed(Keys.F8) ? PerkBranch.Defensive
+                               : input.KeyPressed(Keys.F9) ? PerkBranch.Command : null;
+            if (branch != null && fleet.Owner == Player)
+            {
+                Screen.RunOnSimThread(() => EmpireOfficers.PickPerk(Player, admiral, branch.Value));
+                return true;
+            }
         }
         return base.HandleInput(input);
     }

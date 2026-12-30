@@ -144,6 +144,8 @@ public class GamePlayGlobals
     [StarData] public int AdmiralLostTurns = 20;
     // an admiral leaves its fleet for one with no admiral when that fleet is at least this much more important (0.25 = 25%)
     [StarData] public float AdmiralMoveImportanceMargin = 0.25f;
+    // turns the player has to choose an admiral's perk at a new rank before one is chosen for them
+    [StarData] public int PerkAutoPickTurns = 10;
 
     // visual modifiers
     [StarData] public float SpaceportScale = 0.5f;

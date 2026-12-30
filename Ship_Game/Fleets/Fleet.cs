@@ -80,6 +80,11 @@ namespace Ship_Game.Fleets
         // how much faster its ships earn experience for its admiral's rank, worked out when either changes, after a load too
         public float OfficerXpBonus;
 
+        // the bonuses its admiral's perks give its ships, null with none, and what they were worked out for (the admiral,
+        // the rank and the number of perks), so they are worked out again only when one of those changes; not saved
+        public Officers.OfficerBonus OfficerBonus;
+        public (int Admiral, int Rank, int Perks) OfficerBonusKey;
+
         // its place among the empire's fleets that can have an admiral, 1 the most important, and that importance, as last
         // worked out when the admirals were given out (0 when it cannot have one); the debug page shows why it has its admiral
         public int OfficerImportanceRank;
@@ -215,6 +220,7 @@ namespace Ship_Game.Fleets
 
             LongestSensorShip = null; // a ship that joins may see farther
             Officers.EmpireOfficers.FleetChanged(Owner);
+            Officers.EmpireOfficers.ApplyBonus(newShip, OfficerBonus); // the admiral's perks, from the moment it joins
             UpdateOurFleetShip(newShip);
 
             SortIntoFlanks(newShip, TotalFleetAttributes.GetAveragedValues());
@@ -3018,6 +3024,7 @@ namespace Ship_Game.Fleets
             if (ship.Fleet == this)
             {
                 ship.Fleet = null;
+                Officers.EmpireOfficers.ApplyBonus(ship, null); // no admiral's perks once it leaves
                 ship.CatchingUpToFleet = false; // don't carry catch-up state into the next fleet
                 if (ship.AI != null)
                     ship.AI.FleetRound = null;
