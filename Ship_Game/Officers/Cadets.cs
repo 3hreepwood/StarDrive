@@ -119,6 +119,11 @@ namespace Ship_Game.Officers
         [StarData] public Temperament Temperament;
         [StarData] public Ship Ship;   // the ship it is aboard, null in the cadet pool
         [StarData] public Fleet Fleet; // that ship's fleet when it boarded: the ship leaving it sends the cadet to the pool
+        // the player placed it by hand: never moved by the automatic placement, and first to keep its flank after a
+        // rearrange; the lock goes when it leaves its ship
+        [StarData] public bool Locked;
+        // the player sent it to the pool by hand: it stays there until the player places it or returns it to duty
+        [StarData] public bool Held;
         [StarData] public Array<string> Record = new(); // its service record, newest last
 
         public Cadet()

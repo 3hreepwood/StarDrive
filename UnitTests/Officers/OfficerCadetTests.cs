@@ -17,7 +17,8 @@ namespace UnitTests.Officers;
 /// the flagship's. A cadet whose ship leaves the fleet returns to the pool; one whose ship is destroyed, captured or left
 /// a derelict is lost or returns (CadetLossChance); two in one flank after a rearrange: the second moves to a free flank,
 /// else to the pool. Cadets gain their flank's experience and at level 5 become admirals while there is room for one.
-/// The AI gives out its cadets; the player's cadets wait in the pool.
+/// The cadets of the pool are placed automatically, the player's too; one the player placed by hand is locked there and
+/// keeps its flank after a rearrange, and one the player sent to the pool is held there until returned to duty.
 /// </summary>
 [TestClass]
 public class OfficerCadetTests : StarDriveTest
@@ -362,7 +363,7 @@ public class OfficerCadetTests : StarDriveTest
     }
 
     [TestMethod]
-    public void TheAIGivesOutItsCadetsAndThePlayersWaitInThePool()
+    public void TheCadetsOfThePoolArePlacedAutomaticallyForTheAIAndThePlayer()
     {
         (Fleet theirs, Officer _) = Arranged(Enemy, 6);
         int flanks = Flanks(theirs).Length;
@@ -377,8 +378,71 @@ public class OfficerCadetTests : StarDriveTest
         (Fleet ours, Officer _) = Arranged(Player, 6);
         Cadet playerCadet = Player.Officers.NewCadet(Player);
         EmpireOfficers.UpdateTurn(Player);
-        Assert.IsTrue(playerCadet.InPool, "the player's cadet waits for the player");
-        Assert.IsNotNull(ours);
+        Assert.AreSame(ours, playerCadet.Fleet, "the player's cadet is placed the same way");
+        Assert.AreNotEqual(ours.FlankOf(ours.AdmiralShip), ours.FlankOf(playerCadet.Ship), "on a flank the perks did not reach");
+        Assert.IsFalse(playerCadet.Locked, "placed automatically: not locked");
+    }
+
+    [TestMethod]
+    public void ACadetPlacedByHandIsLockedAndTheAutomaticPlacementWorksAroundIt()
+    {
+        (Fleet fleet, Officer _) = Arranged(Player, 6);
+        FleetFlank[] flanks = Flanks(fleet);
+        Cadet byHand = Player.Officers.NewCadet(Player);
+        Assert.IsTrue(EmpireOfficers.AssignCadet(Player, byHand, fleet, flanks[0], byPlayer: true), "even the flagship's flank, by hand");
+        Assert.IsTrue(byHand.Locked, "placed by hand: locked");
+        Cadet auto = Player.Officers.NewCadet(Player);
+        EmpireOfficers.UpdateTurn(Player);
+        AssertEqual(flanks[0], fleet.FlankOf(byHand.Ship), "the locked cadet stays where the player put it");
+        Assert.IsFalse(auto.InPool, "the other is placed");
+        Assert.AreNotEqual(flanks[0], fleet.FlankOf(auto.Ship), "elsewhere");
+
+        Assert.IsTrue(EmpireOfficers.SetCadetLocked(Player, byHand, false));
+        Assert.IsFalse(byHand.Locked, "unlocked by the player");
+        Assert.IsFalse(EmpireOfficers.SetCadetLocked(Player, Player.Officers.NewCadet(Player), true), "a cadet in the pool has no lock");
+    }
+
+    [TestMethod]
+    public void ALockedCadetKeepsItsFlankAfterARearrangeAndTheOtherMoves()
+    {
+        (Fleet fleet, Officer _) = Arranged(Player, 6);
+        FleetFlank[] flanks = Flanks(fleet);
+        Cadet unlocked = Player.Officers.NewCadet(Player); // first in the list
+        Cadet locked = Player.Officers.NewCadet(Player);
+        EmpireOfficers.AssignCadet(Player, unlocked, fleet, flanks[0]);
+        EmpireOfficers.AssignCadet(Player, locked, fleet, flanks[1], byPlayer: true);
+        Ship[] lockedFlank = fleet.ShipsOf(flanks[1]).ToArray();
+        unlocked.Ship = lockedFlank.First(s => s != locked.Ship || lockedFlank.Length == 1); // as a rearrange puts both in one flank
+        EmpireOfficers.FleetChanged(Player);
+        EmpireOfficers.UpdateStep(Player);
+        AssertEqual(flanks[1], fleet.FlankOf(locked.Ship), "the locked cadet keeps its flank");
+        Assert.IsTrue(unlocked.InPool || fleet.FlankOf(unlocked.Ship) != flanks[1], "the other moves on");
+
+        fleet.RemoveShip(locked.Ship, clearOrders: true);
+        EmpireOfficers.UpdateStep(Player);
+        Assert.IsTrue(locked.InPool && !locked.Locked, "its ship gone from the fleet: back in the pool, the lock gone");
+    }
+
+    [TestMethod]
+    public void ACadetSentToThePoolByHandIsHeldThereUntilReturnedToDuty()
+    {
+        (Fleet fleet, Officer _) = Arranged(Player, 6);
+        Cadet cadet = Player.Officers.NewCadet(Player);
+        EmpireOfficers.UpdateTurn(Player);
+        Assert.IsFalse(cadet.InPool, "setup: placed");
+        Assert.IsTrue(EmpireOfficers.CadetToPool(Player, cadet, byPlayer: true));
+        Assert.IsTrue(cadet.Held);
+        Cadet free = Player.Officers.NewCadet(Player); // after the held one in the pool
+        EmpireOfficers.UpdateTurn(Player);
+        Assert.IsTrue(cadet.InPool, "held: not placed again");
+        Assert.IsFalse(free.InPool, "the free one beside it is");
+        EmpireOfficers.CadetToPool(Player, free, byPlayer: true);
+        Assert.IsTrue(EmpireOfficers.ReturnCadetToDuty(Player, cadet));
+        EmpireOfficers.UpdateTurn(Player);
+        Assert.AreSame(fleet, cadet.Fleet, "back on duty: placed again");
+        Assert.IsTrue(EmpireOfficers.CadetToPool(Player, cadet, byPlayer: true));
+        Assert.IsTrue(EmpireOfficers.AssignCadet(Player, cadet, fleet, Flanks(fleet)[1], byPlayer: true));
+        Assert.IsFalse(cadet.Held, "placing it by hand ends the hold");
     }
 
     [TestMethod]
@@ -398,9 +462,21 @@ public class OfficerCadetTests : StarDriveTest
             screen.AssignCadetTo(fleet, flank);
             Universe.InvokePendingSimThreadActions();
             AssertEqual(flank, fleet.FlankOf(cadet.Ship), "assigned from the screen");
+            Assert.IsTrue(cadet.Locked, "by hand: locked");
+            screen.ToggleLock();
+            Universe.InvokePendingSimThreadActions();
+            Assert.IsFalse(cadet.Locked, "Unlock");
+            screen.TogglePool();
+            Universe.InvokePendingSimThreadActions();
+            Assert.IsTrue(cadet.InPool && cadet.Held, "Send to pool: held");
+            screen.Update(0f);
+            AssertEqual(Localizer.Token(GameText.OfficerReturnToDuty), screen.PoolButton.Text.Text);
+            screen.TogglePool();
+            Universe.InvokePendingSimThreadActions();
+            Assert.IsFalse(cadet.Held, "Return to duty");
             string header = OfficersScreen.Header(Player);
             StringAssert.Contains(header, string.Format(Localizer.Token(GameText.OfficersCount), Player.Officers.All.Count, Empire.LastFleetKey));
-            StringAssert.Contains(header, string.Format(Localizer.Token(GameText.OfficersCadetsCount), 0, G.MaxCadetsInPool));
+            StringAssert.Contains(header, string.Format(Localizer.Token(GameText.OfficersCadetsCount), 1, G.MaxCadetsInPool), "back in the pool, to be placed");
             StringAssert.Contains(header, string.Format(Localizer.Token(GameText.OfficersTraining), G.CadetTrainingTurns), "Training: 1 cadet / 40 turns");
             PlaceCadetBuilding(Home, training: 1f, experience: 0f, capitalOnly: false);
             StringAssert.Contains(OfficersScreen.Header(Player), string.Format(Localizer.Token(GameText.OfficersTraining), G.CadetTrainingTurns / 2),

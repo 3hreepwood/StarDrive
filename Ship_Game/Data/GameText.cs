@@ -6612,7 +6612,7 @@ namespace Ship_Game
         OfficerChooseFleet = 5499,
         /// <summary>Give this admiral one of your fleets. It is locked to that fleet; unlock it to let admirals be moved automatically again.</summary>
         OfficerAssignTip = 5500,
-        /// <summary>A locked admiral stays with its fleet and is never moved automatically.</summary>
+        /// <summary>A locked officer stays where it is and is never moved automatically.</summary>
         OfficerLockTip = 5501,
         /// <summary>The admiral leaves its fleet and stays in the pool until you assign it or return it to duty.</summary>
         OfficerPoolTip = 5502,

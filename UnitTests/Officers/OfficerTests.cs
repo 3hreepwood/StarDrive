@@ -303,10 +303,12 @@ public class OfficerTests : StarDriveTest
             ships[0].VeteranCrewsGiven = true;
             Cadet aboard = Player.Officers.NewCadet(Player); // a cadet on the second ship's flank, so the perks reach it
             aboard.Temperament = Temperament.Cautious;
-            Assert.IsTrue(EmpireOfficers.AssignCadet(Player, aboard, fleet, fleet.FlankOf(ships[1])), "setup: the cadet boards");
+            Assert.IsTrue(EmpireOfficers.AssignCadet(Player, aboard, fleet, fleet.FlankOf(ships[1]), byPlayer: true), "setup: the cadet boards");
             aboard.Level = 3;
             aboard.Experience = 350f;
-            Player.Officers.NewCadet(Player).AddRecord("1000.9  a cadet in the pool");
+            Cadet held = Player.Officers.NewCadet(Player);
+            held.AddRecord("1000.9  a cadet in the pool");
+            held.Held = true;
             typeof(EmpireOfficers).GetField("CadetProgress", BindingFlags.Instance | BindingFlags.NonPublic)!.SetValue(Player.Officers, 0.5f);
         }
 
@@ -336,6 +338,8 @@ public class OfficerTests : StarDriveTest
         Assert.AreSame(after, cadet.Fleet, "the cadet still with its fleet");
         Assert.IsTrue(after.Ships.ContainsRef(cadet.Ship), "aboard its ship");
         AssertEqual(3, cadet.Level, "at its level");
+        Assert.IsTrue(cadet.Locked, "locked by the player");
+        Assert.IsTrue(player.Officers.Cadets[1].Held, "and the other held in the pool");
         AssertEqual(350f, cadet.Experience);
         AssertEqual(Temperament.Cautious, cadet.Temperament);
         Assert.IsTrue(player.Officers.Cadets[1].InPool, "and the other in the pool");

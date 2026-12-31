@@ -199,7 +199,7 @@ namespace Ship_Game
         internal static string StatusOf(Cadet cadet)
         {
             if (cadet.InPool || cadet.Fleet == null)
-                return Localizer.Token(GameText.CadetStatusPool);
+                return Localizer.Token(cadet.Held ? GameText.OfficerStatusHeld : GameText.CadetStatusPool);
             FleetFlank flank = cadet.Fleet.FlankOf(cadet.Ship);
             return string.Format(Localizer.Token(GameText.CadetStatusAboard), cadet.Fleet.Name,
                                  EmpireOfficers.FlankName(flank == FleetFlank.None ? FleetFlank.Center : flank), cadet.Ship.Name);
@@ -381,12 +381,13 @@ namespace Ship_Game
             BonusText = "";
             AssignButton.Text = GameText.CadetAssign;
             AssignButton.Tooltip = default;
-            AssignButton.Visible = PoolButton.Visible = GoButton.Visible = true;
+            AssignButton.Visible = PoolButton.Visible = GoButton.Visible = LockButton.Visible = true;
             AssignButton.Enabled = true;
-            LockButton.Visible = false;
-            PoolButton.Text = GameText.OfficerSendToPool;
+            LockButton.Text = c.Locked ? GameText.OfficerUnlock : GameText.OfficerLock;
+            LockButton.Enabled = !c.InPool; // a cadet placed by hand is locked; the automatic placement never moves it
+            PoolButton.Text = c.Held ? GameText.OfficerReturnToDuty : GameText.OfficerSendToPool;
             PoolButton.Tooltip = default;
-            PoolButton.Enabled = !c.InPool;
+            PoolButton.Enabled = !c.InPool || c.Held;
             GoButton.Enabled = c.Fleet is { Ships.Count: > 0 };
             string[] record = c.RecordCopy();
             for (int i = record.Length - 1; i >= 0; --i) // newest first
@@ -566,11 +567,16 @@ namespace Ship_Game
         {
             ShowFleetPick(false);
             if (SelectedCadet is { } c)
-                Universe.RunOnSimThread(() => EmpireOfficers.AssignCadet(Player, c, fleet, flank));
+                Universe.RunOnSimThread(() => EmpireOfficers.AssignCadet(Player, c, fleet, flank, byPlayer: true));
         }
 
         internal void ToggleLock()
         {
+            if (SelectedCadet is { } cadet)
+            {
+                Universe.RunOnSimThread(() => EmpireOfficers.SetCadetLocked(Player, cadet, !cadet.Locked));
+                return;
+            }
             if (Selected is { } a)
                 Universe.RunOnSimThread(() => EmpireOfficers.SetLocked(Player, a, !a.Locked));
         }
@@ -579,7 +585,10 @@ namespace Ship_Game
         {
             if (SelectedCadet is { } c)
             {
-                Universe.RunOnSimThread(() => EmpireOfficers.CadetToPool(Player, c));
+                if (c.Held)
+                    Universe.RunOnSimThread(() => EmpireOfficers.ReturnCadetToDuty(Player, c));
+                else
+                    Universe.RunOnSimThread(() => EmpireOfficers.CadetToPool(Player, c, byPlayer: true));
                 return;
             }
             if (Selected is not { } a)

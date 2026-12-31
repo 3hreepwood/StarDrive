@@ -24058,11 +24058,11 @@ OfficerAssignTip:
  PTB: "Dê a este almirante uma de suas frotas. Ele fica fixado nessa frota; solte-o para que os almirantes voltem a ser movidos automaticamente."
 OfficerLockTip:
  Id: 5501
- ENG: "A locked admiral stays with its fleet and is never moved automatically."
- RUS: "Закреплённый адмирал остаётся со своим флотом и никогда не перемещается автоматически."
- SPA: "Un almirante fijado se queda con su flota y nunca se mueve automáticamente."
- UKR: "Закріплений адмірал залишається зі своїм флотом і ніколи не переміщується автоматично."
- PTB: "Um almirante fixado fica com sua frota e nunca é movido automaticamente."
+ ENG: "A locked officer stays where it is and is never moved automatically."
+ RUS: "Закреплённый офицер остаётся на своём месте и никогда не перемещается автоматически."
+ SPA: "Un oficial fijado se queda donde está y nunca se mueve automáticamente."
+ UKR: "Закріплений офіцер залишається на своєму місці й ніколи не переміщується автоматично."
+ PTB: "Um oficial fixado fica onde está e nunca é movido automaticamente."
 OfficerPoolTip:
  Id: 5502
  ENG: "The admiral leaves its fleet and stays in the pool until you assign it or return it to duty."

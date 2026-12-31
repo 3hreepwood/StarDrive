@@ -205,19 +205,24 @@ namespace Ship_Game.Officers
         }
 
         // a cadet of the pool, or of another flank, boards a ship of this flank of one of the empire's fleets; one cadet
-        // per flank. False when the flank has no ship or has a cadet already
-        public static bool AssignCadet(Empire empire, Cadet cadet, Fleet fleet, FleetFlank flank)
+        // per flank. Placed by the player (byPlayer) it is locked there; placed automatically it is not. False when the
+        // flank has no ship or has a cadet already
+        public static bool AssignCadet(Empire empire, Cadet cadet, Fleet fleet, FleetFlank flank, bool byPlayer = false)
         {
             if (empire.Officers is not { } officers || !officers.Cadets.ContainsRef(cadet) || fleet?.Owner != empire
                 || flank == FleetFlank.None || BestShipOf(fleet, flank) is not { } ship)
                 return false;
             Cadet there = officers.CadetOf(fleet, flank);
-            if (there != null)
-                return there == cadet;
+            if (there != null && there != cadet)
+                return false;
+            cadet.Locked = byPlayer;
+            cadet.Held = false;
+            if (there == cadet)
+                return true;
             Fleet from = cadet.Fleet;
             cadet.Ship = ship;
             cadet.Fleet = fleet;
-            Note(empire, $"cadet {cadet.Name} to the {flank} flank of {fleet.Name}, aboard {ship.Name}", cadet);
+            Note(empire, $"cadet {cadet.Name} to the {flank} flank of {fleet.Name}, aboard {ship.Name}{(byPlayer ? ", locked by you" : "")}", cadet);
             if (from != null && from != fleet)
                 RefreshBonus(from);
             RefreshBonus(fleet);
@@ -225,17 +230,41 @@ namespace Ship_Game.Officers
             return true;
         }
 
-        // the cadet leaves its ship for the cadet pool
-        public static bool CadetToPool(Empire empire, Cadet cadet, string why = "sent to the pool")
+        // the cadet leaves its ship for the cadet pool; sent by the player (byPlayer) it is held there, so the automatic
+        // placement leaves it until the player places it or returns it to duty
+        public static bool CadetToPool(Empire empire, Cadet cadet, string why = "sent to the pool", bool byPlayer = false)
         {
-            if (cadet.InPool || empire.Officers is not { } officers || !officers.Cadets.ContainsRef(cadet))
+            if (empire.Officers is not { } officers || !officers.Cadets.ContainsRef(cadet) || cadet.InPool && (!byPlayer || cadet.Held))
                 return false;
             Fleet fleet = cadet.Fleet;
             cadet.Ship = null;
             cadet.Fleet = null;
+            cadet.Locked = false;
+            cadet.Held = byPlayer;
             Note(empire, $"cadet {cadet.Name} {why} -> the cadet pool", cadet);
             if (fleet != null)
                 RefreshBonus(fleet);
+            FleetChanged(empire);
+            return true;
+        }
+
+        // the player locks or unlocks a cadet aboard a ship; a locked one is never moved by the automatic placement
+        public static bool SetCadetLocked(Empire empire, Cadet cadet, bool locked)
+        {
+            if (cadet.InPool || empire.Officers is not { } officers || !officers.Cadets.ContainsRef(cadet))
+                return false;
+            cadet.Locked = locked;
+            Note(empire, $"cadet {cadet.Name} {(locked ? "locked" : "unlocked")} by you", cadet);
+            return true;
+        }
+
+        // the player lets a cadet held in the pool be placed automatically again
+        public static bool ReturnCadetToDuty(Empire empire, Cadet cadet)
+        {
+            if (!cadet.Held || empire.Officers is not { } officers || !officers.Cadets.ContainsRef(cadet))
+                return false;
+            cadet.Held = false;
+            Note(empire, $"cadet {cadet.Name} back on duty", cadet);
             FleetChanged(empire);
             return true;
         }
@@ -269,6 +298,7 @@ namespace Ship_Game.Officers
                     {
                         cadet.Ship = null;
                         cadet.Fleet = null;
+                        cadet.Locked = false;
                         Note(empire, $"cadet {cadet.Name} survives: {ship.Name} {how} -> the cadet pool", cadet);
                         Notify(empire, fleet, string.Format(Localizer.Token(GameText.CadetReturnedNotify), cadet.Name, ship.Name, how));
                     }
@@ -280,6 +310,7 @@ namespace Ship_Game.Officers
                     Fleet fleet = cadet.Fleet;
                     cadet.Ship = null;
                     cadet.Fleet = null;
+                    cadet.Locked = false;
                     Note(empire, $"cadet {cadet.Name}: {ship.Name} left {fleet?.Name ?? "its fleet"} -> the cadet pool", cadet);
                     Notify(empire, fleet, string.Format(Localizer.Token(GameText.CadetToPoolNotify), cadet.Name, ship.Name, fleet?.Name ?? ""));
                     if (fleet != null)
@@ -297,7 +328,9 @@ namespace Ship_Game.Officers
             {
                 int taken = 0;
                 FleetFlank flagship = FlagshipFlank(fleet);
-                foreach (Cadet cadet in Cadets.ToArray())
+                Cadet[] cadets = Cadets.ToArray();
+                Array.Sort(cadets, (a, b) => b.Locked.CompareTo(a.Locked)); // the player's locked cadets keep their flanks first
+                foreach (Cadet cadet in cadets)
                 {
                     if (cadet.Fleet != fleet || cadet.Ship == null)
                         continue;
@@ -328,6 +361,7 @@ namespace Ship_Game.Officers
                     {
                         cadet.Ship = null;
                         cadet.Fleet = null;
+                        cadet.Locked = false;
                         Note(empire, $"cadet {cadet.Name}: every flank of {fleet.Name} has a cadet -> the cadet pool", cadet);
                         Notify(empire, fleet, string.Format(Localizer.Token(GameText.CadetNoFlankNotify), cadet.Name, fleet.Name));
                     }
@@ -377,11 +411,25 @@ namespace Ship_Game.Officers
             }
         }
 
-        // the AI's cadets, once a turn: to the flanks its admirals' perks do not reach yet, of its fleets with an
-        // admiral, the most important fleet and its largest flank first
+        // the cadets of the pool that the automatic placement gives out: all but those the player holds there
+        int CadetsToGiveOut
+        {
+            get
+            {
+                int count = 0;
+                for (int i = 0; i < Cadets.Count; ++i)
+                    if (Cadets[i].InPool && !Cadets[i].Held)
+                        ++count;
+                return count;
+            }
+        }
+
+        // the automatic placement, once a turn, the same for the player and the AI: the cadets of the pool, but for those
+        // the player holds there, to the flanks the admirals' perks do not reach yet, of the fleets with an admiral, the
+        // most important fleet and its largest flank first; a cadet placed by hand stays where the player put it
         void GiveOutCadets(Empire empire)
         {
-            if (CadetsInPool == 0)
+            if (CadetsToGiveOut == 0)
                 return;
             var fleets = new Array<Fleet>();
             foreach (Fleet fleet in empire.ActiveFleets)
@@ -391,7 +439,7 @@ namespace Ship_Game.Officers
             foreach (Fleet fleet in fleets)
             {
                 RefreshBonus(fleet);
-                while (CadetsInPool > 0)
+                while (CadetsToGiveOut > 0)
                 {
                     FleetFlank best = FleetFlank.None;
                     int bestShips = 0;
@@ -407,7 +455,7 @@ namespace Ship_Game.Officers
                     }
                     if (best == FleetFlank.None)
                         break;
-                    Cadet cadet = Cadets.Find(c => c.InPool);
+                    Cadet cadet = Cadets.Find(c => c.InPool && !c.Held);
                     if (!AssignCadet(empire, cadet, fleet, best))
                         break;
                 }

@@ -51,7 +51,7 @@ namespace Ship_Game
             SubTexture star = ResourceManager.Texture("UI/icon_star");
             for (int i = 0; i < Stars; ++i)
                 batch.Draw(star, new Rectangle((int)Right - 22 - 13 * i, (int)Y + 4, 12, 11), Color.White);
-            if (Admiral is { Locked: true })
+            if (Admiral is { Locked: true } || Cadet is { Locked: true })
                 batch.Draw(ResourceManager.Texture("NewUI/icon_lock"), new Rectangle((int)Right - 26, (int)Y + 18, 16, 15), Color.White);
         }
     }
