@@ -23720,6 +23720,55 @@ OfficerBonusCombatRepair:
  SPA: "reparación en combate"
  UKR: "ремонт у бою"
  PTB: "reparo em combate"
+OfficerPerkPopupTitle:
+ Id: 5602
+ ENG: "Rank Up"
+ RUS: "Новый ранг"
+ SPA: "Ascenso"
+ UKR: "Новий ранг"
+ PTB: "Promoção"
+OfficerPerkConfirm:
+ Id: 5603
+ ENG: "Confirm"
+ RUS: "Подтвердить"
+ SPA: "Confirmar"
+ UKR: "Підтвердити"
+ PTB: "Confirmar"
+OfficerPerkLater:
+ Id: 5604
+ ENG: "Later"
+ RUS: "Позже"
+ SPA: "Más tarde"
+ UKR: "Пізніше"
+ PTB: "Mais tarde"
+OfficerAutoPicksIn:
+ Id: 5605
+ ENG: "Auto-picks in {0} turns"
+ RUS: "Автовыбор через {0} ход(ов)"
+ SPA: "Se elige sola en {0} turnos"
+ UKR: "Автовибір через {0} ход(ів)"
+ PTB: "Escolha automática em {0} turnos"
+OfficerPopupChoose:
+ Id: 5606
+ ENG: "Choose a rank {0} perk"
+ RUS: "Выберите умение ранга {0}"
+ SPA: "Elige una habilidad de rango {0}"
+ UKR: "Оберіть вміння рангу {0}"
+ PTB: "Escolha uma habilidade de patente {0}"
+OfficerPopupChooseTwo:
+ Id: 5607
+ ENG: "Choose {1} rank {0} perks"
+ RUS: "Выберите {1} умения ранга {0}"
+ SPA: "Elige {1} habilidades de rango {0}"
+ UKR: "Оберіть {1} вміння рангу {0}"
+ PTB: "Escolha {1} habilidades de patente {0}"
+OfficerPerkFavoured:
+ Id: 5608
+ ENG: "Favoured by a {0} temperament"
+ RUS: "Предпочитается характером «{0}»"
+ SPA: "Preferida por un temperamento {0}"
+ UKR: "Бажане для вдачі «{0}»"
+ PTB: "Preferida por um temperamento {0}"
 PerkTargetLock:
  Id: 5430
  ENG: "Target Lock"

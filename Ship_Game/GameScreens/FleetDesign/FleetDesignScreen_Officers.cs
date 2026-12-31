@@ -153,7 +153,10 @@ namespace Ship_Game
             if (releasedAt.Distance(pressedAt) > ClickSlop || !row.Rect.HitTest(releasedAt))
                 return false;
             Dragged = null;
-            OpenOfficersOn(row.Officer);
+            if (row.PerkWaiting && row.BadgeRect.HitTest(pressedAt)) // the gold badge: the rank-up popup
+                OfficersScreen.OpenPerkPopup(Universe, this, row.Admiral);
+            else
+                OpenOfficersOn(row.Officer);
             return true;
         }
 

@@ -178,6 +178,23 @@ public class FleetScreenOfficersTests : UIScaleTestBase
         });
 
     [TestMethod]
+    public void TheGoldBadgeOnARowOpensTheRankUpPopup()
+        => OnFleetScreen((u, screen, fleet) =>
+        {
+            Empire player = u.UState.Player;
+            Officer admiral = player.Officers.Recruit(player); // rank 1 with no perk: a choice waits
+            screen.SetOfficersMode(true);
+            FleetOfficerListItem row = Rows(screen).Single();
+            Assert.IsTrue(row.PerkWaiting, "setup: the badge shows");
+            var badge = new Vector2(row.BadgeRect.CenterX, row.BadgeRect.CenterY);
+            Assert.IsTrue(screen.ClickRow(row, badge, badge));
+            OfficerControlTests.AddPendingScreens(Game.Manager);
+            OfficersScreen popup = Game.Manager.FindScreen<OfficersScreen>();
+            Assert.IsTrue(popup is { PerkPopup: true }, "the badge opens the popup");
+            Assert.AreSame(admiral, popup.Selected);
+        });
+
+    [TestMethod]
     public void ACadetsRowOpensTheOfficersScreenOnTheCadetsTab()
         => OnFleetScreen((u, screen, fleet) =>
         {

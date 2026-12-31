@@ -30,6 +30,18 @@ namespace Ship_Game
 
         internal Officer Selected { get; private set; }
         readonly Cadet OpenOnCadet; // opened on a cadet, from its row on the fleet screen: the Cadets tab, with it selected
+
+        // the rank-up popup: only this admiral's details, its waiting rank's perks as the choice buttons, Confirm and
+        // Later; opened by a click on a rank-up or perk choice notification or on a gold "!" badge, never by itself
+        internal readonly bool PerkPopup;
+        internal BlueButton ConfirmButton, LaterButton;
+        internal readonly Array<PerkBranch> Chosen = new(); // the popup's picks, made by Confirm
+        int PicksLeft, AutoPickTurnsLeft;
+        string AutoPickText;
+        internal string AutoPickLine => AutoPickText; // "Auto-picks in N turns", beside Confirm and Later
+        PerkBranch Favoured; // the branch the admiral's temperament favours, marked with a star
+        UILabel RecordLabel;
+        RectF PortraitBadge; // the gold "!" on the portrait while a perk choice waits
         internal Cadet SelectedCadet { get; private set; } // a cadet of the Cadets tab, instead of an admiral
         internal string ShownName => NameText; // "Jones, Bold"
         internal string ShownRank => RankText; // "Ensign, rank 2"
@@ -66,13 +78,15 @@ namespace Ship_Game
 
         static readonly PerkBranch[] Branches = { PerkBranch.Tactical, PerkBranch.Defensive, PerkBranch.Command };
 
-        public OfficersScreen(UniverseScreen universe, GameScreen opener, Officer select = null, Cadet selectCadet = null)
+        public OfficersScreen(UniverseScreen universe, GameScreen opener, Officer select = null, Cadet selectCadet = null,
+                              bool perkPopup = false)
             : base(universe, toPause: universe)
         {
             Universe = universe;
             Opener = opener;
             Selected = select;
             OpenOnCadet = selectCadet;
+            PerkPopup = perkPopup && select != null;
             IsPopup = true;
             TransitionOnTime = 0.25f;
             TransitionOffTime = 0.25f;
@@ -80,11 +94,12 @@ namespace Ship_Game
 
         public override void LoadContent()
         {
-            int height = Math.Min(ScreenHeight - 80, 820);
-            Window = Add(new Menu2(new Rectangle(ScreenWidth / 2 - 620, ScreenHeight / 2 - height / 2, 1240, height)));
+            int height = Math.Min(ScreenHeight - 80, PerkPopup ? 720 : 820);
+            int width = PerkPopup ? 860 : 1240;
+            Window = Add(new Menu2(new Rectangle(ScreenWidth / 2 - width / 2, ScreenHeight / 2 - height / 2, width, height)));
             RectF w = new(Window.X, Window.Y, Window.Width, Window.Height);
             CloseButton(w.Right - 40, w.Y + 20);
-            string title = Localizer.Token(GameText.OfficersScreenTitle);
+            string title = Localizer.Token(PerkPopup ? GameText.OfficerPerkPopupTitle : GameText.OfficersScreenTitle);
             Label(new Vector2(w.CenterX - Fonts.Laserian14.TextWidth(title) / 2f, w.Y + 26), title, Fonts.Laserian14, Colors.Cream);
 
             float top = w.Y + 80;
@@ -100,14 +115,18 @@ namespace Ship_Game
             Roster.List.OnClick = item =>
             {
                 if (item.Cadet != null) SelectCadet(item.Cadet);
+                else if (item.PerkWaiting && item.BadgeRect.HitTest(Input.CursorPosition)) OpenPerkPopup(Universe, this, item.Admiral);
                 else Select(item.Admiral);
             };
+            Roster.Visible = !PerkPopup;
 
             var recordRect = new RectF(left.X, left.Bottom + 34, left.W, bottom - left.Bottom - 34);
-            Label(new Vector2(recordRect.X, recordRect.Y - 24), Localizer.Token(GameText.OfficerServiceRecord), Fonts.Arial14Bold, Colors.Cream);
+            RecordLabel = Label(new Vector2(recordRect.X, recordRect.Y - 24), Localizer.Token(GameText.OfficerServiceRecord), Fonts.Arial14Bold, Colors.Cream);
             Record = Add(new UITextBox(recordRect));
+            RecordLabel.Visible = Record.Visible = !PerkPopup;
 
-            Details = new RectF(left.Right + 20, top, w.Right - left.Right - 40, bottom - top);
+            Details = PerkPopup ? new RectF(w.X + 20, top, w.W - 40, bottom - top) // the popup: the details alone
+                                : new RectF(left.Right + 20, top, w.Right - left.Right - 40, bottom - top);
             Add(new UIPanel(Details, PanelBackground));
             Add(new DetailsText(this)); // under the buttons and the fleet list added after it
             PortraitRect = new RectF(Details.X + 15, Details.Y + 15, 100, 120);
@@ -127,12 +146,19 @@ namespace Ship_Game
             LockButton.OnClick = _ => ToggleLock();
             PoolButton.OnClick = _ => TogglePool();
             GoButton.OnClick = _ => GoToFleet();
+            if (PerkPopup) // Confirm makes the picks, Later closes; the game waits while the popup is open
+            {
+                ConfirmButton = Add(new BlueButton(new Vector2(Details.X + 15, buttonsY), GameText.OfficerPerkConfirm));
+                LaterButton = Add(new BlueButton(new Vector2(Details.X + 15 + 190, buttonsY), GameText.OfficerPerkLater));
+                ConfirmButton.OnClick = _ => ConfirmPicks();
+                LaterButton.OnClick = _ => ExitScreen();
+            }
 
             for (int i = 0; i < 3; ++i)
             {
                 PerkBranch branch = Branches[i];
                 PerkButtons[i] = Add(new UIButton(ButtonStyle.Medium, ""));
-                PerkButtons[i].OnClick = _ => PickPerk(branch);
+                PerkButtons[i].OnClick = _ => OnPerkButton(branch);
                 PerkButtons[i].Visible = false;
             }
 
@@ -351,6 +377,11 @@ namespace Ship_Game
             PoolButton.Text = a.Held ? GameText.OfficerReturnToDuty : GameText.OfficerSendToPool;
             PoolButton.Tooltip = a.Held ? GameText.OfficerReturnTip : GameText.OfficerPoolTip;
             GoButton.Enabled = fleet is { Ships.Count: > 0 };
+            if (PerkPopup)
+            {
+                AssignButton.Visible = LockButton.Visible = PoolButton.Visible = GoButton.Visible = false;
+                ConfirmButton.Enabled = PicksLeft > 0 && Chosen.Count == PicksLeft;
+            }
 
             string[] record = a.RecordCopy();
             for (int i = record.Length - 1; i >= 0; --i) // newest first
@@ -446,6 +477,7 @@ namespace Ship_Game
         {
             float colW = (PerksRect.W - 60) / 3f;
             int pending = AdmiralPerks.NextChoiceRank(a);
+            Favoured = Temperaments.BranchOf(a.Temperament); // its perk is starred, before the buttons are made
             if (scrollToRank)
                 FirstRow = Math.Clamp((pending != 0 ? pending : a.Rank) - RowsShown, 0, EmpireOfficers.MaxRank - RowsShown);
             RowsText = $"{FirstRow + 1}-{FirstRow + RowsShown} / {EmpireOfficers.MaxRank}";
@@ -472,20 +504,33 @@ namespace Ship_Game
                     {
                         UIButton button = PerkButtons[c];
                         button.Text = perk.Name;
-                        button.Tooltip = perk.Description;
+                        button.Tooltip = perk.Branch == Favoured
+                            ? perk.Description + "\n" + string.Format(Localizer.Token(GameText.OfficerPerkFavoured), EmpireOfficers.TemperamentName(a.Temperament))
+                            : perk.Description;
                         button.Pos = new Vector2(rect.X, rect.Y - 2);
                         button.Size = new Vector2(rect.W, 26);
                         button.Visible = true;
                     }
                 }
             }
+            PicksLeft = 0;
+            AutoPickText = null;
             if (pending != 0)
             {
                 int turnsLeft = a.PerkChoiceSince > 0f
                     ? TurnsUntil(a.PerkChoiceSince + GlobalStats.Defaults.PerkAutoPickTurns * 0.1f, now)
                     : GlobalStats.Defaults.PerkAutoPickTurns;
                 int left = AdmiralPerks.PicksAt(pending) - AdmiralPerks.TakenAt(a, pending);
-                ChooseText = AdmiralPerks.PicksAt(pending) > 1
+                PicksLeft = left;
+                AutoPickTurnsLeft = turnsLeft;
+                AutoPickText = string.Format(Localizer.Token(GameText.OfficerAutoPicksIn), turnsLeft);
+                for (int i = Chosen.Count - 1; i >= 0; --i) // a pick no longer open (chosen meanwhile) is dropped
+                    if (AdmiralPerks.Of(pending, Chosen[i]) is not { } open || AdmiralPerks.Has(a, open))
+                        Chosen.RemoveAt(i);
+                ChooseText = PerkPopup
+                    ? (left > 1 ? string.Format(Localizer.Token(GameText.OfficerPopupChooseTwo), pending, left)
+                                : string.Format(Localizer.Token(GameText.OfficerPopupChoose), pending))
+                    : AdmiralPerks.PicksAt(pending) > 1
                     ? string.Format(Localizer.Token(GameText.OfficerChoosePerkTwo), pending, turnsLeft, left)
                     : string.Format(Localizer.Token(GameText.OfficerChoosePerk), pending, turnsLeft);
             }
@@ -551,6 +596,56 @@ namespace Ship_Game
         }
 
         // the player's orders, run on the sim thread; the screen shows the result after the officer event they make
+
+        // a perk button: in the popup it marks the pick (Confirm makes it), on the Officers screen it picks at once
+        internal void OnPerkButton(PerkBranch branch)
+        {
+            if (!PerkPopup)
+            {
+                PickPerk(branch);
+                return;
+            }
+            if (Chosen.Contains(branch))
+                Chosen.Remove(branch);
+            else
+            {
+                if (Chosen.Count >= PicksLeft && Chosen.Count > 0)
+                    Chosen.RemoveAt(0); // one pick: a click on another perk moves it there
+                Chosen.Add(branch);
+            }
+            ConfirmButton.Enabled = PicksLeft > 0 && Chosen.Count == PicksLeft;
+        }
+
+        // the popup's Confirm: its picks, in order, then it closes
+        internal void ConfirmPicks()
+        {
+            if (Selected is not { } a || Chosen.Count != PicksLeft || PicksLeft == 0)
+                return;
+            PerkBranch[] picks = Chosen.ToArray();
+            Universe.RunOnSimThread(() =>
+            {
+                foreach (PerkBranch branch in picks)
+                    EmpireOfficers.PickPerk(Player, a, branch);
+            });
+            ExitScreen();
+        }
+
+        // the rank-up popup on this admiral while a perk choice waits, else the Officers screen on it
+        public static void OpenPerkPopup(UniverseScreen universe, GameScreen opener, Officer admiral)
+        {
+            bool waiting = admiral != null && AdmiralPerks.NextChoiceRank(admiral) != 0;
+            universe.ScreenManager.AddScreen(new OfficersScreen(universe, opener, select: admiral, perkPopup: waiting));
+        }
+
+        // the gold "!" badge of an officer whose perk choice waits, at the top right of its portrait
+        internal static RectF BadgeOn(RectF portrait) => new(portrait.Right - 9, portrait.Y - 5, 14, 16);
+
+        internal static void DrawPerkBadge(SpriteBatch batch, RectF badge)
+        {
+            batch.FillRectangle(badge, Color.Gold);
+            batch.DrawRectangle(badge, new Color(90, 70, 20));
+            batch.DrawString(Fonts.Arial12Bold, "!", new Vector2(badge.CenterX - Fonts.Arial12Bold.TextWidth("!") / 2f, badge.Y), Color.Black);
+        }
 
         internal void PickPerk(PerkBranch branch)
         {
@@ -630,6 +725,12 @@ namespace Ship_Game
                 ScrollPerks(input.ScrollIn ? -1 : 1);
                 return true;
             }
+            // the portrait's gold badge: the rank-up popup on this admiral
+            if (!PerkPopup && Selected != null && PortraitBadge.W > 0f && input.LeftMouseClick && PortraitBadge.HitTest(input.CursorPosition))
+            {
+                OpenPerkPopup(Universe, this, Selected);
+                return true;
+            }
             // a perk's description on hover
             for (int r = 0; r < EmpireOfficers.MaxRank; ++r)
                 for (int c = 0; c < 3; ++c)
@@ -650,7 +751,31 @@ namespace Ship_Game
                                                                     : SelectedCadet != null ? GameText.CadetChooseFlank : GameText.OfficerChooseFleet),
                                  new Vector2(FleetPickPanel.X + 8, FleetPickPanel.Y + 6), Colors.Cream);
             }
+            if (PerkPopup)
+                DrawPopupPicks(batch);
             batch.SafeEnd();
+        }
+
+        // the popup: a gold frame on each perk picked, a star on the one the temperament favours, and the auto-pick line
+        void DrawPopupPicks(SpriteBatch batch)
+        {
+            SubTexture star = ResourceManager.Texture("UI/icon_star");
+            for (int c = 0; c < 3; ++c)
+            {
+                UIButton button = PerkButtons[c];
+                if (!button.Visible)
+                    continue;
+                var r = new RectF(button.X - 2, button.Y - 2, button.Width + 4, button.Height + 4);
+                if (Chosen.Contains(Branches[c]))
+                {
+                    batch.DrawRectangle(r, Color.Gold);
+                    batch.DrawRectangle(new RectF(r.X + 1, r.Y + 1, r.W - 2, r.H - 2), Color.Gold);
+                }
+                if (Branches[c] == Favoured)
+                    batch.Draw(star, new Rectangle((int)(button.X + button.Width - 20), (int)button.Y + 6, 14, 13), Color.Gold);
+            }
+            if (AutoPickText != null)
+                batch.DrawString(Fonts.Arial12Bold, AutoPickText, new Vector2(LaterButton.X + LaterButton.Width + 20, LaterButton.Y + 8), Color.Orange);
         }
 
         // the selected admiral's details, drawn from the texts Refresh made
@@ -665,7 +790,8 @@ namespace Ship_Game
         void DrawDetails(SpriteBatch batch)
         {
             RectF w = new(Window.X, Window.Y, Window.Width, Window.Height);
-            batch.DrawString(Fonts.Arial12Bold, HeaderText, new Vector2(w.CenterX - Fonts.Arial12Bold.TextWidth(HeaderText) / 2f, w.Y + 52), Color.LightGray);
+            if (!PerkPopup)
+                batch.DrawString(Fonts.Arial12Bold, HeaderText, new Vector2(w.CenterX - Fonts.Arial12Bold.TextWidth(HeaderText) / 2f, w.Y + 52), Color.LightGray);
             if (NameText == null)
                 return;
             var pos = new Vector2(PortraitRect.Right + 15, PortraitRect.Y);
@@ -678,6 +804,9 @@ namespace Ship_Game
             string portrait = Localizer.Token(GameText.OfficerPortrait);
             batch.DrawString(Fonts.Arial12, portrait, new Vector2(PortraitRect.CenterX - Fonts.Arial12.TextWidth(portrait) / 2f,
                                                                   PortraitRect.CenterY - Fonts.Arial12.LineSpacing / 2f), Color.Gray);
+            PortraitBadge = ShowsPerks && Selected != null && AdmiralPerks.NextChoiceRank(Selected) != 0 ? BadgeOn(PortraitRect) : default;
+            if (PortraitBadge.W > 0f)
+                DrawPerkBadge(batch, PortraitBadge);
 
             pos.Y += Fonts.Arial20Bold.LineSpacing + 4;
             batch.DrawString(Fonts.Arial14Bold, RankText, pos, Color.White);

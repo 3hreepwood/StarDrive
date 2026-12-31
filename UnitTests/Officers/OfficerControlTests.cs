@@ -317,6 +317,150 @@ public class OfficerControlTests : StarDriveTest
             Game.Manager.RemoveScreen(screen);
         }
     }
+    OfficersScreen OpenPopup(Officer admiral)
+    {
+        var screen = new OfficersScreen(Universe, opener: null, admiral, perkPopup: true);
+        Game.Manager.AddScreenAndLoadContent(screen);
+        return screen;
+    }
+
+    [TestMethod]
+    public void TheRankUpPopupShowsTheWaitingRanksPerksAsChoicesAndConfirmMakesThePick()
+    {
+        FleetOf(Player, 1, 2);
+        Officer admiral = Admirals(1)[0];
+        admiral.Perks.Clear();
+        EmpireOfficers.UpdateTurn(Player); // asked to choose
+        OfficersScreen screen = OpenPopup(admiral);
+        try
+        {
+            Assert.IsTrue(screen.PerkPopup, "the popup");
+            Assert.IsTrue(screen.PerkButtons.All(b => b.Visible), "the rank's three perks are the choice buttons");
+            Assert.IsFalse(screen.AssignButton.Visible || screen.PoolButton.Visible, "no orders but Confirm and Later");
+            Assert.IsFalse(screen.ConfirmButton.Enabled, "nothing picked yet");
+            AssertEqual(string.Format(Localizer.Token(GameText.OfficerAutoPicksIn), G.PerkAutoPickTurns), screen.AutoPickLine);
+            PerkBranch favoured = Temperaments.BranchOf(admiral.Temperament);
+            StringAssert.Contains(screen.PerkButtons[(int)favoured].Tooltip.Text,
+                                  string.Format(Localizer.Token(GameText.OfficerPerkFavoured), EmpireOfficers.TemperamentName(admiral.Temperament)),
+                                  "the perk the temperament favours is marked");
+
+            screen.PerkButtons[1].OnClick(screen.PerkButtons[1]);
+            Universe.InvokePendingSimThreadActions();
+            AssertEqual(0, admiral.Perks.Count, "a click marks the pick, it does not make it");
+            Assert.IsTrue(screen.ConfirmButton.Enabled);
+            screen.PerkButtons[0].OnClick(screen.PerkButtons[0]);
+            CollectionAssert.AreEqual(new[] { PerkBranch.Tactical }, screen.Chosen.ToArray(), "one pick: another click moves it");
+
+            screen.ConfirmButton.OnClick(screen.ConfirmButton);
+            Universe.InvokePendingSimThreadActions();
+            CollectionAssert.AreEqual(new[] { AdmiralPerks.Of(1, PerkBranch.Tactical).Id }, admiral.Perks.ToArray(), "Confirm picks it");
+            Assert.IsTrue(screen.IsExiting, "and closes");
+        }
+        finally
+        {
+            Game.Manager.RemoveScreen(screen);
+        }
+    }
+
+    [TestMethod]
+    public void LaterClosesThePopupWithoutAPick()
+    {
+        FleetOf(Player, 1, 2);
+        Officer admiral = Admirals(1)[0];
+        admiral.Perks.Clear();
+        EmpireOfficers.UpdateTurn(Player);
+        OfficersScreen screen = OpenPopup(admiral);
+        try
+        {
+            screen.PerkButtons[2].OnClick(screen.PerkButtons[2]);
+            screen.LaterButton.OnClick(screen.LaterButton);
+            Universe.InvokePendingSimThreadActions();
+            Assert.IsTrue(screen.IsExiting, "closed");
+            AssertEqual(0, admiral.Perks.Count, "nothing picked");
+            AssertEqual(1, AdmiralPerks.NextChoiceRank(admiral), "the choice still waits");
+        }
+        finally
+        {
+            Game.Manager.RemoveScreen(screen);
+        }
+    }
+
+    [TestMethod]
+    public void AtARankWithTwoPicksConfirmWaitsForBoth()
+    {
+        FleetOf(Player, 1, 2);
+        Officer admiral = Admirals(6)[0];
+        admiral.Perks.Remove(AdmiralPerks.Of(6, PerkBranch.Command).Id); // both of rank 6 to choose
+        AssertEqual(2, AdmiralPerks.PicksAt(6), "setup: two picks at rank 6");
+        EmpireOfficers.UpdateTurn(Player);
+        OfficersScreen screen = OpenPopup(admiral);
+        try
+        {
+            screen.PerkButtons[0].OnClick(screen.PerkButtons[0]);
+            Assert.IsFalse(screen.ConfirmButton.Enabled, "one of two");
+            screen.ConfirmPicks(); // as a Confirm pressed early
+            Universe.InvokePendingSimThreadActions();
+            Assert.IsFalse(screen.IsExiting, "Confirm does nothing with one of two");
+            AssertEqual(0, AdmiralPerks.TakenAt(admiral, 6), "no pick made yet");
+            screen.PerkButtons[2].OnClick(screen.PerkButtons[2]);
+            Assert.IsTrue(screen.ConfirmButton.Enabled, "both");
+            screen.ConfirmButton.OnClick(screen.ConfirmButton);
+            Universe.InvokePendingSimThreadActions();
+            AssertEqual(2, AdmiralPerks.TakenAt(admiral, 6), "both picked");
+            Assert.IsTrue(AdmiralPerks.Has(admiral, AdmiralPerks.Of(6, PerkBranch.Tactical)) && AdmiralPerks.Has(admiral, AdmiralPerks.Of(6, PerkBranch.Command)));
+        }
+        finally
+        {
+            Game.Manager.RemoveScreen(screen);
+        }
+    }
+
+    [TestMethod]
+    public void ANotificationClickOpensThePopupWhichNeverOpensByItself()
+    {
+        FleetOf(Player, 1, 2);
+        Officer admiral = Admirals(1)[0];
+        admiral.Perks.Clear();
+        EmpireOfficers.UpdateTurn(Player); // a choice waits, the player is told
+        AddPendingScreens(Game.Manager);
+        Assert.IsNull(Game.Manager.FindScreen<OfficersScreen>(), "it never opens by itself");
+
+        Universe.NotificationManager.OpenOfficers(admiral); // the notification's click
+        AddPendingScreens(Game.Manager);
+        OfficersScreen popup = Game.Manager.FindScreen<OfficersScreen>();
+        try
+        {
+            Assert.IsTrue(popup is { PerkPopup: true }, "the rank-up popup");
+            Assert.AreSame(admiral, popup.Selected, "on that admiral");
+        }
+        finally
+        {
+            Game.Manager.RemoveScreen(popup);
+        }
+
+        admiral.Perks.Add(AdmiralPerks.Of(1, PerkBranch.Command).Id); // chosen meanwhile
+        Universe.NotificationManager.OpenOfficers(admiral);
+        AddPendingScreens(Game.Manager);
+        OfficersScreen screen = Game.Manager.FindScreen<OfficersScreen>();
+        try
+        {
+            Assert.IsTrue(screen is { PerkPopup: false }, "no choice left: the Officers screen instead");
+        }
+        finally
+        {
+            Game.Manager.RemoveScreen(screen);
+        }
+    }
+
+    [TestMethod]
+    public void ARosterRowShowsTheBadgeWhileAChoiceWaits()
+    {
+        Officer admiral = Admirals(1)[0];
+        Assert.IsFalse(new OfficerListItem(admiral, "", false).PerkWaiting, "no choice waits");
+        admiral.Perks.Clear();
+        Assert.IsTrue(new OfficerListItem(admiral, "", false).PerkWaiting, "a choice waits: the badge");
+    }
+
     [TestMethod]
     public void AtATopRankTheScreenShowsTheTwoPerksStillToChooseInTheRowsInView()
     {

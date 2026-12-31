@@ -19,13 +19,17 @@ namespace Ship_Game
         public readonly string Status;
         public readonly bool Away;
         public bool Selected;
+        public readonly bool PerkWaiting; // a perk choice waits: a gold "!" badge before the name, a click on it opens the popup
 
         public OfficerListItem(Officer admiral, string status, bool away)
         {
             Admiral = admiral;
             Status = status;
             Away = away;
+            PerkWaiting = AdmiralPerks.NextChoiceRank(admiral) != 0;
         }
+
+        public RectF BadgeRect => new(X + 4, Y + 4, 14, 16);
 
         // a cadet's row: its name, its level as stars, and where it is
         public OfficerListItem(Cadet cadet, string status)
@@ -44,6 +48,11 @@ namespace Ship_Game
                 batch.FillRectangle(Rect, new Color(70, 60, 40, 120).Premultiplied());
 
             var cursor = new Vector2(X + 6, Y + 3);
+            if (PerkWaiting)
+            {
+                OfficersScreen.DrawPerkBadge(batch, BadgeRect);
+                cursor.X += 18;
+            }
             batch.DrawString(Fonts.Arial12Bold, RowName, cursor, Color.White);
             cursor.Y += Fonts.Arial12Bold.LineSpacing + 2;
             batch.DrawString(Fonts.Arial12, Status, cursor, Away ? Color.Red : Color.Gray);

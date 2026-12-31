@@ -6516,6 +6516,20 @@ namespace Ship_Game
         OfficerPerksReach = 5600,
         /// <summary>combat repair</summary>
         OfficerBonusCombatRepair = 5601,
+        /// <summary>Rank Up</summary>
+        OfficerPerkPopupTitle = 5602,
+        /// <summary>Confirm</summary>
+        OfficerPerkConfirm = 5603,
+        /// <summary>Later</summary>
+        OfficerPerkLater = 5604,
+        /// <summary>Auto-picks in {0} turns</summary>
+        OfficerAutoPicksIn = 5605,
+        /// <summary>Choose a rank {0} perk</summary>
+        OfficerPopupChoose = 5606,
+        /// <summary>Choose {1} rank {0} perks</summary>
+        OfficerPopupChooseTwo = 5607,
+        /// <summary>Favoured by a {0} temperament</summary>
+        OfficerPerkFavoured = 5608,
         /// <summary>Target Lock</summary>
         PerkTargetLock = 5430,
         /// <summary>The fleet's weapons aim better: 25% less aiming error.</summary>

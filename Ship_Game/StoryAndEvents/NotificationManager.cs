@@ -1277,12 +1277,13 @@ namespace Ship_Game
                 Screen.SnapViewFleet(fleet);
         }
 
-        // a click on an admiral's perk choice opens the Officers screen on that admiral
+        // a click on an admiral's rank-up or perk choice opens the rank-up popup on that admiral while a choice waits,
+        // else the Officers screen on it
         public void OpenOfficers(Officers.Officer admiral)
         {
             GameAudio.AcceptClick();
             if (Screen.UState.P.EnableOfficers)
-                ScreenManager.AddScreen(new OfficersScreen(Screen, opener: null, select: admiral));
+                OfficersScreen.OpenPerkPopup(Screen, opener: null, admiral);
         }
 
         // one of the player's admirals took, left or traded a fleet, lost a flagship, is back or ranks up; it does not

@@ -519,7 +519,8 @@ namespace Ship_Game.Officers
             {
                 RefreshBonus(fleet);
                 Note(fleet.Owner, $"{admiral.Name} of {fleet.Name} reaches rank {admiral.Rank}", admiral);
-                Notify(fleet.Owner, fleet, string.Format(Localizer.Token(GameText.AdmiralPromotedNotify), admiral.Name, fleet.Name, admiral.Rank));
+                Notify(fleet.Owner, fleet, string.Format(Localizer.Token(GameText.AdmiralPromotedNotify), admiral.Name, fleet.Name, admiral.Rank),
+                       openOfficersOn: admiral); // a click opens the rank-up popup on the admiral
                 FleetChanged(fleet.Owner); // the new rank's perk choice, on the next sim step
             }
         }
