@@ -21,9 +21,9 @@ namespace UnitTests.Content
         [TestMethod]
         public void RestoredFontXnbs_DecodeDxt3ToColor()
         {
-            // Representative sample across the 24 fonts: bold/regular, system/embedded
-            // TTF, and a wide glyph atlas (Pirulen20 was the largest pre-migration XNB).
-            string[] fonts = { "Fonts/Arial14Bold", "Fonts/Tahoma10", "Fonts/Pirulen20" };
+            // Representative sample across the XNA 3.1 fonts: bold/regular, system/embedded
+            // TTF, and a wide glyph atlas (Consolas18 is the largest one left).
+            string[] fonts = { "Fonts/Arial14Bold", "Fonts/Tahoma10", "Fonts/Laserian14", "Fonts/Consolas18" };
 
             foreach (string fontPath in fonts)
             {

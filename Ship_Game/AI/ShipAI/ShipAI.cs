@@ -267,11 +267,33 @@ namespace Ship_Game.AI
                 return;
             }
 
-            if (targetPlanet.Owner != null
-                || !targetPlanet.Habitable
-                || targetPlanet.RecentCombat
-                || targetPlanet.ColonyGraceTurnsLeft(Owner.Loyalty) > 0
-                || !targetPlanet.InSafeDistanceFromRadiation())
+            if (!CanSettle(targetPlanet))
+            {
+                shipGoal.Goal?.NotifyMainGoalCompleted();
+                ClearOrders();
+                return;
+            }
+
+            Owner.Universe.Objects.QueueSettling(Owner, shipGoal);
+        }
+
+        bool CanSettle(Planet planet)
+        {
+            return planet.Owner == null
+                && planet.Habitable
+                && !planet.RecentCombat
+                && planet.ColonyGraceTurnsLeft(Owner.Loyalty) <= 0
+                && planet.InSafeDistanceFromRadiation();
+        }
+
+        // on the sim thread, after every ship's AI has run
+        internal void Settle(ShipGoal shipGoal)
+        {
+            if (!Owner.Active || Owner.Dying || Owner.IsLanding)
+                return;
+
+            Planet targetPlanet = shipGoal.TargetPlanet;
+            if (!CanSettle(targetPlanet))
             {
                 shipGoal.Goal?.NotifyMainGoalCompleted();
                 ClearOrders();
@@ -319,7 +341,7 @@ namespace Ship_Game.AI
                 return;
 
             Vector2 landAt = shipyard?.Position ?? planet.Position;
-            ApproachToLand(timeStep, goal.GetThrustTarget(landAt, Owner.Position), landAt,
+            ApproachToLand(timeStep, goal.GetThrustTarget(landAt, Owner), landAt,
                            LandingRange(landPlan, planet, shipyard), GlideSpeed(landPlan, planet, shipyard));
         }
 
@@ -328,7 +350,7 @@ namespace Ship_Game.AI
             if (TryLand(LandPlan.Trade, planet, shipyard: null))
                 Owner.SendShuttlesToPort(planet);
             else
-                ApproachToLand(timeStep, goal.Trade.GetThrustTarget(planet.Position, Owner.Position), planet.Position,
+                ApproachToLand(timeStep, goal.Trade.GetThrustTarget(planet.Position, Owner), planet.Position,
                                LandingRange(LandPlan.Trade, planet, shipyard: null), GlideSpeed(LandPlan.Trade, planet, shipyard: null), tradeStop: true);
         }
 
@@ -338,7 +360,7 @@ namespace Ship_Game.AI
             if (CanStartLanding(station.Position, range))
                 Owner.InitLandingOnStation(station);
             else
-                ApproachToLand(timeStep, goal.Trade.GetThrustTarget(station.Position, Owner.Position), station.Position, range, LaunchShip.ShipyardSpeed(Owner), tradeStop: true);
+                ApproachToLand(timeStep, goal.Trade.GetThrustTarget(station.Position, Owner), station.Position, range, LaunchShip.ShipyardSpeed(Owner), tradeStop: true);
         }
 
         void FlyInToHangar(FixedSimTime timeStep, Ship mothership)
