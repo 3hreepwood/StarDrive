@@ -284,26 +284,19 @@ namespace Ship_Game.Officers
             fleet.AdmiralShip = null;
         }
 
-        public const int MaxRank = 10;
+        // the admiral ranks of Content/Officers/AdmiralRanks.xml (a mod's if it has one), Commodore to Legendary Admiral
+        // in the base game; at least one
+        static AdmiralRank[] AdmiralRankList => ResourceManager.AdmiralRanks.Ranks;
+        public static int MaxRank => Math.Max(1, AdmiralRankList.Length);
 
         // the experience an admiral needs for a rank; rank 1 at the start
-        public static float RankXp(int rank)
-        {
-            GamePlayGlobals g = GlobalStats.Defaults;
-            switch (rank)
-            {
-                case 2: return g.AdmiralRank2Xp;
-                case 3: return g.AdmiralRank3Xp;
-                case 4: return g.AdmiralRank4Xp;
-                case 5: return g.AdmiralRank5Xp;
-                case 6: return g.AdmiralRank6Xp;
-                case 7: return g.AdmiralRank7Xp;
-                case 8: return g.AdmiralRank8Xp;
-                case 9: return g.AdmiralRank9Xp;
-                case 10: return g.AdmiralRank10Xp;
-                default: return 0f;
-            }
-        }
+        public static float RankXp(int rank) => rank >= 2 && rank <= AdmiralRankList.Length ? AdmiralRankList[rank - 1].Xp : 0f;
+
+        // a rank's name, 1 the first
+        public static string RankName(int rank) => rank >= 1 && rank <= AdmiralRankList.Length ? AdmiralRankList[rank - 1].Name : $"{rank}";
+
+        // how many of an empire's admirals may hold a rank, int.MaxValue for no cap
+        public static int RankCap(int rank) => rank >= 1 && rank <= AdmiralRankList.Length && AdmiralRankList[rank - 1].Cap > 0 ? AdmiralRankList[rank - 1].Cap : int.MaxValue;
 
         // how much faster the ships of a fleet earn experience for an admiral of this rank leading it
         public static float RankBonus(Officer admiral) => admiral == null ? 0f : admiral.Rank * GlobalStats.Defaults.AdmiralXpBonusPerRank;
@@ -476,17 +469,10 @@ namespace Ship_Game.Officers
             return promoted;
         }
 
-        // the rare top ranks 8, 9 and 10 are held by at most as many of the empire's admirals as Globals allows
+        // a rank with a cap in the rank file (the rare top ranks) is held by at most that many of the empire's admirals
         bool RoomAtRank(int rank)
         {
-            GamePlayGlobals g = GlobalStats.Defaults;
-            int cap = rank switch
-            {
-                8 => g.MaxAdmiralsRank8,
-                9 => g.MaxAdmiralsRank9,
-                10 => g.MaxAdmiralsRank10,
-                _ => int.MaxValue,
-            };
+            int cap = RankCap(rank);
             int holding = 0;
             for (int i = 0; i < All.Count; ++i)
                 if (All[i].Rank == rank)
@@ -505,6 +491,14 @@ namespace Ship_Game.Officers
             {
                 if (officer.Temperament == Temperament.None)
                     officer.Temperament = Temperaments.Draw(empire); // a save from before temperaments
+                if (officer.Rank > MaxRank)
+                {
+                    // a save from before a shorter rank list (as the 10 ranks of old): the new top rank, its perks and
+                    // experience kept
+                    Note(empire, $"{officer.Name}: rank {officer.Rank} is now the top rank {MaxRank}", officer);
+                    officer.Rank = MaxRank;
+                    Changed = true; // its fleet's bonus is worked out again
+                }
                 if (officer.AwayUntil > 0f && IsAvailable(officer, starDate))
                 {
                     officer.AwayUntil = 0f; // back: told once

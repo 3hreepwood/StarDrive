@@ -919,6 +919,7 @@
     <Compile Include="Ship_Game\Fleets\Fleet.Flank.cs" />
     <Compile Include="Ship_Game\Fleets\Fleet.Idle.cs" />
     <Compile Include="Ship_Game\Officers\AdmiralPerks.cs" />
+    <Compile Include="Ship_Game\Officers\AdmiralRanks.cs" />
     <Compile Include="Ship_Game\Officers\Cadets.cs" />
     <Compile Include="Ship_Game\Officers\EmpireOfficers.Cadets.cs" />
     <Compile Include="Ship_Game\Officers\EmpireOfficers.cs" />

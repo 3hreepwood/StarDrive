@@ -1,14 +1,14 @@
 <?xml version="1.0" encoding="utf-8"?>
 <!--
   Admiral perks, used with the Admirals rule. A mod can replace this file with its own Officers/AdmiralPerks.xml.
-  Ranks 1 to 10, three perks a rank, one of each branch: Tactical, Defensive and Command. At ranks 1 to 7 an admiral
-  chooses one of them, from rank AdmiralTwoPerksFromRank (Globals, 8) on two.
+  Three perks a rank of Officers/AdmiralRanks.xml (8 ranks in the base game), one of each branch: Tactical, Defensive
+  and Command. An admiral chooses one of them, two at each of the rank file's last TwoPerkRanks (3) ranks.
   The perk's bonus is for the ships of the fleet the admiral leads, and goes with the admiral to another fleet.
 
   Id       a unique name, kept in saves (an id a mod removes just stops giving its bonus)
   NameId   the text id of the perk's name; DescId the text id of its description (GameText.yaml)
   Branch   Tactical, Defensive or Command
-  Rank     1 to 10
+  Rank     1 to the rank file's last
   Effect   what it does, with Amount (placeholder numbers):
     Weapon_Damage          +share of weapon damage                   (0.10 = +10%)
     Weapon_Range           +share of weapon range
@@ -64,15 +64,7 @@
   <Perk Id="EmergencyRepairs"   NameId="5555" DescId="5556" Branch="Defensive" Rank="7"  Effect="Repair Bonus"           Amount="0.25"/>
   <Perk Id="QuickJump"          NameId="5557" DescId="5558" Branch="Command"   Rank="7"  Effect="FTL Spool Bonus"        Amount="0.25"/>
 
-  <Perk Id="AlphaStrike"        NameId="5559" DescId="5560" Branch="Tactical"  Rank="8"  Effect="Weapon_Damage"          Amount="0.10"/>
-  <Perk Id="ShieldHarmonics"    NameId="5561" DescId="5562" Branch="Defensive" Rank="8"  Effect="Shield Recharge"        Amount="0.25"/>
-  <Perk Id="EliteTraining"      NameId="5563" DescId="5564" Branch="Command"   Rank="8"  Effect="Ship Experience Bonus"  Amount="0.25"/>
-
-  <Perk Id="ExtremeRange"       NameId="5565" DescId="5566" Branch="Tactical"  Rank="9"  Effect="Weapon_Range"           Amount="0.10"/>
-  <Perk Id="AblativePlating"    NameId="5567" DescId="5568" Branch="Defensive" Rank="9"  Effect="Module HP Bonus"        Amount="0.15"/>
-  <Perk Id="FleetLogistics"     NameId="5569" DescId="5570" Branch="Command"   Rank="9"  Effect="STL Speed Bonus"        Amount="0.10"/>
-
-  <Perk Id="TacticalGenius"     NameId="5454" DescId="5455" Branch="Tactical"  Rank="10" Effect="Tactical Genius"        Amount="2"/>
-  <Perk Id="LastStand"          NameId="5456" DescId="5457" Branch="Defensive" Rank="10" Effect="Last Stand"             Amount="0.25"/>
-  <Perk Id="InspiringLeader"    NameId="5458" DescId="5459" Branch="Command"   Rank="10" Effect="Inspiring Leader"       Amount="2"/>
+  <Perk Id="TacticalGenius"     NameId="5454" DescId="5455" Branch="Tactical"  Rank="8"  Effect="Tactical Genius"        Amount="2"/>
+  <Perk Id="LastStand"          NameId="5456" DescId="5457" Branch="Defensive" Rank="8"  Effect="Last Stand"             Amount="0.25"/>
+  <Perk Id="InspiringLeader"    NameId="5458" DescId="5459" Branch="Command"   Rank="8"  Effect="Inspiring Leader"       Amount="2"/>
 </AdmiralPerks>

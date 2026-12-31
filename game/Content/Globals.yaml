@@ -72,20 +72,8 @@ Globals:
   AdmiralKillXpShare: 0.5 # the share of the experience a fleet's ships earn for kills that its admiral gains
   AdmiralBattleXp: 10 # the experience a fleet's admiral gains when it leaves a battle of at least 10 seconds
   AdmiralDefenceXp: 15 # and more when that battle was in a system with one of the empire's planets
-  AdmiralRank2Xp: 500 # the experience an admiral needs for ranks 2 to 10; rank 1 at the start
-  AdmiralRank3Xp: 1200
-  AdmiralRank4Xp: 2500
-  AdmiralRank5Xp: 4500
-  AdmiralRank6Xp: 7000
-  AdmiralRank7Xp: 10000
-  AdmiralRank8Xp: 14000
-  AdmiralRank9Xp: 19000
-  AdmiralRank10Xp: 25000
-  MaxAdmiralsRank8: 2 # how many of an empire's admirals may hold the rare top ranks 8, 9 and 10
-  MaxAdmiralsRank9: 1
-  MaxAdmiralsRank10: 1
+  # the admiral ranks, the experience for each and the caps on the rare top ranks are in Officers/AdmiralRanks.xml
   AdmiralXpBonusPerRank: 0.1 # ships in an admiral's fleet earn experience this much faster per rank
-  AdmiralTwoPerksFromRank: 8 # from this rank on an admiral chooses two of the rank's three perks, below it one
   AdmiralSwapRankGap: 1 # a free admiral takes a fleet from one at least this many ranks lower
   AdmiralSwapCooldownTurns: 10 # turns an admiral leads a fleet before a better one can take it over
   AdmiralLostTurns: 20 # turns an admiral is away after its flagship is destroyed or captured

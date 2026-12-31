@@ -168,7 +168,7 @@ public class OfficerNotificationTests : StarDriveTest
         Fleet fleet = FleetOf(Player, 1, 2);
         Officer admiral = Admirals(Player, 1)[0];
         EmpireOfficers.UpdateTurn(Player);
-        EmpireOfficers.AddFleetXp(fleet, G.AdmiralRank2Xp);
+        EmpireOfficers.AddFleetXp(fleet, EmpireOfficers.RankXp(2));
         AssertEqual(2, admiral.Rank, "setup");
         AssertTold("rank", admiral.Name, fleet.Name, "2");
     }

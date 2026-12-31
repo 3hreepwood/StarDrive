@@ -1,0 +1,20 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+  Admiral ranks, used with the Admirals rule. A mod can replace this file with its own Officers/AdmiralRanks.xml, with
+  as many ranks as it likes; Officers/AdmiralPerks.xml then needs perks for each rank.
+
+  A new admiral (and a promoted cadet) has the first rank. Each Rank gives its name's text id (NameId, GameText.yaml),
+  the experience an admiral needs for it (Xp), and for the rare top ranks how many of an empire's admirals may hold it
+  (Cap; none when left out). An admiral chooses two of a rank's perks at each of the last TwoPerkRanks ranks, one below
+  them. A saved admiral above the top rank becomes the top rank, keeping its perks and experience.
+-->
+<AdmiralRanks TwoPerkRanks="3">
+  <Rank NameId="5478" Xp="0"/>                <!-- Commodore -->
+  <Rank NameId="5479" Xp="500"/>              <!-- Rear Admiral (lower half) -->
+  <Rank NameId="5480" Xp="1200"/>             <!-- Rear Admiral -->
+  <Rank NameId="5481" Xp="2500"/>             <!-- Vice Admiral -->
+  <Rank NameId="5482" Xp="4500"/>             <!-- Admiral -->
+  <Rank NameId="5526" Xp="7000"  Cap="2"/>    <!-- Fleet Admiral -->
+  <Rank NameId="5527" Xp="10000" Cap="1"/>    <!-- Grand Admiral -->
+  <Rank NameId="5529" Xp="14000" Cap="1"/>    <!-- Legendary Admiral -->
+</AdmiralRanks>

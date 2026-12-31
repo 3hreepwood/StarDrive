@@ -50,11 +50,11 @@ namespace Ship_Game.Officers
         // the perk of this branch at this rank, null when the file has none
         public static AdmiralPerk Of(int rank, PerkBranch branch) => All.Find(p => p.Rank == rank && p.Branch == branch);
 
-        // how many of a rank's perks an admiral chooses: one, two from AdmiralTwoPerksFromRank on, never more than the
-        // file has at that rank
+        // how many of a rank's perks an admiral chooses: two at the last TwoPerkRanks (3) ranks of the rank file, counted
+        // from the end, one below them; never more than the perk file has at that rank
         public static int PicksAt(int rank)
         {
-            int picks = rank >= GlobalStats.Defaults.AdmiralTwoPerksFromRank ? 2 : 1;
+            int picks = rank > EmpireOfficers.MaxRank - ResourceManager.AdmiralRanks.TwoPerkRanks ? 2 : 1;
             return Math.Min(picks, All.Count(p => p.Rank == rank));
         }
 

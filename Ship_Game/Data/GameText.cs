@@ -6656,14 +6656,10 @@ namespace Ship_Game
         OfficersNoAdmirals = 5523,
         /// <summary>No fleet with a warship to lead</summary>
         OfficerNoFleetToAssign = 5524,
-        /// <summary>Senior Admiral</summary>
-        OfficerRank6 = 5525,
         /// <summary>Fleet Admiral</summary>
         OfficerRank7 = 5526,
         /// <summary>Grand Admiral</summary>
         OfficerRank8 = 5527,
-        /// <summary>Supreme Admiral</summary>
-        OfficerRank9 = 5528,
         /// <summary>Legendary Admiral</summary>
         OfficerRank10 = 5529,
         /// <summary>Admiral {0} can choose two rank {1} perks on the Officers page. They are chosen for them in {2} turns.</summary>
@@ -6724,30 +6720,6 @@ namespace Ship_Game
         PerkQuickJump = 5557,
         /// <summary>The fleet's warp drives spool up 25% faster.</summary>
         PerkQuickJumpDesc = 5558,
-        /// <summary>Alpha Strike</summary>
-        PerkAlphaStrike = 5559,
-        /// <summary>The fleet's weapons deal a further 10% more damage.</summary>
-        PerkAlphaStrikeDesc = 5560,
-        /// <summary>Shield Harmonics</summary>
-        PerkShieldHarmonics = 5561,
-        /// <summary>The fleet's shields recharge a further 25% faster.</summary>
-        PerkShieldHarmonicsDesc = 5562,
-        /// <summary>Elite Training</summary>
-        PerkEliteTraining = 5563,
-        /// <summary>The fleet's ships earn a further 25% more experience.</summary>
-        PerkEliteTrainingDesc = 5564,
-        /// <summary>Extreme Range</summary>
-        PerkExtremeRange = 5565,
-        /// <summary>The fleet's weapons reach a further 10% farther.</summary>
-        PerkExtremeRangeDesc = 5566,
-        /// <summary>Ablative Plating</summary>
-        PerkAblativePlating = 5567,
-        /// <summary>The fleet's armour takes damage as if it had a further 15% more hit points.</summary>
-        PerkAblativePlatingDesc = 5568,
-        /// <summary>Fleet Logistics</summary>
-        PerkFleetLogistics = 5569,
-        /// <summary>The fleet's ships move a further 10% faster at sub-light speed.</summary>
-        PerkFleetLogisticsDesc = 5570,
         /// <summary>flagship's flank</summary>
         CadetFlagshipFlank = 5507,
         /// <summary>has a cadet</summary>

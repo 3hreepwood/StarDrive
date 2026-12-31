@@ -81,7 +81,7 @@ public class OfficerPerkTests : StarDriveTest
     public void ThePerkFileHasOnePerkOfEachBranchAtEachRankWithItsText()
     {
         AdmiralPerk[] perks = ResourceManager.AdmiralPerks;
-        AssertEqual(30, perks.Length, "three perks at each of the ten ranks");
+        AssertEqual(24, perks.Length, "three perks at each of the eight ranks");
         for (int rank = 1; rank <= EmpireOfficers.MaxRank; ++rank)
             foreach (PerkBranch branch in new[] { PerkBranch.Tactical, PerkBranch.Defensive, PerkBranch.Command })
             {
@@ -147,11 +147,10 @@ public class OfficerPerkTests : StarDriveTest
         Assert.IsTrue(tactical > 50 && tactical < 200, $"and the others now and then ({tactical} Tactical)");
         using (FollowAlways())
             AssertEqual(PerkBranch.Defensive, AdmiralPerks.RulePick(Enemy, admiral, 1).Branch);
-        admiral.Perks.Add("ShieldsUp");
-        admiral.Rank = 8;
-        ChosenThrough(admiral, 7);
-        admiral.Perks.Add("ShieldHarmonics");
-        Assert.AreNotEqual(PerkBranch.Defensive, AdmiralPerks.RulePick(Enemy, admiral, 8).Branch, "the second pick of a rank: another branch");
+        admiral.Rank = 6;
+        ChosenThrough(admiral, 5);
+        admiral.Perks.Add("RepelBoarders"); // rank 6's Defensive perk
+        Assert.AreNotEqual(PerkBranch.Defensive, AdmiralPerks.RulePick(Enemy, admiral, 6).Branch, "the second pick of a rank: another branch");
     }
 
     [TestMethod]
@@ -213,7 +212,7 @@ public class OfficerPerkTests : StarDriveTest
         AssertEqual(0.25f, ship.OfficerBonus.Experience, "and Academy mentor's +25% for the ships its perks reach");
 
         EmpireOfficers.UpdateStep(Player); // the pick's own change handled
-        EmpireOfficers.AddFleetXp(fleet, G.AdmiralRank2Xp);
+        EmpireOfficers.AddFleetXp(fleet, EmpireOfficers.RankXp(2));
         AssertEqual(2, AdmiralPerks.NextChoiceRank(admiral), "rank 2 brings its choice");
         EmpireOfficers.UpdateStep(Player);
         Assert.IsTrue(admiral.PerkChoiceSince > 0f, "and the player is asked on the next sim step, not a turn later");
@@ -427,32 +426,69 @@ public class OfficerPerkTests : StarDriveTest
     }
 
     [TestMethod]
-    public void TheFirstFourRanksKeepTheirPerksAndTheSpecialsAreAtRankTen()
+    public void TheFirstFourRanksKeepTheirPerksAndTheSpecialsAreAtTheTopRankEight()
     {
         string[] old = { "TargetLock", "ShieldsUp", "AcademyMentor", "FocusedFire", "DamageControl", "TightFormation",
                          "LongRange", "ReinforcedHulls", "VeteranCrews", "RapidFire", "HoldTheLine", "RapidResponse" };
         for (int i = 0; i < old.Length; ++i)
             AssertEqual(i / 3 + 1, AdmiralPerks.Find(old[i]).Rank, $"{old[i]} stays at its rank, so old saves line up");
         foreach (string special in new[] { "TacticalGenius", "LastStand", "InspiringLeader" })
-            AssertEqual(10, AdmiralPerks.Find(special).Rank, $"{special} is a rank 10 perk");
+            AssertEqual(8, AdmiralPerks.Find(special).Rank, $"{special} is a rank 8 perk");
+        Assert.IsTrue(ResourceManager.AdmiralPerks.All(p => p.Rank <= EmpireOfficers.MaxRank), "no perk above the top rank");
     }
 
     [TestMethod]
-    public void RanksOneToSevenTakeOnePerkAndEightToTenTwo()
+    public void TheLastThreeRanksTakeTwoPerksAndTheOthersOne()
     {
         for (int rank = 1; rank <= EmpireOfficers.MaxRank; ++rank)
-            AssertEqual(rank >= 8 ? 2 : 1, AdmiralPerks.PicksAt(rank), $"rank {rank}");
+            AssertEqual(rank >= 6 ? 2 : 1, AdmiralPerks.PicksAt(rank), $"rank {rank}: two at ranks 6 to 8, the last three of eight");
 
-        (Fleet fleet, _, Officer admiral) = Led(rank: 8);
-        ChosenThrough(admiral, 7);
-        AssertEqual(8, AdmiralPerks.NextChoiceRank(admiral));
+        (Fleet fleet, _, Officer admiral) = Led(rank: 6);
+        ChosenThrough(admiral, 5);
+        AssertEqual(6, AdmiralPerks.NextChoiceRank(admiral));
         Assert.IsTrue(EmpireOfficers.PickPerk(Player, admiral, PerkBranch.Tactical));
-        AssertEqual(8, AdmiralPerks.NextChoiceRank(admiral), "one more to choose at rank 8");
+        AssertEqual(6, AdmiralPerks.NextChoiceRank(admiral), "one more to choose at rank 6");
         Assert.IsFalse(EmpireOfficers.PickPerk(Player, admiral, PerkBranch.Tactical), "not the same perk twice");
         Assert.IsTrue(EmpireOfficers.PickPerk(Player, admiral, PerkBranch.Command));
-        AssertEqual(0, AdmiralPerks.NextChoiceRank(admiral), "two chosen: rank 8 is done");
+        AssertEqual(0, AdmiralPerks.NextChoiceRank(admiral), "two chosen: rank 6 is done");
         Assert.IsFalse(EmpireOfficers.PickPerk(Player, admiral, PerkBranch.Defensive), "and no third");
-        AssertEqual(0.001f, 0.10f, fleet.OfficerBonus.Damage, "Alpha strike (the ranks below chose Command)");
+        AssertEqual(0.001f, 0.25f, fleet.OfficerBonus.TurnRate, "Evasive manoeuvres, rank 6's Tactical perk");
+    }
+
+    [TestMethod]
+    public void TheTwoPickRanksAreCountedFromTheEndOfAModsRankFile()
+    {
+        FieldInfo file = typeof(ResourceManager).GetField("AdmiralRankFile", BindingFlags.Static | BindingFlags.NonPublic)!;
+        object was = file.GetValue(null);
+        try
+        {
+            file.SetValue(null, new AdmiralRankFile
+            {
+                Ranks = new[] { new AdmiralRank { NameId = 5478 }, new AdmiralRank { NameId = 5479, Xp = 10f },
+                                new AdmiralRank { NameId = 5480, Xp = 20f }, new AdmiralRank { NameId = 5481, Xp = 30f } },
+            });
+            CollectionAssert.AreEqual(new[] { 1, 2, 2, 2 }, new[] { 1, 2, 3, 4 }.Select(AdmiralPerks.PicksAt).ToArray(),
+                                      "four ranks: two picks at ranks 2 to 4");
+        }
+        finally
+        {
+            file.SetValue(null, was);
+        }
+    }
+
+    [TestMethod]
+    public void AnOldSavesAdmiralAboveTheTopRankBecomesTheTopRankKeepingItsPerksAndExperience()
+    {
+        (Fleet fleet, _, Officer admiral) = Led(rank: 1);
+        admiral.Rank = 10; // as in a save from the ten ranks of old
+        admiral.Experience = 25000f;
+        string[] perks = { "TargetLock", "FocusedFire", "TacticalGenius" };
+        Perks(fleet, admiral, perks);
+        EmpireOfficers.UpdateTurn(Player);
+        AssertEqual(EmpireOfficers.MaxRank, admiral.Rank, "the new top rank");
+        AssertEqual(25000f, admiral.Experience, "its experience kept");
+        CollectionAssert.IsSubsetOf(perks, admiral.Perks.ToArray(), "and its perks");
+        AssertEqual(0.001f, 0.2f, fleet.OfficerBonus.Damage, "still in effect: Focused fire, doubled by Tactical genius");
     }
 
     [TestMethod]
@@ -495,28 +531,28 @@ public class OfficerPerkTests : StarDriveTest
         using var always = FollowAlways();
         Enemy.Officers = new EmpireOfficers();
         Officer admiral = Enemy.Officers.Recruit(Enemy);
-        admiral.Rank = 9;
+        admiral.Rank = 7;
         admiral.Temperament = Temperament.Bold;
         EmpireOfficers.UpdateTurn(Enemy);
         Assert.AreSame(admiral, fleet.Admiral, "setup");
-        AssertEqual(1 + 1 + 1 + 1 + 1 + 1 + 1 + 2 + 2, admiral.Perks.Count, "one perk each at ranks 1 to 7, two at 8 and 9");
-        CollectionAssert.IsSubsetOf(new[] { "TargetLock", "AlphaStrike", "ExtremeRange" }, admiral.Perks.ToArray(),
-                                    "a Bold admiral's Tactical perks, and one more at each of ranks 8 and 9");
+        AssertEqual(1 + 1 + 1 + 1 + 1 + 2 + 2, admiral.Perks.Count, "one perk each at ranks 1 to 5, two at 6 and 7");
+        CollectionAssert.IsSubsetOf(new[] { "TargetLock", "EvasiveManoeuvres", "HeavyOrdnance" }, admiral.Perks.ToArray(),
+                                    "a Bold admiral's Tactical perks, and one more at each of ranks 6 and 7");
     }
 
     [TestMethod]
-    public void AnOldSavesRankFiveSpecialIsRankTensAndItsAdmiralChoosesTheNewRankFivePerk()
+    public void AnOldSavesRankFiveSpecialIsRankEightsAndItsAdmiralChoosesTheNewRankFivePerk()
     {
         (Fleet fleet, Ship ship, Officer admiral) = Led(rank: 5);
         Perks(fleet, admiral, "TargetLock", "FocusedFire", "LongRange", "RapidFire", "TacticalGenius"); // as an old save has them
         AssertEqual(5, AdmiralPerks.NextChoiceRank(admiral), "its rank 5 perk is the new one to choose");
         AssertEqual(0.001f, 0.20f, ship.OfficerBonus.Damage, "and it keeps its special: the Tactical perks still doubled");
-        admiral.Rank = 10;
-        ChosenThrough(admiral, 9);
+        admiral.Rank = 8;
+        ChosenThrough(admiral, 7);
         admiral.Perks.Add("TacticalGenius");
-        AssertEqual(10, AdmiralPerks.NextChoiceRank(admiral));
+        AssertEqual(8, AdmiralPerks.NextChoiceRank(admiral));
         Assert.IsTrue(EmpireOfficers.PickPerk(Player, admiral, PerkBranch.Defensive));
-        AssertEqual(0, AdmiralPerks.NextChoiceRank(admiral), "the special it had is one of rank 10's two");
+        AssertEqual(0, AdmiralPerks.NextChoiceRank(admiral), "the special it had is one of rank 8's two");
     }
 
     [TestMethod]

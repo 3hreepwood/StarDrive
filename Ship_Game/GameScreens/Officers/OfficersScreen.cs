@@ -1,4 +1,5 @@
 using System;
+using System.Linq;
 using Microsoft.Xna.Framework.Graphics;
 using Color = Microsoft.Xna.Framework.Color;
 using SDGraphics;
@@ -280,19 +281,7 @@ namespace Ship_Game
             ShowDetails();
         }
 
-        internal static string RankName(int rank) => Localizer.Token(rank switch
-        {
-            2 => GameText.OfficerRank2,
-            3 => GameText.OfficerRank3,
-            4 => GameText.OfficerRank4,
-            5 => GameText.OfficerRank5,
-            6 => GameText.OfficerRank6,
-            7 => GameText.OfficerRank7,
-            8 => GameText.OfficerRank8,
-            9 => GameText.OfficerRank9,
-            10 => GameText.OfficerRank10,
-            _ => GameText.OfficerRank1,
-        });
+        internal static string RankName(int rank) => EmpireOfficers.RankName(rank); // from the rank file
 
         void ShowDetails()
         {
@@ -725,7 +714,8 @@ namespace Ship_Game
                 batch.DrawString(Fonts.Arial12Bold, ChooseText, new Vector2(PerksRect.X, PerksRect.Y + 56 + RowsShown * 26), Color.Orange);
         }
 
-        static readonly string[] RankStars = { "1", "2", "3", "4", "5", "6", "7", "8", "9", "10" };
+        // the rank numbers beside the perk rows, made once for the ranks of the file
+        readonly string[] RankStars = Enumerable.Range(1, EmpireOfficers.MaxRank).Select(r => r.ToString()).ToArray();
         string RowsText = "";
         readonly string[] BranchNames = { Localizer.Token(GameText.PerkBranchTactical), Localizer.Token(GameText.PerkBranchDefensive),
                                           Localizer.Token(GameText.OfficerCommand) };

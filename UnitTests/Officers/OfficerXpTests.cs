@@ -1,3 +1,5 @@
+using System.Reflection;
+using System.Linq;
 using Microsoft.VisualStudio.TestTools.UnitTesting;
 using Ship_Game;
 using Ship_Game.Fleets;
@@ -110,47 +112,59 @@ public class OfficerXpTests : StarDriveTest
     }
 
     [TestMethod]
-    public void RanksFollowExperienceWithAtMostAsManyAdmiralsAtTheTopRanksAsGlobalsAllows()
+    public void RanksFollowTheRankFilesExperienceWithItsCapsOnTheTopRanks()
     {
-        int cap8 = G.MaxAdmiralsRank8, cap9 = G.MaxAdmiralsRank9, cap10 = G.MaxAdmiralsRank10;
+        AssertEqual(8, EmpireOfficers.MaxRank, "eight ranks in the base game's rank file");
+        AdmiralRank[] ranks = ResourceManager.AdmiralRanks.Ranks;
+        for (int rank = 2; rank <= EmpireOfficers.MaxRank; ++rank)
+            AssertEqual(ranks[rank - 1].Xp, EmpireOfficers.RankXp(rank), $"rank {rank}'s experience from the file");
+        CollectionAssert.AreEqual(new[] { 0, 0, 0, 0, 0, 2, 1, 1 }, ranks.Select(r => r.Cap).ToArray(), "caps on the top three ranks");
+
+        (Fleet first, _, Officer admiral) = LedFleet(new Vector2(0f, 900_000f));
+        EmpireOfficers.AddFleetXp(first, EmpireOfficers.RankXp(2));
+        AssertEqual(2, admiral.Rank, "rank 2 at its experience");
+        AssertEqual(0.2f, first.OfficerXpBonus, "and the fleet's bonus rises with it");
+        EmpireOfficers.AddFleetXp(first, EmpireOfficers.RankXp(5));
+        AssertEqual(5, admiral.Rank, "ranks 3 to 5 have no cap");
+        EmpireOfficers.AddFleetXp(first, EmpireOfficers.RankXp(8));
+        AssertEqual(8, admiral.Rank, "up to the top rank, 8");
+        AssertEqual(0.8f, first.OfficerXpBonus, "+10% per rank: +80% at rank 8");
+
+        int[] expected = { 7, 6, 6, 5 }; // rank 8 holds 1, rank 7 holds 1, rank 6 holds 2
+        for (int i = 0; i < expected.Length; ++i)
+        {
+            Fleet fleet = Player.CreateFleet(2 + i, null);
+            fleet.Admiral = Player.Officers.Recruit(Player);
+            EmpireOfficers.AddFleetXp(fleet, EmpireOfficers.RankXp(8));
+            AssertEqual(expected[i], fleet.Admiral.Rank, $"admiral {i + 2}: the higher ranks are full");
+        }
+    }
+
+    [TestMethod]
+    public void AModsOwnRankFileSetsTheRankCountTheExperienceAndTheCaps()
+    {
+        FieldInfo file = typeof(ResourceManager).GetField("AdmiralRankFile", BindingFlags.Static | BindingFlags.NonPublic)!;
+        object was = file.GetValue(null);
         try
         {
-            G.MaxAdmiralsRank8 = 1;
-            G.MaxAdmiralsRank9 = 1;
-            G.MaxAdmiralsRank10 = 1;
+            file.SetValue(null, new AdmiralRankFile
+            {
+                Ranks = new[] { new AdmiralRank { NameId = 5478, Xp = 0f }, new AdmiralRank { NameId = 5479, Xp = 10f },
+                                new AdmiralRank { NameId = 5480, Xp = 20f, Cap = 1 } },
+            });
+            AssertEqual(3, EmpireOfficers.MaxRank, "three ranks");
+            AssertEqual("Rear Admiral", EmpireOfficers.RankName(3), "named by the file");
             (Fleet first, _, Officer admiral) = LedFleet(new Vector2(0f, 900_000f));
-            EmpireOfficers.AddFleetXp(first, G.AdmiralRank2Xp);
-            AssertEqual(2, admiral.Rank, "rank 2 at its experience");
-            AssertEqual(0.2f, first.OfficerXpBonus, "and the fleet's bonus rises with it");
-
-            for (int rank = 2; rank <= EmpireOfficers.MaxRank; ++rank) // each rank's experience from Globals
-                AssertEqual((float)typeof(GamePlayGlobals).GetField($"AdmiralRank{rank}Xp")!.GetValue(G), EmpireOfficers.RankXp(rank), $"rank {rank}");
-            EmpireOfficers.AddFleetXp(first, G.AdmiralRank7Xp);
-            AssertEqual(7, admiral.Rank, "ranks 3 to 7 have no cap");
-            EmpireOfficers.AddFleetXp(first, G.AdmiralRank10Xp);
-            AssertEqual(10, admiral.Rank, "up to rank 10");
-            AssertEqual(1f, first.OfficerXpBonus, "+10% per rank: +100% at rank 10");
-
+            EmpireOfficers.AddFleetXp(first, 1000f);
+            AssertEqual(3, admiral.Rank, "no higher than the file's top rank");
             Fleet second = Player.CreateFleet(2, null);
             second.Admiral = Player.Officers.Recruit(Player);
-            EmpireOfficers.AddFleetXp(second, G.AdmiralRank10Xp);
-            AssertEqual(9, second.Admiral.Rank, "rank 10 is full, so rank 9");
-
-            Fleet third = Player.CreateFleet(3, null);
-            third.Admiral = Player.Officers.Recruit(Player);
-            EmpireOfficers.AddFleetXp(third, G.AdmiralRank10Xp);
-            AssertEqual(8, third.Admiral.Rank, "with rank 9 full too, rank 8");
-
-            Fleet fourth = Player.CreateFleet(4, null);
-            fourth.Admiral = Player.Officers.Recruit(Player);
-            EmpireOfficers.AddFleetXp(fourth, G.AdmiralRank10Xp);
-            AssertEqual(7, fourth.Admiral.Rank, "and with rank 8 full, rank 7");
+            EmpireOfficers.AddFleetXp(second, 1000f);
+            AssertEqual(2, second.Admiral.Rank, "the top rank's cap of 1 is full");
         }
         finally
         {
-            G.MaxAdmiralsRank8 = cap8;
-            G.MaxAdmiralsRank9 = cap9;
-            G.MaxAdmiralsRank10 = cap10;
+            file.SetValue(null, was);
         }
     }
 }

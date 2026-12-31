@@ -24210,13 +24210,6 @@ OfficerNoFleetToAssign:
  SPA: "Ninguna flota con una nave de guerra"
  UKR: "Немає флоту з бойовим кораблем"
  PTB: "Nenhuma frota com nave de guerra"
-OfficerRank6:
- Id: 5525
- ENG: "Senior Admiral"
- RUS: "Старший адмирал"
- SPA: "Almirante superior"
- UKR: "Старший адмірал"
- PTB: "Almirante sênior"
 OfficerRank7:
  Id: 5526
  ENG: "Fleet Admiral"
@@ -24231,13 +24224,6 @@ OfficerRank8:
  SPA: "Gran almirante"
  UKR: "Гранд-адмірал"
  PTB: "Grande almirante"
-OfficerRank9:
- Id: 5528
- ENG: "Supreme Admiral"
- RUS: "Верховный адмирал"
- SPA: "Almirante supremo"
- UKR: "Верховний адмірал"
- PTB: "Almirante supremo"
 OfficerRank10:
  Id: 5529
  ENG: "Legendary Admiral"
@@ -24448,90 +24434,6 @@ PerkQuickJumpDesc:
  SPA: "Los motores warp de la flota se cargan un 25% más rápido."
  UKR: "Варп-двигуни флоту розганяються на 25% швидше."
  PTB: "Os motores de dobra da frota carregam 25% mais rápido."
-PerkAlphaStrike:
- Id: 5559
- ENG: "Alpha Strike"
- RUS: "Альфа-удар"
- SPA: "Ataque alfa"
- UKR: "Альфа-удар"
- PTB: "Ataque alfa"
-PerkAlphaStrikeDesc:
- Id: 5560
- ENG: "The fleet's weapons deal a further 10% more damage."
- RUS: "Оружие флота наносит ещё на 10% больше урона."
- SPA: "Las armas de la flota causan otro 10% más de daño."
- UKR: "Зброя флоту завдає ще на 10% більше шкоди."
- PTB: "As armas da frota causam mais 10% de dano."
-PerkShieldHarmonics:
- Id: 5561
- ENG: "Shield Harmonics"
- RUS: "Гармоника щитов"
- SPA: "Armónicos de escudo"
- UKR: "Гармоніка щитів"
- PTB: "Harmônicos de escudo"
-PerkShieldHarmonicsDesc:
- Id: 5562
- ENG: "The fleet's shields recharge a further 25% faster."
- RUS: "Щиты флота перезаряжаются ещё на 25% быстрее."
- SPA: "Los escudos de la flota se recargan otro 25% más rápido."
- UKR: "Щити флоту перезаряджаються ще на 25% швидше."
- PTB: "Os escudos da frota recarregam mais 25% mais rápido."
-PerkEliteTraining:
- Id: 5563
- ENG: "Elite Training"
- RUS: "Элитная подготовка"
- SPA: "Entrenamiento de élite"
- UKR: "Елітна підготовка"
- PTB: "Treinamento de elite"
-PerkEliteTrainingDesc:
- Id: 5564
- ENG: "The fleet's ships earn a further 25% more experience."
- RUS: "Корабли флота получают ещё на 25% больше опыта."
- SPA: "Las naves de la flota ganan otro 25% más de experiencia."
- UKR: "Кораблі флоту отримують ще на 25% більше досвіду."
- PTB: "As naves da frota ganham mais 25% de experiência."
-PerkExtremeRange:
- Id: 5565
- ENG: "Extreme Range"
- RUS: "Предельная дальность"
- SPA: "Alcance extremo"
- UKR: "Гранична дальність"
- PTB: "Alcance extremo"
-PerkExtremeRangeDesc:
- Id: 5566
- ENG: "The fleet's weapons reach a further 10% farther."
- RUS: "Оружие флота бьёт ещё на 10% дальше."
- SPA: "Las armas de la flota alcanzan otro 10% más lejos."
- UKR: "Зброя флоту б'є ще на 10% далі."
- PTB: "As armas da frota alcançam mais 10% mais longe."
-PerkAblativePlating:
- Id: 5567
- ENG: "Ablative Plating"
- RUS: "Абляционная броня"
- SPA: "Blindaje ablativo"
- UKR: "Абляційна броня"
- PTB: "Blindagem ablativa"
-PerkAblativePlatingDesc:
- Id: 5568
- ENG: "The fleet's armour takes damage as if it had a further 15% more hit points."
- RUS: "Броня флота получает урон так, будто у неё ещё на 15% больше прочности."
- SPA: "El blindaje de la flota recibe daño como si tuviera otro 15% más de puntos de vida."
- UKR: "Броня флоту отримує шкоду так, ніби в неї ще на 15% більше міцності."
- PTB: "A blindagem da frota recebe dano como se tivesse mais 15% de pontos de vida."
-PerkFleetLogistics:
- Id: 5569
- ENG: "Fleet Logistics"
- RUS: "Логистика флота"
- SPA: "Logística de flota"
- UKR: "Логістика флоту"
- PTB: "Logística de frota"
-PerkFleetLogisticsDesc:
- Id: 5570
- ENG: "The fleet's ships move a further 10% faster at sub-light speed."
- RUS: "Корабли флота движутся на досветовой скорости ещё на 10% быстрее."
- SPA: "Las naves de la flota se mueven otro 10% más rápido a velocidad sublumínica."
- UKR: "Кораблі флоту рухаються на досвітловій швидкості ще на 10% швидше."
- PTB: "As naves da frota se movem mais 10% mais rápido em velocidade sub-luz."
 CadetFlagshipFlank:
  Id: 5507
  ENG: "flagship's flank"
