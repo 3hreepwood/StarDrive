@@ -64,6 +64,10 @@ namespace Ship_Game
             if (base.HandleInput(input))
                 return true;
 
+            // Officers mode: the flagship's star and the cadets' chevrons are picked up and dropped on the fleet or the list
+            if (OfficersMode && HandleOfficersMapInput(input))
+                return true;
+
             if (SelectedNodeList.Count > 0 && Input.RightMouseClick)
             {
                 SelectedNodeList.Clear();

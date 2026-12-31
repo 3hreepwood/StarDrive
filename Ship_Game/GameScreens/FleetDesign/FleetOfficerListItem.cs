@@ -1,0 +1,66 @@
+using Microsoft.Xna.Framework.Graphics;
+using Color = Microsoft.Xna.Framework.Color;
+using SDGraphics;
+using Ship_Game.Officers;
+using Vector2 = SDGraphics.Vector2;
+using Rectangle = SDGraphics.Rectangle;
+
+// ReSharper disable once CheckNamespace
+namespace Ship_Game
+{
+    // a row of the fleet screen's officers list (Officers on): a portrait box with the rank as stars (portraits come in
+    // stage 7) and a gold "!" when a perk choice waits, "Name, Temperament", the rank and status (red when away or a
+    // prisoner), and a lock when locked; its texts are made when the list is filled, only when the officers change
+    public sealed class FleetOfficerListItem : ScrollListItem<FleetOfficerListItem>
+    {
+        public const int RowHeight = 40;
+
+        public readonly Officer Admiral; // or
+        public readonly Cadet Cadet;
+        readonly string Title, Status;
+        readonly int Stars;
+        readonly bool Away, PerkWaiting, Locked;
+
+        public object Officer => (object)Admiral ?? Cadet;
+
+        public FleetOfficerListItem(Officer admiral, string title, string status, bool away)
+        {
+            Admiral = admiral;
+            Title = title;
+            Status = status;
+            Away = away;
+            Stars = admiral.Rank;
+            PerkWaiting = AdmiralPerks.NextChoiceRank(admiral) != 0;
+            Locked = admiral.Locked;
+        }
+
+        public FleetOfficerListItem(Cadet cadet, string title, string status)
+        {
+            Cadet = cadet;
+            Title = title;
+            Status = status;
+            Stars = cadet.Level;
+            Locked = cadet.Locked;
+        }
+
+        public override void Draw(SpriteBatch batch, DrawTimes elapsed)
+        {
+            base.Draw(batch, elapsed);
+            var portrait = new RectF(X + 2, Y + 4, 32, 32);
+            batch.FillRectangle(portrait, new Color(23, 20, 14));
+            batch.DrawRectangle(portrait, new Color(118, 102, 67));
+            SubTexture star = ResourceManager.Texture("UI/icon_star");
+            for (int i = 0; i < Stars && i < 10; ++i) // the rank as stars, two rows of five
+                batch.Draw(star, new Rectangle((int)portrait.X + 2 + 6 * (i % 5), (int)portrait.Y + 8 + 10 * (i / 5), 6, 6), Color.White);
+            if (PerkWaiting)
+                batch.DrawString(Fonts.Arial12Bold, "!", new Vector2(portrait.Right - 7, portrait.Y - 2), Color.Gold);
+
+            var cursor = new Vector2(portrait.Right + 6, Y + 3);
+            batch.DrawString(Fonts.Arial12Bold, Title, cursor, Color.White);
+            cursor.Y += Fonts.Arial12Bold.LineSpacing + 2;
+            batch.DrawString(Fonts.Arial12, Status, cursor, Away ? Color.Red : Color.Gray);
+            if (Locked)
+                batch.Draw(ResourceManager.Texture("NewUI/icon_lock"), new Rectangle((int)Right - 22, (int)Y + 12, 16, 15), Color.White);
+        }
+    }
+}

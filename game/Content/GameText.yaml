@@ -23643,6 +23643,76 @@ FleetMakeFlagshipTip:
  SPA: "Esta nave de guerra sigue siendo la insignia de la flota, con el almirante a bordo fuera de combate, aunque se una una mayor. Perdida, capturada o fuera de la flota, la insignia vuelve a elegirse automáticamente."
  UKR: "Цей бойовий корабель лишається флагманом флоту (адмірал переходить на борт поза боєм), навіть якщо до флоту приєднається більший. Якщо його втрачено, захоплено або він покинув флот, флагман знову обирається автоматично."
  PTB: "Esta nave de guerra continua capitânia da frota, com o almirante a bordo fora de combate, mesmo quando uma maior se junta. Perdida, capturada ou fora da frota, a capitânia volta a ser escolhida automaticamente."
+FleetOfficersToggle:
+ Id: 5561
+ ENG: "Officers: {0}"
+ RUS: "Офицеры: {0}"
+ SPA: "Oficiales: {0}"
+ UKR: "Офіцери: {0}"
+ PTB: "Oficiais: {0}"
+FleetOfficersTabAdmirals:
+ Id: 5562
+ ENG: "Admirals"
+ RUS: "Адмиралы"
+ SPA: "Almirantes"
+ UKR: "Адмірали"
+ PTB: "Almirantes"
+FleetAdmiralLine:
+ Id: 5563
+ ENG: "Admiral: {0}"
+ RUS: "Адмирал: {0}"
+ SPA: "Almirante: {0}"
+ UKR: "Адмірал: {0}"
+ PTB: "Almirante: {0}"
+FleetCadetsLine:
+ Id: 5564
+ ENG: "Cadets: {0} of {1} flanks"
+ RUS: "Кадеты: {0} из {1} флангов"
+ SPA: "Cadetes: {0} de {1} flancos"
+ UKR: "Кадети: {0} з {1} флангів"
+ PTB: "Cadetes: {0} de {1} flancos"
+FleetFlankLine:
+ Id: 5565
+ ENG: "Flank: {0}"
+ RUS: "Фланг: {0}"
+ SPA: "Flanco: {0}"
+ UKR: "Фланг: {0}"
+ PTB: "Flanco: {0}"
+FleetCadetLine:
+ Id: 5566
+ ENG: "Cadet: {0} ({1})"
+ RUS: "Кадет: {0} ({1})"
+ SPA: "Cadete: {0} ({1})"
+ UKR: "Кадет: {0} ({1})"
+ PTB: "Cadete: {0} ({1})"
+FleetDropNoWarship:
+ Id: 5567
+ ENG: "This fleet has no warship for an admiral to lead"
+ RUS: "В этом флоте нет боевого корабля, которым мог бы командовать адмирал"
+ SPA: "Esta flota no tiene una nave de guerra que un almirante pueda mandar"
+ UKR: "У цьому флоті немає бойового корабля, яким міг би командувати адмірал"
+ PTB: "Esta frota não tem nave de guerra para um almirante comandar"
+FleetDropOnAShip:
+ Id: 5568
+ ENG: "Drop on a ship of the fleet, not on an empty or planned slot"
+ RUS: "Перетащите на корабль флота, а не на пустое или запланированное место"
+ SPA: "Suelta sobre una nave de la flota, no en un hueco vacío o previsto"
+ UKR: "Перетягніть на корабель флоту, а не на порожнє чи заплановане місце"
+ PTB: "Solte sobre uma nave da frota, não num espaço vazio ou planejado"
+FleetDropAway:
+ Id: 5569
+ ENG: "Away or a prisoner: cannot be moved now"
+ RUS: "Отсутствует или в плену: сейчас нельзя переместить"
+ SPA: "Ausente o prisionero: no se puede mover ahora"
+ UKR: "Відсутній або в полоні: зараз не можна перемістити"
+ PTB: "Ausente ou prisioneiro: não pode ser movido agora"
+FleetOfficersToggleTip:
+ Id: 5570
+ ENG: "Show the officers here: drag an admiral onto the fleet, or a cadet onto a ship of a flank; drag them back to the list to send them to the pool."
+ RUS: "Показать офицеров здесь: перетащите адмирала на флот или кадета на корабль фланга; перетащите обратно в список, чтобы отправить в резерв."
+ SPA: "Muestra aquí a los oficiales: arrastra un almirante a la flota, o un cadete a una nave de un flanco; arrástralos de vuelta a la lista para enviarlos a la reserva."
+ UKR: "Показати офіцерів тут: перетягніть адмірала на флот або кадета на корабель флангу; перетягніть назад до списку, щоб відправити в резерв."
+ PTB: "Mostra aqui os oficiais: arraste um almirante para a frota, ou um cadete para uma nave de um flanco; arraste-os de volta à lista para enviá-los à reserva."
 PerkTargetLock:
  Id: 5430
  ENG: "Target Lock"
@@ -23862,11 +23932,11 @@ OfficersScreenTitle:
  PTB: "Oficiais"
 OfficersButton:
  Id: 5461
- ENG: "Officers..."
- RUS: "Офицеры..."
- SPA: "Oficiales..."
- UKR: "Офіцери..."
- PTB: "Oficiais..."
+ ENG: "Officers screen..."
+ RUS: "Экран офицеров..."
+ SPA: "Pantalla de oficiales..."
+ UKR: "Екран офіцерів..."
+ PTB: "Tela de oficiais..."
 OfficersButtonTip:
  Id: 5462
  ENG: "Your admirals: their fleets, ranks, perks and service records. Hotkey: O"

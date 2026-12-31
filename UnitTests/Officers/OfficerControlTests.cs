@@ -369,9 +369,11 @@ public class OfficersButtonTests : UIScaleTestBase
             AssertEqual(officersOn, fleets.OfficersButton.Visible);
             if (!officersOn)
                 return;
-            fleets.OfficersButton.OnClick(fleets.OfficersButton);
+            fleets.OfficersButton.OnClick(fleets.OfficersButton); // Officers: On
+            Assert.IsTrue(fleets.OfficersScreenButton.Visible, "the Officers screen button shows while Officers is on");
+            fleets.OfficersScreenButton.OnClick(fleets.OfficersScreenButton);
             OfficerControlTests.AddPendingScreens(Game.Manager);
-            Assert.IsNotNull(Game.Manager.FindScreen<OfficersScreen>(), "the button opens the Officers screen");
+            Assert.IsNotNull(Game.Manager.FindScreen<OfficersScreen>(), "it opens the Officers screen");
         });
     }
 }

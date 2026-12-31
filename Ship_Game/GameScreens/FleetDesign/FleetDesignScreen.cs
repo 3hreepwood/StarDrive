@@ -52,7 +52,7 @@ namespace Ship_Game
         BlueButton SaveDesign;
         BlueButton LoadDesign;
         BlueButton AutoArrange;
-        internal BlueButton OfficersButton; // under the Admirals rule: opens the Officers screen
+        internal BlueButton OfficersButton; // under the Admirals rule: the Officers: Off / On toggle
         internal BlueButton FlagshipButton; // under the Admirals rule, a selected warship: Make flagship / Back to automatic
         RectF SelectedStuffRect;
         RectF OperationsRect;
@@ -269,6 +269,7 @@ namespace Ship_Game
             SubShips.SetBackground(Colors.TransparentBlackFill);
             SubShips.SelectedIndex = 0;
             SubShips.OnTabChange = OnSubShipsTabChanged;
+            CreateOfficerControls(leftRect, shipDesignsRect, shipRect); // Officers mode: the toggle, its list in this place
 
             ShipSL = SubShips.List;
             ShipSL.OnClick = OnDesignShipItemClicked;

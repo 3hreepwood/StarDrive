@@ -6494,6 +6494,26 @@ namespace Ship_Game
         FleetFlagshipChosen = 5559,
         /// <summary>This warship stays the fleet's flagship, with the admiral aboard once out of combat, even when a larger warship joins. Lost, captured or out of the fleet, the flagship is picked automatically again.</summary>
         FleetMakeFlagshipTip = 5560,
+        /// <summary>Officers: {0}</summary>
+        FleetOfficersToggle = 5561,
+        /// <summary>Admirals</summary>
+        FleetOfficersTabAdmirals = 5562,
+        /// <summary>Admiral: {0}</summary>
+        FleetAdmiralLine = 5563,
+        /// <summary>Cadets: {0} of {1} flanks</summary>
+        FleetCadetsLine = 5564,
+        /// <summary>Flank: {0}</summary>
+        FleetFlankLine = 5565,
+        /// <summary>Cadet: {0} ({1})</summary>
+        FleetCadetLine = 5566,
+        /// <summary>This fleet has no warship for an admiral to lead</summary>
+        FleetDropNoWarship = 5567,
+        /// <summary>Drop on a ship of the fleet, not on an empty or planned slot</summary>
+        FleetDropOnAShip = 5568,
+        /// <summary>Away or a prisoner: cannot be moved now</summary>
+        FleetDropAway = 5569,
+        /// <summary>Show the officers here: drag an admiral onto the fleet, or a cadet onto a ship of a flank; drag them back to the list to send them to the pool.</summary>
+        FleetOfficersToggleTip = 5570,
         /// <summary>Target Lock</summary>
         PerkTargetLock = 5430,
         /// <summary>The fleet's weapons aim better: 25% less aiming error.</summary>
@@ -6556,7 +6576,7 @@ namespace Ship_Game
         PerkInspiringLeaderDesc = 5459,
         /// <summary>Officers</summary>
         OfficersScreenTitle = 5460,
-        /// <summary>Officers...</summary>
+        /// <summary>Officers screen...</summary>
         OfficersButton = 5461,
         /// <summary>Your admirals: their fleets, ranks, perks and service records. Hotkey: O</summary>
         OfficersButtonTip = 5462,
