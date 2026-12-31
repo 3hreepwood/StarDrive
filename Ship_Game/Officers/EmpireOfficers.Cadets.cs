@@ -1,21 +1,39 @@
 using System;
 using SDUtils;
 using Ship_Game.Data.Serialization;
+using Ship_Game.Fleets;
+using Ship_Game.Ships;
 
 namespace Ship_Game.Officers
 {
-    // cadets: the capital trains them into the cadet pool, at the base rate of Globals, faster with the techs' and the
-    // buildings' Cadet Training Bonus. The same rules for the player and the AI
+    // cadets: the capital trains them into the cadet pool; one per flank of a fleet brings the fleet admiral's perks to
+    // that flank; at cadet level 5 one becomes an admiral. The same rules for the player and the AI
     public sealed partial class EmpireOfficers
     {
         [StarData] public readonly Array<Cadet> Cadets = new();
         // the progress to the next cadet, 1 = one trained; a save from before cadets starts at 0
         [StarData] float CadetProgress;
 
+        public const int CadetPromotionLevel = 5;
+
         static GamePlayGlobals G => GlobalStats.Defaults;
 
         // the cadets waiting in the pool
-        public int CadetsInPool => Cadets.Count;
+        public int CadetsInPool
+        {
+            get
+            {
+                int count = 0;
+                for (int i = 0; i < Cadets.Count; ++i)
+                    if (Cadets[i].InPool)
+                        ++count;
+                return count;
+            }
+        }
+
+        // the admirals an empire may have: one per fleet it can have, the player's fleet keys or the AI's kept fleets
+        public static int AdmiralLimit(Empire empire)
+            => empire.isPlayer ? Empire.LastFleetKey : Math.Max(1, empire.KeptFleetCap());
 
         // the techs' and the buildings' bonus to one of the cadet rates; a capital-only building counts only on the
         // capital. Once a turn, over the empire's buildings
@@ -69,11 +87,286 @@ namespace Ship_Game.Officers
             return cadet;
         }
 
+        public static string FlankName(FleetFlank flank) => Localizer.Token(flank switch
+        {
+            FleetFlank.Left => GameText.FlankLeft,
+            FleetFlank.Right => GameText.FlankRight,
+            FleetFlank.Screen => GameText.FlankScreen,
+            FleetFlank.Rear => GameText.FlankRear,
+            _ => GameText.FlankCenter,
+        });
+
         // an event of the cadet's service, for the empire's log and its record
         static void Note(Empire empire, string text, Cadet cadet)
         {
             Note(empire, text);
             cadet.AddRecord($"{empire.Universe.StarDate:0.0}  {text}");
+        }
+
+        // the experience for cadet levels 2 to 5
+        public static float CadetLevelXp(int level) => level switch
+        {
+            2 => G.CadetLevel2Xp,
+            3 => G.CadetLevel3Xp,
+            4 => G.CadetLevel4Xp,
+            5 => G.CadetLevel5Xp,
+            _ => 0f,
+        };
+
+        // a cadet gains experience, faster with the techs' and buildings' Cadet Experience Bonus; its levels follow, and
+        // at level 5 it becomes an admiral when there is room for one
+        public static void AddCadetXp(Empire empire, Cadet cadet, float xp)
+        {
+            if (xp <= 0f || empire.Officers is not { } officers)
+                return;
+            cadet.Experience += xp * (1f + ExperienceBonus(empire));
+            while (cadet.Level < CadetPromotionLevel && cadet.Experience >= CadetLevelXp(cadet.Level + 1))
+            {
+                ++cadet.Level;
+                Note(empire, $"cadet {cadet.Name} reaches cadet level {cadet.Level}", cadet);
+            }
+            if (cadet.Level >= CadetPromotionLevel)
+                officers.Promote(empire, cadet);
+        }
+
+        // the cadets at level 5 become admirals while the empire has room for more
+        void PromoteCadets(Empire empire)
+        {
+            for (int i = Cadets.Count - 1; i >= 0; --i)
+                if (Cadets[i].Level >= CadetPromotionLevel)
+                    Promote(empire, Cadets[i]);
+        }
+
+        // the cadet joins the admiral pool as a rank 1 admiral with its name and record; false when the
+        // empire has as many admirals as fleets it can have
+        bool Promote(Empire empire, Cadet cadet)
+        {
+            if (All.Count >= AdmiralLimit(empire) || !Cadets.ContainsRef(cadet))
+                return false;
+            Fleet fleet = cadet.Fleet;
+            Cadets.Remove(cadet);
+            var admiral = new Officer(cadet.Id, cadet.Name);
+            foreach (string line in cadet.RecordCopy())
+                admiral.AddRecord(line);
+            All.Add(admiral);
+            Note(empire, $"cadet {cadet.Name} promoted to admiral", admiral);
+            Notify(empire, fleet, string.Format(Localizer.Token(GameText.CadetPromotedNotify), cadet.Name));
+            Changed = true; // the new admiral may lead a fleet, and its old flank loses the perks
+            return true;
+        }
+
+        // the flanks of the fleet with a cadet aboard, as bits; a cadet on a ship in no flank yet counts in the
+        // flagship's flank
+        static int CadetFlanksOf(Fleet fleet, FleetFlank flagship)
+        {
+            if (fleet.Owner?.Officers is not { } officers)
+                return 0;
+            int flanks = 0;
+            foreach (Cadet cadet in officers.Cadets)
+                if (cadet.Fleet == fleet && cadet.Ship?.Fleet == fleet)
+                    flanks |= FlankBit(EffectiveFlank(fleet, cadet.Ship, flagship));
+            return flanks;
+        }
+
+        static FleetFlank EffectiveFlank(Fleet fleet, Ship ship, FleetFlank flagship)
+        {
+            FleetFlank flank = fleet.FlankOf(ship);
+            return flank == FleetFlank.None ? flagship : flank;
+        }
+
+        static FleetFlank FlagshipFlank(Fleet fleet) => fleet.FlankOf(fleet.AdmiralShip ?? fleet.CommandShip);
+
+        // the cadet aboard a ship of this flank of the fleet, null when none
+        public Cadet CadetOf(Fleet fleet, FleetFlank flank)
+        {
+            FleetFlank flagship = FlagshipFlank(fleet);
+            foreach (Cadet cadet in Cadets)
+                if (cadet.Fleet == fleet && cadet.Ship?.Fleet == fleet && EffectiveFlank(fleet, cadet.Ship, flagship) == flank)
+                    return cadet;
+            return null;
+        }
+
+        // the ship a cadet boards in a flank: its largest active ship
+        static Ship BestShipOf(Fleet fleet, FleetFlank flank)
+        {
+            Ship best = null;
+            foreach (Ship ship in fleet.ShipsOf(flank))
+                if (ship is { Active: true } && ship.Fleet == fleet && (best == null || ship.SurfaceArea > best.SurfaceArea))
+                    best = ship;
+            return best;
+        }
+
+        // a cadet of the pool, or of another flank, boards a ship of this flank of one of the empire's fleets; one cadet
+        // per flank. False when the flank has no ship or has a cadet already
+        public static bool AssignCadet(Empire empire, Cadet cadet, Fleet fleet, FleetFlank flank)
+        {
+            if (empire.Officers is not { } officers || !officers.Cadets.ContainsRef(cadet) || fleet?.Owner != empire
+                || flank == FleetFlank.None || BestShipOf(fleet, flank) is not { } ship)
+                return false;
+            Cadet there = officers.CadetOf(fleet, flank);
+            if (there != null)
+                return there == cadet;
+            Fleet from = cadet.Fleet;
+            cadet.Ship = ship;
+            cadet.Fleet = fleet;
+            Note(empire, $"cadet {cadet.Name} to the {flank} flank of {fleet.Name}, aboard {ship.Name}", cadet);
+            if (from != null && from != fleet)
+                RefreshBonus(from);
+            RefreshBonus(fleet);
+            FleetChanged(empire);
+            return true;
+        }
+
+        // the cadet leaves its ship for the cadet pool
+        public static bool CadetToPool(Empire empire, Cadet cadet, string why = "sent to the pool")
+        {
+            if (cadet.InPool || empire.Officers is not { } officers || !officers.Cadets.ContainsRef(cadet))
+                return false;
+            Fleet fleet = cadet.Fleet;
+            cadet.Ship = null;
+            cadet.Fleet = null;
+            Note(empire, $"cadet {cadet.Name} {why} -> the cadet pool", cadet);
+            if (fleet != null)
+                RefreshBonus(fleet);
+            FleetChanged(empire);
+            return true;
+        }
+
+        // when the fleets change: a cadet whose ship was destroyed, captured or left a derelict is lost or returns to the
+        // pool (CadetLossChance); one whose ship left its fleet returns to the pool; two in one flank after a rearrange:
+        // the second moves to a flank of the fleet with none, else returns to the pool
+        void CheckCadets(Empire empire)
+        {
+            for (int i = Cadets.Count - 1; i >= 0; --i)
+            {
+                Cadet cadet = Cadets[i];
+                if (cadet.Ship is not { } ship)
+                {
+                    cadet.Fleet = null; // a ship gone in a save
+                    continue;
+                }
+                bool lost = !ship.Active || ship.IsDeadOrDying || ship.Loyalty != empire;
+                if (lost)
+                {
+                    string how = Localizer.Token(ship.Loyalty != empire ? GameText.FlagshipCaptured
+                                                 : ship.RolledADerelict ? GameText.FlagshipBecameDerelict : GameText.FlagshipDestroyed);
+                    Fleet fleet = cadet.Fleet;
+                    if (empire.Random.Float() < G.CadetLossChance)
+                    {
+                        Cadets.RemoveAt(i);
+                        Note(empire, $"cadet {cadet.Name} lost: {ship.Name} {how}", cadet);
+                        Notify(empire, fleet, string.Format(Localizer.Token(GameText.CadetLostNotify), cadet.Name, ship.Name, how));
+                    }
+                    else
+                    {
+                        cadet.Ship = null;
+                        cadet.Fleet = null;
+                        Note(empire, $"cadet {cadet.Name} survives: {ship.Name} {how} -> the cadet pool", cadet);
+                        Notify(empire, fleet, string.Format(Localizer.Token(GameText.CadetReturnedNotify), cadet.Name, ship.Name, how));
+                    }
+                    if (fleet != null)
+                        RefreshBonus(fleet);
+                }
+                else if (cadet.Fleet == null || ship.Fleet != cadet.Fleet)
+                {
+                    Fleet fleet = cadet.Fleet;
+                    cadet.Ship = null;
+                    cadet.Fleet = null;
+                    Note(empire, $"cadet {cadet.Name}: {ship.Name} left {fleet?.Name ?? "its fleet"} -> the cadet pool", cadet);
+                    Notify(empire, fleet, string.Format(Localizer.Token(GameText.CadetToPoolNotify), cadet.Name, ship.Name, fleet?.Name ?? ""));
+                    if (fleet != null)
+                        RefreshBonus(fleet);
+                }
+            }
+            SpreadCadets(empire);
+        }
+
+        // after a rearrange, one cadet per flank: a second in a flank moves to a flank of the fleet with none, aboard its
+        // largest ship, else returns to the pool
+        void SpreadCadets(Empire empire)
+        {
+            foreach (Fleet fleet in empire.ActiveFleets)
+            {
+                int taken = 0;
+                FleetFlank flagship = FlagshipFlank(fleet);
+                foreach (Cadet cadet in Cadets.ToArray())
+                {
+                    if (cadet.Fleet != fleet || cadet.Ship == null)
+                        continue;
+                    int bit = FlankBit(EffectiveFlank(fleet, cadet.Ship, flagship));
+                    if ((taken & bit) == 0)
+                    {
+                        taken |= bit;
+                        continue;
+                    }
+                    FleetFlank free = FleetFlank.None;
+                    foreach (FleetFlank flank in AllFlanks)
+                    {
+                        if ((taken & FlankBit(flank)) == 0 && BestShipOf(fleet, flank) != null
+                            && !HasCadetElsewhere(fleet, flank, flagship))
+                        {
+                            free = flank;
+                            break;
+                        }
+                    }
+                    if (free != FleetFlank.None)
+                    {
+                        cadet.Ship = BestShipOf(fleet, free);
+                        taken |= FlankBit(free);
+                        Note(empire, $"cadet {cadet.Name} moves to the {free} flank of {fleet.Name}, aboard {cadet.Ship.Name}", cadet);
+                        Notify(empire, fleet, string.Format(Localizer.Token(GameText.CadetMovedNotify), cadet.Name, FlankName(free), fleet.Name));
+                    }
+                    else
+                    {
+                        cadet.Ship = null;
+                        cadet.Fleet = null;
+                        Note(empire, $"cadet {cadet.Name}: every flank of {fleet.Name} has a cadet -> the cadet pool", cadet);
+                        Notify(empire, fleet, string.Format(Localizer.Token(GameText.CadetNoFlankNotify), cadet.Name, fleet.Name));
+                    }
+                    RefreshBonus(fleet);
+                }
+            }
+        }
+
+        // a cadet of the fleet, not yet looked at, is in that flank
+        bool HasCadetElsewhere(Fleet fleet, FleetFlank flank, FleetFlank flagship)
+        {
+            foreach (Cadet c in Cadets)
+                if (c.Fleet == fleet && c.Ship != null && EffectiveFlank(fleet, c.Ship, flagship) == flank)
+                    return true;
+            return false;
+        }
+
+        public static readonly FleetFlank[] AllFlanks = { FleetFlank.Center, FleetFlank.Left, FleetFlank.Right, FleetFlank.Screen, FleetFlank.Rear };
+
+        // the cadets of the fleet gain their share of the kill experience of their flanks' ships (by FleetFlank)
+        public static void AddCadetKillXp(Fleet fleet, Span<float> flankXp)
+        {
+            if (fleet.Owner?.Officers is not { } officers)
+                return;
+            for (int i = officers.Cadets.Count - 1; i >= 0 && i < officers.Cadets.Count; --i)
+            {
+                Cadet cadet = officers.Cadets[i];
+                if (cadet.Fleet == fleet && cadet.Ship?.Fleet == fleet)
+                {
+                    float xp = flankXp[(int)cadet.Ship.OfficerFlank] * G.CadetKillXpShare;
+                    if (xp > 0f)
+                        AddCadetXp(fleet.Owner, cadet, xp);
+                }
+            }
+        }
+
+        // the fleet left a battle it fought for a while: the cadets of the flanks that fought in it gain CadetBattleXp
+        public static void CadetFlanksLeftBattle(Fleet fleet, int flanksFought)
+        {
+            if (fleet.Owner?.Officers is not { } officers)
+                return;
+            for (int i = officers.Cadets.Count - 1; i >= 0 && i < officers.Cadets.Count; --i)
+            {
+                Cadet cadet = officers.Cadets[i];
+                if (cadet.Fleet == fleet && cadet.Ship?.Fleet == fleet && (flanksFought & FlankBit(cadet.Ship.OfficerFlank)) != 0)
+                    AddCadetXp(fleet.Owner, cadet, G.CadetBattleXp);
+            }
         }
     }
 }

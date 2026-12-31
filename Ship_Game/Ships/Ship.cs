@@ -70,6 +70,9 @@ namespace Ship_Game.Ships
         // its fleet admiral's perk bonuses, null outside a fleet with one; set when the admiral, the fleet's ships, the
         // rank or the perks change (EmpireOfficers.ApplyBonus), read where the matching empire bonuses are read
         public Officers.OfficerBonus OfficerBonus;
+        // the flank of its fleet it was in when its fleet's officers' flanks were last worked out, for its cadet's
+        // experience; None out of a fleet or before
+        public Fleets.FleetFlank OfficerFlank;
         [StarData] public bool VeteranCrewsGiven; // Veteran crews gave it its levels: once in its life
         public bool EnginesKnockedOut;
         public float InhibitionRadius;
@@ -1603,7 +1606,8 @@ namespace Ship_Game.Ships
 
             float worth = killed.ExperienceShipIsWorth();
             Fleets.Fleet fleet = Fleet; // read once: kills come from parallel threads
-            float exp   = worth + worth * (Loyalty.data.ExperienceMod + (fleet?.OfficerXpBonus ?? 0f));
+            // the admiral's rank bonus for the whole fleet, and its XP perks where they reach the ship's flank
+            float exp   = worth + worth * (Loyalty.data.ExperienceMod + (fleet?.OfficerXpBonus ?? 0f) + (OfficerBonus?.Experience ?? 0f));
             Experience += exp;
             ConvertExperienceToLevel();
             if (fleet != null)

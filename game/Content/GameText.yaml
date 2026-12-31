@@ -24560,6 +24560,83 @@ CadetTrainedNotify:
  SPA: "Un nuevo cadete, {0}, se une a la reserva de cadetes."
  UKR: "Новий кадет {0} поповнює резерв кадетів."
  PTB: "Um novo cadete, {0}, entra na reserva de cadetes."
+CadetPromotedNotify:
+ Id: 5572
+ ENG: "Cadet {0} is promoted to admiral."
+ RUS: "Кадет {0} произведён в адмиралы."
+ SPA: "El cadete {0} asciende a almirante."
+ UKR: "Кадета {0} підвищено до адмірала."
+ PTB: "O cadete {0} é promovido a almirante."
+CadetLostNotify:
+ Id: 5573
+ ENG: "Cadet {0} was lost: {1} {2}."
+ RUS: "Кадет {0} погиб: {1} {2}."
+ SPA: "El cadete {0} se ha perdido: {1} {2}."
+ UKR: "Кадет {0} загинув: {1} {2}."
+ PTB: "O cadete {0} foi perdido: {1} {2}."
+CadetReturnedNotify:
+ Id: 5574
+ ENG: "Cadet {0} survived ({1} {2}) and returns to the cadet pool."
+ RUS: "Кадет {0} выжил ({1} {2}) и возвращается в резерв кадетов."
+ SPA: "El cadete {0} sobrevivió ({1} {2}) y vuelve a la reserva de cadetes."
+ UKR: "Кадет {0} вижив ({1} {2}) і повертається до резерву кадетів."
+ PTB: "O cadete {0} sobreviveu ({1} {2}) e volta à reserva de cadetes."
+CadetToPoolNotify:
+ Id: 5575
+ ENG: "Cadet {0} returns to the cadet pool: {1} left {2}."
+ RUS: "Кадет {0} возвращается в резерв кадетов: {1} покинул {2}."
+ SPA: "El cadete {0} vuelve a la reserva de cadetes: {1} dejó {2}."
+ UKR: "Кадет {0} повертається до резерву кадетів: {1} покинув {2}."
+ PTB: "O cadete {0} volta à reserva de cadetes: {1} deixou {2}."
+CadetMovedNotify:
+ Id: 5576
+ ENG: "Cadet {0} moves to the {1} flank of {2}."
+ RUS: "Кадет {0} переходит на фланг «{1}» флота {2}."
+ SPA: "El cadete {0} pasa al flanco {1} de {2}."
+ UKR: "Кадет {0} переходить на фланг «{1}» флоту {2}."
+ PTB: "O cadete {0} passa para o flanco {1} de {2}."
+CadetNoFlankNotify:
+ Id: 5577
+ ENG: "Cadet {0} returns to the cadet pool: every flank of {1} has a cadet."
+ RUS: "Кадет {0} возвращается в резерв кадетов: на каждом фланге {1} уже есть кадет."
+ SPA: "El cadete {0} vuelve a la reserva de cadetes: cada flanco de {1} ya tiene un cadete."
+ UKR: "Кадет {0} повертається до резерву кадетів: на кожному фланзі {1} вже є кадет."
+ PTB: "O cadete {0} volta à reserva de cadetes: cada flanco de {1} já tem um cadete."
+FlankCenter:
+ Id: 5581
+ ENG: "centre"
+ RUS: "центр"
+ SPA: "centro"
+ UKR: "центр"
+ PTB: "centro"
+FlankLeft:
+ Id: 5582
+ ENG: "left"
+ RUS: "левый"
+ SPA: "izquierdo"
+ UKR: "лівий"
+ PTB: "esquerdo"
+FlankRight:
+ Id: 5583
+ ENG: "right"
+ RUS: "правый"
+ SPA: "derecho"
+ UKR: "правий"
+ PTB: "direito"
+FlankScreen:
+ Id: 5584
+ ENG: "screen"
+ RUS: "заслон"
+ SPA: "pantalla"
+ UKR: "заслін"
+ PTB: "cobertura"
+FlankRear:
+ Id: 5585
+ ENG: "rear"
+ RUS: "тыл"
+ SPA: "retaguardia"
+ UKR: "тил"
+ PTB: "retaguarda"
 SolarArray:
  Id: 12005
  ENG: "Solar Array"

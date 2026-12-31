@@ -155,7 +155,8 @@ public class OfficerPerkTests : StarDriveTest
         Assert.IsTrue(EmpireOfficers.PickPerk(Player, admiral, PerkBranch.Command));
         CollectionAssert.AreEqual(new[] { "AcademyMentor" }, admiral.Perks.ToArray());
         Assert.IsFalse(EmpireOfficers.PickPerk(Player, admiral, PerkBranch.Tactical), "no second perk at the same rank");
-        AssertEqual(0.25f + EmpireOfficers.RankBonus(admiral), fleet.OfficerXpBonus, "Academy mentor: +25% fleet experience");
+        AssertEqual(EmpireOfficers.RankBonus(admiral), fleet.OfficerXpBonus, "the rank's experience bonus, for the whole fleet");
+        AssertEqual(0.25f, ship.OfficerBonus.Experience, "and Academy mentor's +25% for the ships its perks reach");
 
         EmpireOfficers.UpdateStep(Player); // the pick's own change handled
         EmpireOfficers.AddFleetXp(fleet, G.AdmiralRank2Xp);
@@ -352,6 +353,13 @@ public class OfficerPerkTests : StarDriveTest
         Assert.IsTrue(ship.VeteranCrewsGiven);
     }
 
+    // a cadet of the pool aboard the ship's flank, so the admiral's perks reach it
+    void CadetOn(Fleet fleet, Ship ship)
+    {
+        Cadet cadet = Player.Officers.NewCadet(Player);
+        Assert.IsTrue(EmpireOfficers.AssignCadet(Player, cadet, fleet, fleet.FlankOf(ship)), "setup: a cadet on the ship's flank");
+    }
+
     // the admiral has chosen every perk of ranks 1 to `through`: the Command one, and at a rank with two also the Defensive
     static void ChosenThrough(Officer admiral, int through)
     {
@@ -501,6 +509,7 @@ public class OfficerPerkTests : StarDriveTest
         (Fleet fleet, _, Officer admiral) = Led();
         Ship maker = SpawnShip(Fabricator, Player, new Vector2(20_000f, 5000f));
         fleet.AddShip(maker);
+        CadetOn(fleet, maker); // its own flank, which the perks reach with a cadet
         Perks(fleet, admiral);
         float made = maker.OrdAddedPerSecond;
         Assert.IsTrue(made > 0f, "setup: the ship makes ordnance");
@@ -530,6 +539,7 @@ public class OfficerPerkTests : StarDriveTest
         (Fleet fleet, _, Officer admiral) = Led();
         Ship carrier = SpawnShip(Carrier, Player, new Vector2(20_000f, 5000f));
         fleet.AddShip(carrier);
+        CadetOn(fleet, carrier);
         ShipModule hangar = carrier.Carrier.AllFighterHangars.First();
         float Waited(params string[] perks)
         {

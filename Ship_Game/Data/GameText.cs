@@ -6756,6 +6756,28 @@ namespace Ship_Game
         PerkFleetLogisticsDesc = 5570,
         /// <summary>A new cadet, {0}, joins the cadet pool.</summary>
         CadetTrainedNotify = 5571,
+        /// <summary>Cadet {0} is promoted to admiral.</summary>
+        CadetPromotedNotify = 5572,
+        /// <summary>Cadet {0} was lost: {1} {2}.</summary>
+        CadetLostNotify = 5573,
+        /// <summary>Cadet {0} survived ({1} {2}) and returns to the cadet pool.</summary>
+        CadetReturnedNotify = 5574,
+        /// <summary>Cadet {0} returns to the cadet pool: {1} left {2}.</summary>
+        CadetToPoolNotify = 5575,
+        /// <summary>Cadet {0} moves to the {1} flank of {2}.</summary>
+        CadetMovedNotify = 5576,
+        /// <summary>Cadet {0} returns to the cadet pool: every flank of {1} has a cadet.</summary>
+        CadetNoFlankNotify = 5577,
+        /// <summary>centre</summary>
+        FlankCenter = 5581,
+        /// <summary>left</summary>
+        FlankLeft = 5582,
+        /// <summary>right</summary>
+        FlankRight = 5583,
+        /// <summary>screen</summary>
+        FlankScreen = 5584,
+        /// <summary>rear</summary>
+        FlankRear = 5585,
         /// <summary>At this resolution a UI Scale of {0}x lays the screens out as if the display were {1}x{2}, but they are made for at least {3}x{4}, so some may be cramped or overlap.</summary>
         UIScaleBelowSupportedTip = 7676,
         /// <summary>Windows scaling is {0}%. With Enable UI Scale off the game is drawn at {0}%, as Windows draws everything else, so the largest resolution is {1}x{2} on your {3}x{4} display. Tick Enable UI Scale to play at your display's own {3}x{4} and pick the size of menus and text in the list beside it; at 1x they are drawn at their own pixel size.</summary>

@@ -48,6 +48,34 @@ namespace Ship_Game.Fleets
         [StarData] readonly Array<Ship> RightShips   = new();
         [StarData] readonly Array<Ship> RearShips    = new();
         [StarData] readonly Array<Ship> ScreenShips  = new();
+
+        // Admirals rule: the flank a ship of the fleet is in, None while it is in none, as before its first arrangement;
+        // the admiral's perks reach the flagship's flank and each flank with a cadet
+        public FleetFlank FlankOf(Ship ship)
+        {
+            if (ship == null) return FleetFlank.None;
+            if (CenterShips.ContainsRef(ship)) return FleetFlank.Center;
+            if (LeftShips.ContainsRef(ship))   return FleetFlank.Left;
+            if (RightShips.ContainsRef(ship))  return FleetFlank.Right;
+            if (ScreenShips.ContainsRef(ship)) return FleetFlank.Screen;
+            if (RearShips.ContainsRef(ship))   return FleetFlank.Rear;
+            return FleetFlank.None;
+        }
+
+        // the ships of a flank of the fleet
+        public IReadOnlyList<Ship> ShipsOf(FleetFlank flank) => flank switch
+        {
+            FleetFlank.Center => CenterShips,
+            FleetFlank.Left   => LeftShips,
+            FleetFlank.Right  => RightShips,
+            FleetFlank.Screen => ScreenShips,
+            FleetFlank.Rear   => RearShips,
+            _ => Empty<Ship>.Array,
+        };
+
+        // goes up each time ships are placed in flanks or leave them, so the officers' flanks are worked out again
+        // only then, never each frame
+        public int FlanksVersion { get; private set; }
         [StarData] public Array<Squad> CenterFlank   = new();
         [StarData] public Array<Squad> LeftFlank     = new();
         [StarData] public Array<Squad> RightFlank    = new();
@@ -81,9 +109,17 @@ namespace Ship_Game.Fleets
         public float OfficerXpBonus;
 
         // the bonuses its admiral's perks give its ships, null with none, and what they were worked out for (the admiral,
-        // the rank and the number of perks), so they are worked out again only when one of those changes; not saved
+        // the rank, the number of perks, the flanks' arrangement and the flanks they reach), so they are worked out again
+        // only when one of those changes; not saved
         public Officers.OfficerBonus OfficerBonus;
-        public (int Admiral, int Rank, int Perks) OfficerBonusKey;
+        public (int Admiral, int Rank, int Perks, int FlanksVersion, int Reached) OfficerBonusKey;
+
+        // the flanks with a cadet aboard one of their ships, as bits of 1 << (int)FleetFlank, and the flanks the
+        // admiral's perks reach (the flagship's and the cadets'); worked out with the bonus, not saved
+        public int CadetFlanks;
+        public int ReachedFlanks;
+        // the flanks that fought in the current battle; their cadets gain experience when the fleet leaves it
+        int FlanksFought;
 
         // its place among the empire's fleets that can have an admiral, 1 the most important, and that importance, as last
         // worked out when the admirals were given out (0 when it cannot have one); the debug page shows why it has its admiral
@@ -220,10 +256,10 @@ namespace Ship_Game.Fleets
 
             LongestSensorShip = null; // a ship that joins may see farther
             Officers.EmpireOfficers.FleetChanged(Owner);
-            Officers.EmpireOfficers.ApplyBonus(newShip, OfficerBonus); // the admiral's perks, from the moment it joins
             UpdateOurFleetShip(newShip);
 
             SortIntoFlanks(newShip, TotalFleetAttributes.GetAveragedValues());
+            Officers.EmpireOfficers.JoinedFleet(this, newShip); // the admiral's perks, from the moment it joins, when they reach its flank
             AddShipToNodes(newShip);
             AssignPositionTo(newShip);
             return true;
@@ -255,6 +291,7 @@ namespace Ship_Game.Fleets
             if (Ships.Count == 1 && HasPatrolPlan)
                 ExecutePatrol(Patrol);
 
+            ++FlanksVersion; // the ship joins the flank of its squad
             for (int i = 0; i < AllFlanks.Count; i++)
             {
                 Array<Squad> flank = AllFlanks[i];
@@ -382,6 +419,7 @@ namespace Ship_Game.Fleets
 
         void ClearFlankList()
         {
+            ++FlanksVersion;
             CenterShips.Clear();
             LeftShips.Clear();
             RightShips.Clear();
@@ -423,6 +461,7 @@ namespace Ship_Game.Fleets
 
         void SortIntoFlanks(Ship ship, ShipAI.TargetParameterTotals fleetAverages)
         {
+            ++FlanksVersion;
             int leftCount = LeftShips.Count;
             var roleType = ship.DesignRoleType;
 
@@ -559,6 +598,7 @@ namespace Ship_Game.Fleets
 
         public void AutoArrange()
         {
+            Officers.EmpireOfficers.FleetChanged(Owner); // cadets in the same flank spread out, the perks follow the flanks
             ResetFlankLists(); // set up center, left, right, screen, rear...
             UpdateSpeedLimit();
 
@@ -2963,6 +3003,7 @@ namespace Ship_Game.Fleets
 
         void RemoveFromAllSquads(Ship ship)
         {
+            ++FlanksVersion;
             for (int i = 0; i < DataNodes.Count; ++i)
             {
                 FleetDataNode node = DataNodes[i];
@@ -3025,6 +3066,8 @@ namespace Ship_Game.Fleets
             {
                 ship.Fleet = null;
                 Officers.EmpireOfficers.ApplyBonus(ship, null); // no admiral's perks once it leaves
+                ship.OfficerFlank = FleetFlank.None;
+                Officers.EmpireOfficers.FleetChanged(Owner); // a cadet aboard goes back to the pool
                 ship.CatchingUpToFleet = false; // don't carry catch-up state into the next fleet
                 if (ship.AI != null)
                     ship.AI.FleetRound = null;
@@ -3299,20 +3342,30 @@ namespace Ship_Game.Fleets
             Officers.EmpireOfficers.FlagshipLost(this, ship);
         }
 
-        // its admiral gains part of its ships' kill experience, and more when it leaves a battle it fought for a while
-        void UpdateOfficerXp(float killXp, bool inBattle, FixedSimTime timeStep)
+        // its admiral gains part of its ships' kill experience, and more when it leaves a battle it fought for a while;
+        // its cadets the same from the ships of their flanks (flankXp by FleetFlank, fought: the flanks in combat now)
+        void UpdateOfficerXp(float killXp, bool inBattle, FixedSimTime timeStep, Span<float> flankXp, int fought)
         {
-            if (killXp > 0f)
+            if (killXp > 0f && Admiral != null)
                 Officers.EmpireOfficers.AddFleetXp(this, killXp * GlobalStats.Defaults.AdmiralKillXpShare);
+            if (CadetFlanks != 0)
+                Officers.EmpireOfficers.AddCadetKillXp(this, flankXp);
 
             if (inBattle)
             {
                 BattleSeconds += timeStep.FixedTime;
+                FlanksFought |= fought;
                 return;
             }
             if (BattleSeconds >= BattleSecondsForXp)
-                Officers.EmpireOfficers.FleetLeftBattle(this, BattleSystemHasOurPlanet());
+            {
+                if (Admiral != null)
+                    Officers.EmpireOfficers.FleetLeftBattle(this, BattleSystemHasOurPlanet());
+                if (CadetFlanks != 0)
+                    Officers.EmpireOfficers.CadetFlanksLeftBattle(this, FlanksFought);
+            }
             BattleSeconds = 0f;
+            FlanksFought = 0;
         }
 
         bool BattleSystemHasOurPlanet()
@@ -3351,6 +3404,8 @@ namespace Ship_Game.Fleets
             bool preferWarships = Owner.Universe.P.EnableOfficers;
             float officerXp = 0f; // the experience its ships earned for kills since the last update
             bool inBattle = false;
+            Span<float> flankXp = stackalloc float[6]; // the same by flank, for its cadets
+            int fought = 0; // the flanks in combat
             var fleetTotals = new ShipAI.TargetParameterTotals();
 
             if (CommandShip?.Fleet != this || !CommandShip.CanTakeFleetMoveOrders())
@@ -3389,6 +3444,12 @@ namespace Ship_Game.Fleets
 
                 fleetTotals.AddTargetValue(ship);
                 officerXp += ship.OfficerXpEarned;
+                if (CadetFlanks != 0)
+                {
+                    flankXp[(int)ship.OfficerFlank] += ship.OfficerXpEarned;
+                    if (ship.InCombat)
+                        fought |= 1 << (int)ship.OfficerFlank;
+                }
                 ship.OfficerXpEarned = 0f;
                 inBattle |= ship.InCombat;
 
@@ -3420,8 +3481,8 @@ namespace Ship_Game.Fleets
             else if (commandShip != null)
                 SetCommandShip(commandShip);
 
-            if (Admiral != null)
-                UpdateOfficerXp(officerXp, inBattle, timeStep);
+            if (Admiral != null || CadetFlanks != 0)
+                UpdateOfficerXp(officerXp, inBattle, timeStep, flankXp, fought);
 
             // if the whole fleet is still catching up (e.g. freshly built), fall back to all ships
             if (totalWarpSurface == 0)

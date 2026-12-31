@@ -12,15 +12,23 @@ namespace UnitTests.Officers;
 
 /// <summary>
 /// Cadets: the capital trains one every CadetTrainingTurns, faster with the techs' and buildings' Cadet Training Bonus
-/// (a mod's academy, which can be capital-only), while the cadet pool has room.
+/// (a mod's academy, which can be capital-only), while the cadet pool has room. One cadet per flank of a
+/// fleet: the admiral's perks reach the flagship's flank and each flank with a cadet, a ship in no flank yet counting as
+/// the flagship's. A cadet whose ship leaves the fleet returns to the pool; one whose ship is destroyed, captured or left
+/// a derelict is lost or returns (CadetLossChance); two in one flank after a rearrange: the second moves to a free flank,
+/// else to the pool. Cadets gain their flank's experience and at level 5 become admirals while there is room for one.
 /// </summary>
 [TestClass]
 public class OfficerCadetTests : StarDriveTest
 {
+    const string Warship = "Terran-Prototype";
+    const string SmallWarship = "Corsair";
+    const string Carrier = "TEST_Heavy Carrier mk1"; // carriers go to the side flanks
     readonly Planet Home;
 
     public OfficerCadetTests()
     {
+        LoadStarterShips(Warship, SmallWarship, Carrier);
         CreateUniverseAndPlayerEmpire();
         UState.Objects.EnableParallelUpdate = false;
         Home = AddHomeWorldToEmpire(new Vector2(400_000f), Player);
@@ -32,9 +40,34 @@ public class OfficerCadetTests : StarDriveTest
     }
 
     GamePlayGlobals G => GlobalStats.Defaults;
+    void Turns(int turns) => UState.StarDate += turns * 0.1f;
 
     Notification[] Notifications => ((Array<Notification>)typeof(NotificationManager)
         .GetField("NotificationList", BindingFlags.Instance | BindingFlags.NonPublic)!.GetValue(Universe.NotificationManager)).ToArray();
+
+    // a fleet of this many ships, warships, carriers and small warships in turn, arranged into its flanks, led by a
+    // fresh admiral with Focused fire
+    (Fleet Fleet, Officer Admiral) Arranged(Empire owner, int ships)
+    {
+        Fleet fleet = owner.CreateFleet(1, null);
+        string[] designs = { Warship, Carrier, SmallWarship };
+        for (int i = 0; i < ships; ++i)
+            fleet.AddShip(SpawnShip(designs[i % 3], owner, new Vector2(20_000f, 1500f * i) * (owner == Player ? 1f : -1f)));
+        fleet.AutoArrange();
+        fleet.Update(FixedSimTime.Zero);
+        if (!owner.isPlayer)
+            typeof(Fleet).GetProperty(nameof(Fleet.Kept))!.SetValue(fleet, true);
+        Officer admiral = owner.Officers.Recruit(owner);
+        admiral.Perks.Add("FocusedFire"); // a perk to reach the ships with
+        EmpireOfficers.UpdateTurn(owner);
+        Assert.AreSame(admiral, fleet.Admiral, "setup: the admiral leads");
+        return (fleet, admiral);
+    }
+
+    // the flanks of the fleet with ships, the flagship's first
+    static FleetFlank[] Flanks(Fleet fleet)
+        => EmpireOfficers.AllFlanks.Where(f => fleet.ShipsOf(f).Count > 0)
+                                   .OrderBy(f => f == fleet.FlankOf(fleet.AdmiralShip) ? 0 : 1).ToArray();
 
     [TestMethod]
     public void TheCapitalTrainsACadetEveryCadetTrainingTurns()
@@ -46,6 +79,7 @@ public class OfficerCadetTests : StarDriveTest
         AssertEqual(1, Player.Officers.TurnsToNextCadet(Player), "one turn to go");
         EmpireOfficers.UpdateTurn(Player);
         AssertEqual(1, Player.Officers.Cadets.Count, "one trained");
+        Assert.IsTrue(Player.Officers.Cadets[0].InPool, "into the cadet pool");
         Assert.IsTrue(Notifications.Any(n => n.Message.Contains(Player.Officers.Cadets[0].Name)), "the player is told");
     }
 
@@ -125,5 +159,201 @@ public class OfficerCadetTests : StarDriveTest
         }
         colony.RefreshBuildingsWeCanBuildHere();
         Assert.IsTrue(colony.GetBuildingsCanBuild().Any(b => b.Name == TestBuilding), "setup: without the option it can");
+    }
+
+    [TestMethod]
+    public void ThePerksReachTheFlagshipsFlankAndTheFlanksWithACadet()
+    {
+        (Fleet fleet, Officer _) = Arranged(Player, 6);
+        FleetFlank[] flanks = Flanks(fleet);
+        Assert.IsTrue(flanks.Length >= 2, $"setup: the fleet has {flanks.Length} flanks");
+        Ship[] flagshipFlank = fleet.ShipsOf(flanks[0]).ToArray();
+        Ship[] other = fleet.ShipsOf(flanks[1]).ToArray();
+        Assert.IsTrue(flagshipFlank.All(s => s.OfficerBonus != null), "the flagship's flank has the perks");
+        Assert.IsTrue(other.All(s => s.OfficerBonus == null), "another flank has none");
+
+        Cadet cadet = Player.Officers.NewCadet(Player);
+        Assert.IsTrue(EmpireOfficers.AssignCadet(Player, cadet, fleet, flanks[1]));
+        Assert.IsTrue(other.All(s => s.OfficerBonus is { Damage: 0.1f }), "a cadet there brings them");
+        Assert.AreSame(fleet, cadet.Fleet);
+        AssertEqual(flanks[1], fleet.FlankOf(cadet.Ship), "aboard a ship of that flank");
+
+        Cadet second = Player.Officers.NewCadet(Player);
+        Assert.IsFalse(EmpireOfficers.AssignCadet(Player, second, fleet, flanks[1]), "one cadet per flank");
+        Assert.IsTrue(EmpireOfficers.CadetToPool(Player, cadet));
+        Assert.IsTrue(other.All(s => s.OfficerBonus == null), "and the perks go with it");
+    }
+
+    [TestMethod]
+    public void AShipInNoFlankYetCountsAsInTheFlagshipsFlank()
+    {
+        (Fleet fleet, Officer _) = Arranged(Player, 4);
+        Ship newcomer = fleet.Ships.First(s => s != fleet.AdmiralShip);
+        foreach (string list in new[] { "CenterShips", "LeftShips", "RightShips", "ScreenShips", "RearShips" })
+            ((Array<Ship>)typeof(Fleet).GetField(list, BindingFlags.Instance | BindingFlags.NonPublic)!.GetValue(fleet)).RemoveRef(newcomer);
+        AssertEqual(FleetFlank.None, fleet.FlankOf(newcomer), "setup: in no flank");
+        fleet.OfficerBonusKey = default;
+        EmpireOfficers.RefreshBonus(fleet);
+        Assert.IsNotNull(newcomer.OfficerBonus, "the perks reach it, as the flagship's flank");
+    }
+
+    [TestMethod]
+    public void ACadetWhoseShipLeavesTheFleetReturnsToThePool()
+    {
+        (Fleet fleet, Officer _) = Arranged(Player, 6);
+        Cadet cadet = Player.Officers.NewCadet(Player);
+        EmpireOfficers.AssignCadet(Player, cadet, fleet, Flanks(fleet)[1]);
+        Ship ship = cadet.Ship;
+        fleet.RemoveShip(ship, clearOrders: true);
+        EmpireOfficers.UpdateStep(Player);
+        Assert.IsTrue(cadet.InPool, "back in the pool");
+        Assert.IsTrue(Player.Officers.Cadets.ContainsRef(cadet));
+        Assert.IsTrue(Notifications.Any(n => n.Message.Contains(cadet.Name) && n.Message.Contains(ship.Name)), "told");
+    }
+
+    void LoseTheShipOf(Cadet cadet, System.Action<Ship> lose, float lossChance)
+    {
+        float was = G.CadetLossChance;
+        G.CadetLossChance = lossChance;
+        try
+        {
+            lose(cadet.Ship);
+            EmpireOfficers.FleetChanged(Player);
+            EmpireOfficers.UpdateStep(Player);
+        }
+        finally
+        {
+            G.CadetLossChance = was;
+        }
+    }
+
+    [TestMethod]
+    public void ACadetWhoseShipIsDestroyedOrCapturedIsLostOrReturnsByTheLossChance()
+    {
+        (Fleet fleet, Officer _) = Arranged(Player, 6);
+        FleetFlank flank = Flanks(fleet)[1];
+
+        Cadet survives = Player.Officers.NewCadet(Player);
+        EmpireOfficers.AssignCadet(Player, survives, fleet, flank);
+        LoseTheShipOf(survives, s => s.InstantKill(), lossChance: 0f);
+        Assert.IsTrue(Player.Officers.Cadets.ContainsRef(survives) && survives.InPool, "destroyed, and the roll goes for it: back in the pool");
+
+        Cadet lost = Player.Officers.NewCadet(Player);
+        Assert.IsTrue(EmpireOfficers.AssignCadet(Player, lost, fleet, flank), "setup: another ship of the flank");
+        LoseTheShipOf(lost, s =>
+        {
+            s.LoyaltyChangeFromBoarding(Enemy, addNotification: false);
+            RunObjectsSim(TestSimStep); // the capture takes on the ship's update
+            Assert.AreSame(Enemy, s.Loyalty, "setup: boarded");
+        }, lossChance: 1f);
+        Assert.IsFalse(Player.Officers.Cadets.ContainsRef(lost), "captured, and the roll goes against it: lost, as when destroyed");
+    }
+
+    [TestMethod]
+    public void TwoCadetsInOneFlankAfterARearrangeSpreadOutOrTheSecondReturnsToThePool()
+    {
+        (Fleet fleet, Officer _) = Arranged(Player, 6);
+        FleetFlank[] flanks = Flanks(fleet);
+        Cadet first = Player.Officers.NewCadet(Player), second = Player.Officers.NewCadet(Player);
+        EmpireOfficers.AssignCadet(Player, first, fleet, flanks[0]);
+        EmpireOfficers.AssignCadet(Player, second, fleet, flanks[1]);
+        second.Ship = fleet.ShipsOf(flanks[0]).First(s => s != first.Ship || fleet.ShipsOf(flanks[0]).Count == 1); // as a rearrange does
+        EmpireOfficers.FleetChanged(Player);
+        EmpireOfficers.UpdateStep(Player);
+        FleetFlank firstFlank = fleet.FlankOf(first.Ship), secondFlank = fleet.FlankOf(second.Ship);
+        Assert.IsFalse(second.InPool, "a flank was free");
+        Assert.AreNotEqual(firstFlank, secondFlank, "the second moved to another flank");
+
+        // every flank with a cadet: the extra one returns to the pool
+        foreach (FleetFlank flank in flanks)
+            if (Player.Officers.CadetOf(fleet, flank) == null)
+                EmpireOfficers.AssignCadet(Player, Player.Officers.NewCadet(Player), fleet, flank);
+        Cadet extra = Player.Officers.NewCadet(Player);
+        extra.Ship = first.Ship;
+        extra.Fleet = fleet;
+        EmpireOfficers.FleetChanged(Player);
+        EmpireOfficers.UpdateStep(Player);
+        Assert.IsTrue(extra.InPool || first.InPool, "one of the two in the full fleet returned to the pool");
+        Assert.IsTrue(Notifications.Any(n => n.Message.Contains(fleet.Name) && (n.Message.Contains(extra.Name) || n.Message.Contains(first.Name))));
+    }
+
+    [TestMethod]
+    public void ACadetGainsItsFlanksKillAndBattleExperience()
+    {
+        (Fleet fleet, Officer _) = Arranged(Player, 6);
+        FleetFlank[] flanks = Flanks(fleet);
+        Cadet cadet = Player.Officers.NewCadet(Player);
+        EmpireOfficers.AssignCadet(Player, cadet, fleet, flanks[1]);
+        Ship ours = fleet.ShipsOf(flanks[1]).First();
+        Ship notOurs = fleet.ShipsOf(flanks[0]).First();
+        ours.OfficerXpEarned = 40f;
+        notOurs.OfficerXpEarned = 1000f; // another flank's kills are not its
+        fleet.Update(FixedSimTime.Zero);
+        AssertEqual(40f * G.CadetKillXpShare, cadet.Experience, "its flank's kills");
+
+        ours.InCombat = true;
+        fleet.Update(new FixedSimTime(11f));
+        ours.InCombat = false;
+        fleet.Update(FixedSimTime.Zero);
+        AssertEqual(40f * G.CadetKillXpShare + G.CadetBattleXp, cadet.Experience, "and the battle its flank fought");
+
+        Player.data.CadetExperienceBonus = 1f;
+        float before = cadet.Experience;
+        EmpireOfficers.AddCadetXp(Player, cadet, 10f);
+        AssertEqual(before + 20f, cadet.Experience, "faster with the Cadet Experience Bonus");
+    }
+
+    [TestMethod]
+    public void AtCadetLevelFiveACadetBecomesAnAdmiralWhileThereIsRoom()
+    {
+        Cadet cadet = Player.Officers.NewCadet(Player);
+        EmpireOfficers.Note(Player, "x"); // its record is kept
+        cadet.AddRecord("1000.0  trained");
+        while (Player.Officers.All.Count < EmpireOfficers.AdmiralLimit(Player))
+            Player.Officers.Recruit(Player);
+        EmpireOfficers.AddCadetXp(Player, cadet, G.CadetLevel5Xp);
+        AssertEqual(EmpireOfficers.CadetPromotionLevel, cadet.Level, "level 5");
+        Assert.IsTrue(Player.Officers.Cadets.ContainsRef(cadet), "no room: it waits as a cadet");
+
+        Player.Officers.All.RemoveAt(0);
+        typeof(EmpireOfficers).GetMethod("PromoteCadets", BindingFlags.Instance | BindingFlags.NonPublic)!.Invoke(Player.Officers, new object[] { Player });
+        Assert.IsFalse(Player.Officers.Cadets.ContainsRef(cadet), "room: promoted (each turn)");
+        Officer admiral = Player.Officers.All.First(o => o.Name == cadet.Name);
+        AssertEqual(1, admiral.Rank, "a rank 1 admiral");
+        Assert.IsTrue(admiral.RecordCopy().Any(l => l.Contains("trained")), "with its record");
+        Assert.IsTrue(Notifications.Any(n => n.Message.Contains(cadet.Name)), "the player is told");
+    }
+
+    [TestMethod]
+    public void TheXpPerksReachOnlyTheShipsOfTheFlanksTheyReach()
+    {
+        (Fleet fleet, Officer admiral) = Arranged(Player, 6);
+        admiral.Perks.Add("AcademyMentor"); // +25% ship experience
+        fleet.OfficerBonusKey = default;
+        EmpireOfficers.RefreshBonus(fleet);
+        FleetFlank[] flanks = Flanks(fleet);
+        Ship reached = fleet.ShipsOf(flanks[0]).First(), outside = fleet.ShipsOf(flanks[1]).First();
+        Ship victim = SpawnShip(Warship, Enemy, new Vector2(-200_000f));
+        float Gain(Ship ship) // the experience the kill gave, the levels it crossed included
+        {
+            float before = ship.Experience;
+            int level = ship.Level;
+            ship.AddKill(victim);
+            float gained = ship.Experience - before;
+            for (int l = level; l < ship.Level; ++l)
+                gained += ShipRole.GetExpSettings(ship).ExpPerLevel * (1 + l);
+            return gained;
+        }
+        float worth = victim.ExperienceShipIsWorth();
+        float rank = EmpireOfficers.RankBonus(admiral) + Player.data.ExperienceMod;
+        AssertEqual(0.01f, worth * (1f + rank + 0.25f), Gain(reached), "the rank's bonus and Academy mentor's");
+        AssertEqual(0.01f, worth * (1f + rank), Gain(outside), "only the rank's outside the perks' flanks");
+    }
+
+    [TestMethod]
+    public void TheAdmiralLimitIsTheFleetsTheEmpireCanHave()
+    {
+        AssertEqual(Empire.LastFleetKey, EmpireOfficers.AdmiralLimit(Player), "the player's fleet keys");
+        AssertEqual(System.Math.Max(1, Enemy.KeptFleetCap()), EmpireOfficers.AdmiralLimit(Enemy), "the AI's kept fleets");
     }
 }

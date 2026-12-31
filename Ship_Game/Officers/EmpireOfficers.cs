@@ -24,13 +24,15 @@ namespace Ship_Game.Officers
         public static bool Serve(Empire empire)
             => empire.Universe.P.EnableOfficers && !empire.WeAreRemnants && !empire.data.IsRebelFaction && !empire.IsDefeated;
 
-        // once a turn: the capital trains cadets, and every free officer goes to the fleet that needs one most
+        // once a turn: the capital trains cadets, cadets at level 5 become admirals, and every free officer goes to the
+        // fleet that needs one most
         public static void UpdateTurn(Empire empire)
         {
             if (!Serve(empire))
                 return;
             EmpireOfficers officers = Of(empire);
             officers.TrainCadets(empire);
+            officers.PromoteCadets(empire);
             officers.Assign(empire);
         }
 
@@ -305,21 +307,47 @@ namespace Ship_Game.Officers
         // how much faster the ships of a fleet earn experience for an admiral of this rank leading it
         public static float RankBonus(Officer admiral) => admiral == null ? 0f : admiral.Rank * GlobalStats.Defaults.AdmiralXpBonusPerRank;
 
-        // the fleet's experience bonus, worked out when its admiral or the admiral's rank changes
-        // and the perks' bonuses for its ships, worked out again only when the admiral, the rank or the perks changed (and
-        // the first time after a load); each ship of the fleet points at the fleet's one record
+        // the fleet's experience bonus for its admiral's rank (all its ships), and the perks' bonuses for the ships of
+        // the flanks they reach: the flagship's flank and each flank with a cadet, a ship in no flank yet counting as the
+        // flagship's. Worked out again only when the admiral, the rank, the perks, the flanks' arrangement or the cadets
+        // changed (and the first time after a load), never each frame; each ship reached points at the fleet's one record
         public static void RefreshBonus(Fleet fleet)
         {
             Officer admiral = fleet.Admiral;
-            var key = (admiral?.Id ?? 0, admiral?.Rank ?? 0, admiral?.Perks.Count ?? 0);
+            FleetFlank flagship = FlagshipFlank(fleet);
+            int cadets = CadetFlanksOf(fleet, flagship);
+            int reached = admiral == null ? 0 : cadets | FlankBit(flagship);
+            var key = (admiral?.Id ?? 0, admiral?.Rank ?? 0, admiral?.Perks.Count ?? 0, fleet.FlanksVersion, reached | cadets << 8);
             if (fleet.OfficerBonusKey == key)
                 return;
             fleet.OfficerBonusKey = key;
+            fleet.CadetFlanks = cadets;
+            fleet.ReachedFlanks = reached;
             OfficerBonus bonus = AdmiralPerks.BonusOf(admiral);
             fleet.OfficerBonus = bonus;
-            fleet.OfficerXpBonus = RankBonus(admiral) * (bonus?.RankBonusMultiplier ?? 1f) + (bonus?.Experience ?? 0f);
+            fleet.OfficerXpBonus = RankBonus(admiral) * (bonus?.RankBonusMultiplier ?? 1f);
             for (int i = 0; i < fleet.Ships.Count; ++i)
-                ApplyBonus(fleet.Ships[i], bonus);
+            {
+                Ship ship = fleet.Ships[i];
+                FleetFlank flank = fleet.FlankOf(ship);
+                ship.OfficerFlank = flank;
+                ApplyBonus(ship, Reaches(fleet, flank, flagship) ? bonus : null);
+            }
+        }
+
+        public static int FlankBit(FleetFlank flank) => 1 << (int)flank;
+
+        // the admiral's perks reach this flank of the fleet: the flagship's or one with a cadet; a ship in no flank yet
+        // counts as in the flagship's
+        static bool Reaches(Fleet fleet, FleetFlank flank, FleetFlank flagship)
+            => (fleet.ReachedFlanks & FlankBit(flank == FleetFlank.None ? flagship : flank)) != 0;
+
+        // a ship that joins the fleet takes the perks at once when they reach its flank
+        public static void JoinedFleet(Fleet fleet, Ship ship)
+        {
+            FleetFlank flank = fleet.FlankOf(ship);
+            ship.OfficerFlank = flank;
+            ApplyBonus(ship, Reaches(fleet, flank, FlagshipFlank(fleet)) ? fleet.OfficerBonus : null);
         }
 
         // a ship takes its fleet's officer bonuses, or none when it leaves; its stats are worked out again on its next
@@ -489,6 +517,7 @@ namespace Ship_Game.Officers
                 }
             }
             GiveOutAdmirals(empire, starDate);
+            CheckCadets(empire); // after the admirals: the flagship's flank is known
             foreach (Officer officer in All)
                 ChoosePerks(empire, officer, starDate);
             foreach (Fleet fleet in empire.ActiveFleets)
@@ -637,6 +666,8 @@ namespace Ship_Game.Officers
             foreach (Cadet cadet in joining.Officers.Cadets)
             {
                 cadet.Id = empire.Officers.NextId++;
+                cadet.Ship = null; // its ships change hands: into the pool
+                cadet.Fleet = null;
                 empire.Officers.Cadets.Add(cadet);
             }
             foreach (Fleet fleet in joining.ActiveFleets)
