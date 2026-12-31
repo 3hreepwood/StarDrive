@@ -24,8 +24,8 @@ namespace Ship_Game.Officers
         public static bool Serve(Empire empire)
             => empire.Universe.P.EnableOfficers && !empire.WeAreRemnants && !empire.data.IsRebelFaction && !empire.IsDefeated;
 
-        // once a turn: the capital trains cadets, cadets at level 5 become admirals, and every free officer goes to the
-        // fleet that needs one most
+        // once a turn: the capital trains cadets, cadets at level 5 become admirals, the AI gives out its cadets, and
+        // every free officer goes to the fleet that needs one most
         public static void UpdateTurn(Empire empire)
         {
             if (!Serve(empire))
@@ -34,6 +34,8 @@ namespace Ship_Game.Officers
             officers.TrainCadets(empire);
             officers.PromoteCadets(empire);
             officers.Assign(empire);
+            if (!empire.isPlayer)
+                officers.GiveOutCadets(empire); // the player's cadets wait in the pool for the player
         }
 
         // every sim step, on the sim thread: the officers are given out as soon as a fleet changes or an away admiral is

@@ -17,6 +17,7 @@ namespace UnitTests.Officers;
 /// the flagship's. A cadet whose ship leaves the fleet returns to the pool; one whose ship is destroyed, captured or left
 /// a derelict is lost or returns (CadetLossChance); two in one flank after a rearrange: the second moves to a free flank,
 /// else to the pool. Cadets gain their flank's experience and at level 5 become admirals while there is room for one.
+/// The AI gives out its cadets; the player's cadets wait in the pool.
 /// </summary>
 [TestClass]
 public class OfficerCadetTests : StarDriveTest
@@ -355,5 +356,25 @@ public class OfficerCadetTests : StarDriveTest
     {
         AssertEqual(Empire.LastFleetKey, EmpireOfficers.AdmiralLimit(Player), "the player's fleet keys");
         AssertEqual(System.Math.Max(1, Enemy.KeptFleetCap()), EmpireOfficers.AdmiralLimit(Enemy), "the AI's kept fleets");
+    }
+
+    [TestMethod]
+    public void TheAIGivesOutItsCadetsAndThePlayersWaitInThePool()
+    {
+        (Fleet theirs, Officer _) = Arranged(Enemy, 6);
+        int flanks = Flanks(theirs).Length;
+        Assert.IsTrue(flanks >= 2, "setup");
+        Cadet[] aiCadets = Enumerable.Range(0, flanks).Select(_ => Enemy.Officers.NewCadet(Enemy)).ToArray();
+        EmpireOfficers.UpdateTurn(Enemy);
+        AssertEqual(flanks - 1, aiCadets.Count(c => !c.InPool), "the AI's cadets go to every flank the perks did not reach");
+        Assert.IsTrue(aiCadets.All(c => c.InPool || theirs.FlankOf(c.Ship) != theirs.FlankOf(theirs.AdmiralShip)),
+                      "none to the flagship's flank, which the perks reach already");
+        Assert.IsTrue(theirs.Ships.All(s => s.OfficerBonus != null), "and they reach the whole fleet now");
+
+        (Fleet ours, Officer _) = Arranged(Player, 6);
+        Cadet playerCadet = Player.Officers.NewCadet(Player);
+        EmpireOfficers.UpdateTurn(Player);
+        Assert.IsTrue(playerCadet.InPool, "the player's cadet waits for the player");
+        Assert.IsNotNull(ours);
     }
 }

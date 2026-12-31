@@ -7,7 +7,8 @@ using Ship_Game.Ships;
 namespace Ship_Game.Officers
 {
     // cadets: the capital trains them into the cadet pool; one per flank of a fleet brings the fleet admiral's perks to
-    // that flank; at cadet level 5 one becomes an admiral. The same rules for the player and the AI
+    // that flank; at cadet level 5 one becomes an admiral. The same rules for the player and the AI, but the AI gives
+    // out its own cadets and the player's wait in the pool for the player
     public sealed partial class EmpireOfficers
     {
         [StarData] public readonly Array<Cadet> Cadets = new();
@@ -366,6 +367,43 @@ namespace Ship_Game.Officers
                 Cadet cadet = officers.Cadets[i];
                 if (cadet.Fleet == fleet && cadet.Ship?.Fleet == fleet && (flanksFought & FlankBit(cadet.Ship.OfficerFlank)) != 0)
                     AddCadetXp(fleet.Owner, cadet, G.CadetBattleXp);
+            }
+        }
+
+        // the AI's cadets, once a turn: to the flanks its admirals' perks do not reach yet, of its fleets with an
+        // admiral, the most important fleet and its largest flank first
+        void GiveOutCadets(Empire empire)
+        {
+            if (CadetsInPool == 0)
+                return;
+            var fleets = new Array<Fleet>();
+            foreach (Fleet fleet in empire.ActiveFleets)
+                if (fleet.Admiral != null)
+                    fleets.Add(fleet);
+            fleets.Sort((a, b) => b.OfficerImportance.CompareTo(a.OfficerImportance));
+            foreach (Fleet fleet in fleets)
+            {
+                RefreshBonus(fleet);
+                while (CadetsInPool > 0)
+                {
+                    FleetFlank best = FleetFlank.None;
+                    int bestShips = 0;
+                    foreach (FleetFlank flank in AllFlanks)
+                    {
+                        int ships = fleet.ShipsOf(flank).Count;
+                        if ((fleet.ReachedFlanks & FlankBit(flank)) == 0 && CadetOf(fleet, flank) == null
+                            && ships > bestShips && BestShipOf(fleet, flank) != null)
+                        {
+                            best = flank;
+                            bestShips = ships;
+                        }
+                    }
+                    if (best == FleetFlank.None)
+                        break;
+                    Cadet cadet = Cadets.Find(c => c.InPool);
+                    if (!AssignCadet(empire, cadet, fleet, best))
+                        break;
+                }
             }
         }
     }
