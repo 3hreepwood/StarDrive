@@ -6536,6 +6536,132 @@ namespace Ship_Game
         PerkInspiringLeader = 5458,
         /// <summary>The admiral's rank experience bonus for the fleet is doubled.</summary>
         PerkInspiringLeaderDesc = 5459,
+        /// <summary>Officers</summary>
+        OfficersScreenTitle = 5460,
+        /// <summary>Officers...</summary>
+        OfficersButton = 5461,
+        /// <summary>Your admirals: their fleets, ranks, perks and service records. Hotkey: O</summary>
+        OfficersButtonTip = 5462,
+        /// <summary>Admirals: {0} / {1}</summary>
+        OfficersCount = 5463,
+        /// <summary>Next cadet: {0}</summary>
+        OfficersNextCadet = 5464,
+        /// <summary>Academy: {0}</summary>
+        OfficersAcademy = 5465,
+        /// <summary>built</summary>
+        OfficersAcademyBuilt = 5466,
+        /// <summary>not built</summary>
+        OfficersAcademyNotBuilt = 5467,
+        /// <summary>All</summary>
+        OfficersTabAll = 5468,
+        /// <summary>Commanding</summary>
+        OfficersTabCommanding = 5469,
+        /// <summary>Pool</summary>
+        OfficersTabPool = 5470,
+        /// <summary>Away</summary>
+        OfficersTabAway = 5471,
+        /// <summary>{0} ({1} ships)</summary>
+        OfficerStatusFleet = 5472,
+        /// <summary>in the pool</summary>
+        OfficerStatusPool = 5473,
+        /// <summary>in the pool, held by you</summary>
+        OfficerStatusHeld = 5474,
+        /// <summary>away, back in {0} turns</summary>
+        OfficerStatusAway = 5475,
+        /// <summary>Portrait</summary>
+        OfficerPortrait = 5476,
+        /// <summary>{0}, rank {1}</summary>
+        OfficerRankLine = 5477,
+        /// <summary>Commodore</summary>
+        OfficerRank1 = 5478,
+        /// <summary>Rear Admiral</summary>
+        OfficerRank2 = 5479,
+        /// <summary>Vice Admiral</summary>
+        OfficerRank3 = 5480,
+        /// <summary>Admiral</summary>
+        OfficerRank4 = 5481,
+        /// <summary>Fleet Admiral</summary>
+        OfficerRank5 = 5482,
+        /// <summary>XP {0} / {1} to rank {2}</summary>
+        OfficerXp = 5483,
+        /// <summary>XP {0}, top rank</summary>
+        OfficerXpTop = 5484,
+        /// <summary>Command</summary>
+        OfficerCommand = 5485,
+        /// <summary>Fleet: {0}</summary>
+        OfficerFleet = 5486,
+        /// <summary>Aboard: {0}</summary>
+        OfficerAboard = 5487,
+        /// <summary>Fleet bonuses: {0}</summary>
+        OfficerBonuses = 5488,
+        /// <summary>none</summary>
+        OfficerNone = 5489,
+        /// <summary>Perks</summary>
+        OfficerPerks = 5490,
+        /// <summary>Choose a rank {0} perk (picked for you in {1} turns)</summary>
+        OfficerChoosePerk = 5491,
+        /// <summary>Assign to fleet</summary>
+        OfficerAssign = 5492,
+        /// <summary>Lock</summary>
+        OfficerLock = 5493,
+        /// <summary>Unlock</summary>
+        OfficerUnlock = 5494,
+        /// <summary>Send to pool</summary>
+        OfficerSendToPool = 5495,
+        /// <summary>Return to duty</summary>
+        OfficerReturnToDuty = 5496,
+        /// <summary>Go to fleet</summary>
+        OfficerGoToFleet = 5497,
+        /// <summary>Service record</summary>
+        OfficerServiceRecord = 5498,
+        /// <summary>Choose a fleet:</summary>
+        OfficerChooseFleet = 5499,
+        /// <summary>Give this admiral one of your fleets. It is locked to that fleet; unlock it to let admirals be moved automatically again.</summary>
+        OfficerAssignTip = 5500,
+        /// <summary>A locked admiral stays with its fleet and is never moved automatically.</summary>
+        OfficerLockTip = 5501,
+        /// <summary>The admiral leaves its fleet and stays in the pool until you assign it or return it to duty.</summary>
+        OfficerPoolTip = 5502,
+        /// <summary>The admiral may lead a fleet again; it gets one as other free admirals do.</summary>
+        OfficerReturnTip = 5503,
+        /// <summary>Close this screen and show the admiral's fleet.</summary>
+        OfficerGoTip = 5504,
+        /// <summary>Tactical</summary>
+        PerkBranchTactical = 5505,
+        /// <summary>Defensive</summary>
+        PerkBranchDefensive = 5506,
+        /// <summary>{0} +{1}%</summary>
+        OfficerBonusPercent = 5508,
+        /// <summary>weapon damage</summary>
+        OfficerBonusDamage = 5509,
+        /// <summary>weapon range</summary>
+        OfficerBonusRange = 5510,
+        /// <summary>aim</summary>
+        OfficerBonusAim = 5511,
+        /// <summary>fire rate</summary>
+        OfficerBonusFireRate = 5512,
+        /// <summary>repair</summary>
+        OfficerBonusRepair = 5513,
+        /// <summary>sub-light speed</summary>
+        OfficerBonusStl = 5514,
+        /// <summary>warp speed</summary>
+        OfficerBonusFtl = 5515,
+        /// <summary>shield strength</summary>
+        OfficerBonusShields = 5516,
+        /// <summary>shield recharge</summary>
+        OfficerBonusRecharge = 5517,
+        /// <summary>armour</summary>
+        OfficerBonusHull = 5518,
+        /// <summary>ship experience</summary>
+        OfficerBonusXp = 5519,
+        /// <summary>damage when badly hit</summary>
+        OfficerBonusLastStand = 5520,
+        /// <summary>veteran crews +{0} level</summary>
+        OfficerBonusVeteran = 5521,
+        /// <summary>No admirals</summary>
+        OfficersNoAdmirals = 5523,
+        /// <summary>No fleet with a warship to lead</summary>
+        OfficerNoFleetToAssign = 5524,
         /// <summary>At this resolution a UI Scale of {0}x lays the screens out as if the display were {1}x{2}, but they are made for at least {3}x{4}, so some may be cramped or overlap.</summary>
         UIScaleBelowSupportedTip = 7676,
         /// <summary>Windows scaling is {0}%. With Enable UI Scale off the game is drawn at {0}%, as Windows draws everything else, so the largest resolution is {1}x{2} on your {3}x{4} display. Tick Enable UI Scale to play at your display's own {3}x{4} and pick the size of menus and text in the list beside it; at 1x they are drawn at their own pixel size.</summary>

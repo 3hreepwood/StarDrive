@@ -3288,7 +3288,7 @@ namespace Ship_Game.Fleets
             if (AdmiralShip == null && CommandShip is { Active: true } leader && leader.Fleet == this && !leader.IsDeadOrDying)
             {
                 AdmiralShip = leader;
-                Officers.EmpireOfficers.Note(Owner, $"{Admiral.Name} boards {leader.Name}, flagship of {Name}");
+                Officers.EmpireOfficers.Note(Owner, $"{Admiral.Name} boards {leader.Name}, flagship of {Name}", Admiral);
             }
         }
 

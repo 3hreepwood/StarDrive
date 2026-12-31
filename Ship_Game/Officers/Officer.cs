@@ -18,6 +18,31 @@ namespace Ship_Game.Officers
         [StarData] public Array<string> Perks = new();
         // the star date the player was asked to choose this rank's perk, 0 when no choice waits; auto-picked PerkAutoPickTurns later
         [StarData] public float PerkChoiceSince;
+        // the player sent it to the pool from the Officers screen: it is given no fleet until the player assigns it or
+        // returns it to duty
+        [StarData] public bool Held;
+        // its service record: its latest events, with their star dates, newest last; a save from before has none
+        [StarData] public Array<string> Record = new();
+
+        public const int MaxRecord = 15;
+
+        // an event of the admiral's service, from the sim thread; the Officers screen reads a copy on the UI thread
+        public void AddRecord(string line)
+        {
+            lock (Record)
+            {
+                Record.Add(line);
+                if (Record.Count > MaxRecord)
+                    Record.RemoveAt(0);
+            }
+        }
+
+        // a copy of its service record, newest last
+        public string[] RecordCopy()
+        {
+            lock (Record)
+                return Record.ToArray();
+        }
 
         public Officer()
         {

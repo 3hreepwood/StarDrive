@@ -1277,16 +1277,25 @@ namespace Ship_Game
                 Screen.SnapViewFleet(fleet);
         }
 
+        // a click on an admiral's perk choice opens the Officers screen on that admiral
+        public void OpenOfficers(Officers.Officer admiral)
+        {
+            GameAudio.AcceptClick();
+            if (Screen.UState.P.EnableOfficers)
+                ScreenManager.AddScreen(new OfficersScreen(Screen, opener: null, select: admiral));
+        }
+
         // one of the player's admirals took, left or traded a fleet, lost a flagship, is back or ranks up; it does not
-        // pause the game, and only a lost flagship sounds the alarm
-        public void AddAdmiralNotification(string message, Fleet fleet, bool flagshipLost = false)
+        // pause the game, and only a lost flagship sounds the alarm; with openOfficersOn, a click opens the Officers
+        // screen on that admiral instead of showing the fleet
+        public void AddAdmiralNotification(string message, Fleet fleet, bool flagshipLost = false, Officers.Officer openOfficersOn = null)
         {
             Ship ship = fleet?.AdmiralShip ?? fleet?.CommandShip;
             var notify = new Notification
             {
                 Message         = message,
-                Action          = fleet != null ? "SnapToFleet" : "",
-                ReferencedItem1 = fleet,
+                Action          = openOfficersOn != null ? "OfficersScreen" : fleet != null ? "SnapToFleet" : "",
+                ReferencedItem1 = (object)openOfficersOn ?? fleet,
                 RelevantEmpire  = fleet?.Owner, // its flag
                 IconPath        = ship?.BaseHull.IconPath,
                 Pause           = false,

@@ -297,6 +297,8 @@ public class OfficerTests : StarDriveTest
             Officer second = Player.Officers.Recruit(Player);
             second.AwayUntil = 1003f; // a second admiral, away after losing a flagship
             second.PerkChoiceSince = 1000.7f; // and asked to choose its perk
+            second.Held = true; // held in the pool by the player
+            second.AddRecord("1000.8  its service record");
             ships[0].VeteranCrewsGiven = true;
         }
 
@@ -319,6 +321,9 @@ public class OfficerTests : StarDriveTest
         Assert.AreSame(player.Officers.All[0], after.Admiral, "the same officer as in the pool");
         CollectionAssert.AreEqual(new[] { "FocusedFire" }, after.Admiral.Perks.ToArray(), "its perks are saved");
         AssertEqual(1000.7f, player.Officers.All[1].PerkChoiceSince, "and the other's choice waiting");
+        Assert.IsTrue(player.Officers.All[1].Held, "held in the pool by the player");
+        CollectionAssert.AreEqual(new[] { "1000.8  its service record" }, player.Officers.All[1].RecordCopy(), "its service record is saved");
+        Assert.IsTrue(after.Admiral.RecordCopy().Any(line => line.Contains($"takes {after.Name}")), "and the first admiral's");
         AssertEqual(1, after.Ships.Count(s => s.VeteranCrewsGiven), "a ship keeps that Veteran crews gave it its level");
         SimStep(player);
         AssertEqual(EmpireOfficers.RankBonus(after.Admiral), after.OfficerXpBonus, "its ships' experience bonus is worked out again on the first step");

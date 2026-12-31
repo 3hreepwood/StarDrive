@@ -145,6 +145,7 @@
     <Compile Include="Officers\OfficerAssignmentTests.cs" />
     <Compile Include="Officers\OfficerNotificationTests.cs" />
     <Compile Include="Officers\OfficerPerkTests.cs" />
+    <Compile Include="Officers\OfficerControlTests.cs" />
     <Compile Include="Fleets\KeptFleetUpkeepTests.cs" />
     <Compile Include="Fleets\ResetFleetTests.cs" />
     <Compile Include="Graphics\BloomFilterTests.cs" />

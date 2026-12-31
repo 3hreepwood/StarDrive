@@ -52,6 +52,7 @@ namespace Ship_Game
         BlueButton SaveDesign;
         BlueButton LoadDesign;
         BlueButton AutoArrange;
+        internal BlueButton OfficersButton; // under the Admirals rule: opens the Officers screen
         RectF SelectedStuffRect;
         RectF OperationsRect;
         RectF PrioritiesRect;
@@ -225,6 +226,8 @@ namespace Ship_Game
             RemoveSceneObjects(SelectedFleet);
         }
 
+        internal void OpenOfficers() => ScreenManager.AddScreen(new OfficersScreen(Universe, opener: this));
+
         public override void LoadContent()
         {
             Add(new CloseButton(ScreenWidth - 38, 97));
@@ -247,6 +250,12 @@ namespace Ship_Game
                 onHotKey: InputSelectFleet,
                 isSelected: (b) => SelectedFleet?.Key == b.FleetKey
             ));
+
+            // the Officers screen, below the fleet list; only under the Admirals rule
+            OfficersButton = Add(new BlueButton(new(leftRect.X + (leftRect.W - 180) / 2f, leftRect.Bottom + 10), GameText.OfficersButton));
+            OfficersButton.Tooltip = GameText.OfficersButtonTip;
+            OfficersButton.Visible = Universe.UState.P.EnableOfficers;
+            OfficersButton.OnClick = (b) => OpenOfficers();
 
             RectF shipRect = new(ScreenWidth - 282, 140, 280, 80);
             ShipDesigns = new Menu2(shipRect);

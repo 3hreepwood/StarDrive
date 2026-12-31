@@ -1,0 +1,524 @@
+using System;
+using Microsoft.Xna.Framework.Graphics;
+using Color = Microsoft.Xna.Framework.Color;
+using SDGraphics;
+using SDGraphics.Input;
+using SDUtils;
+using Ship_Game.Fleets;
+using Ship_Game.Officers;
+using Ship_Game.UI;
+using Vector2 = SDGraphics.Vector2;
+using Rectangle = SDGraphics.Rectangle;
+
+// ReSharper disable once CheckNamespace
+namespace Ship_Game
+{
+    // the player's admirals under the Admirals rule: a roster on the left (All / Commanding / Pool / Away) with the
+    // service record of the selected admiral below it, and on the right its rank, command, perks and the player's orders.
+    // Opened from the fleet screen's Officers button (or O there), and by a click on a perk choice notification. The
+    // orders run on the sim thread; the screen shows the admirals again only when an officer event happened or the turn
+    // moved on, not each frame
+    public sealed class OfficersScreen : GameScreen
+    {
+        public override bool HelpKeyOpensCodex => true;
+
+        public readonly UniverseScreen Universe;
+        readonly GameScreen Opener; // the fleet screen, closed too by Go to fleet
+        Empire Player => Universe.Player;
+        static readonly Color PanelBackground = new(23, 20, 14);
+
+        internal Officer Selected { get; private set; }
+        internal int TabIndex => Roster.SelectedIndex;
+        internal ScrollList<OfficerListItem> RosterList => Roster.List;
+
+        Menu2 Window;
+        SubmenuScrollList<OfficerListItem> Roster;
+        UITextBox Record;
+        RectF Details;
+        UIPanel FleetPickPanel;
+        ScrollList<OfficerFleetPickItem> FleetPick;
+
+        internal BlueButton AssignButton, LockButton, PoolButton, GoButton;
+        internal readonly UIButton[] PerkButtons = new UIButton[3];
+
+        // what is shown, made in Refresh
+        int ShownVersion = -1;
+        float ShownStarDate = -1f;
+        string HeaderText = "";
+        string NameText, RankText, XpText, FleetText, AboardText, BonusText, ChooseText;
+        float XpShare;
+        readonly PerkCell[,] Cells = new PerkCell[EmpireOfficers.MaxRank, 3];
+        RectF PortraitRect, XpBarRect, CommandRect, PerksRect;
+
+        struct PerkCell
+        {
+            public AdmiralPerk Perk;
+            public RectF Rect;
+            public Color Color;
+        }
+
+        static readonly PerkBranch[] Branches = { PerkBranch.Tactical, PerkBranch.Defensive, PerkBranch.Command };
+
+        public OfficersScreen(UniverseScreen universe, GameScreen opener, Officer select = null)
+            : base(universe, toPause: universe)
+        {
+            Universe = universe;
+            Opener = opener;
+            Selected = select;
+            IsPopup = true;
+            TransitionOnTime = 0.25f;
+            TransitionOffTime = 0.25f;
+        }
+
+        public override void LoadContent()
+        {
+            int height = Math.Min(ScreenHeight - 80, 820);
+            Window = Add(new Menu2(new Rectangle(ScreenWidth / 2 - 620, ScreenHeight / 2 - height / 2, 1240, height)));
+            RectF w = new(Window.X, Window.Y, Window.Width, Window.Height);
+            CloseButton(w.Right - 40, w.Y + 20);
+            string title = Localizer.Token(GameText.OfficersScreenTitle);
+            Label(new Vector2(w.CenterX - Fonts.Laserian14.TextWidth(title) / 2f, w.Y + 26), title, Fonts.Laserian14, Colors.Cream);
+
+            float top = w.Y + 80;
+            float bottom = w.Bottom - 20;
+            var left = new RectF(w.X + 20, top, 400, (bottom - top) * 0.55f);
+            LocalizedText[] tabs = { GameText.OfficersTabAll, GameText.OfficersTabCommanding, GameText.OfficersTabPool, GameText.OfficersTabAway };
+            Roster = Add(new SubmenuScrollList<OfficerListItem>(left, tabs, OfficerListItem.RowHeight));
+            Roster.SetBackground(PanelBackground);
+            Roster.SelectedIndex = 0;
+            Roster.OnTabChange = _ => ShowRoster();
+            Roster.List.EnableItemHighlight = true;
+            Roster.List.OnClick = item => Select(item.Admiral);
+
+            var recordRect = new RectF(left.X, left.Bottom + 34, left.W, bottom - left.Bottom - 34);
+            Label(new Vector2(recordRect.X, recordRect.Y - 24), Localizer.Token(GameText.OfficerServiceRecord), Fonts.Arial14Bold, Colors.Cream);
+            Record = Add(new UITextBox(recordRect));
+
+            Details = new RectF(left.Right + 20, top, w.Right - left.Right - 40, bottom - top);
+            Add(new UIPanel(Details, PanelBackground));
+            Add(new DetailsText(this)); // under the buttons and the fleet list added after it
+            PortraitRect = new RectF(Details.X + 15, Details.Y + 15, 100, 120);
+            XpBarRect = new RectF(PortraitRect.Right + 15, PortraitRect.Y + 92, 300, 12);
+            CommandRect = new RectF(Details.X + 15, PortraitRect.Bottom + 15, Details.W - 30, 110);
+            PerksRect = new RectF(Details.X + 15, CommandRect.Bottom + 10, Details.W - 30, 30 + 22 + EmpireOfficers.MaxRank * 26 + 26);
+
+            float buttonsY = PerksRect.Bottom + 12;
+            AssignButton = Add(new BlueButton(new Vector2(Details.X + 15, buttonsY), GameText.OfficerAssign));
+            LockButton = Add(new BlueButton(new Vector2(Details.X + 15 + 190, buttonsY), GameText.OfficerLock));
+            PoolButton = Add(new BlueButton(new Vector2(Details.X + 15 + 380, buttonsY), GameText.OfficerSendToPool));
+            GoButton = Add(new BlueButton(new Vector2(Details.X + 15 + 570, buttonsY), GameText.OfficerGoToFleet));
+            AssignButton.Tooltip = GameText.OfficerAssignTip;
+            LockButton.Tooltip = GameText.OfficerLockTip;
+            GoButton.Tooltip = GameText.OfficerGoTip;
+            AssignButton.OnClick = _ => ShowFleetPick(!FleetPickPanel.Visible);
+            LockButton.OnClick = _ => ToggleLock();
+            PoolButton.OnClick = _ => TogglePool();
+            GoButton.OnClick = _ => GoToFleet();
+
+            for (int i = 0; i < 3; ++i)
+            {
+                PerkBranch branch = Branches[i];
+                PerkButtons[i] = Add(new UIButton(ButtonStyle.Medium, ""));
+                PerkButtons[i].OnClick = _ => PickPerk(branch);
+                PerkButtons[i].Visible = false;
+            }
+
+            // the fleets to assign to, over the perks while open
+            FleetPickPanel = Add(new UIPanel(new RectF(Details.X + 15, CommandRect.Y, 320, PerksRect.Bottom - CommandRect.Y), PanelBackground));
+            FleetPickPanel.Visible = false;
+            FleetPick = Add(new ScrollList<OfficerFleetPickItem>(new RectF(FleetPickPanel.X + 5, FleetPickPanel.Y + 28,
+                                                                           FleetPickPanel.Width - 10, FleetPickPanel.Height - 33), 24));
+            FleetPick.EnableItemHighlight = true;
+            FleetPick.OnClick = item => AssignTo(item.Fleet);
+            FleetPick.Visible = false;
+
+            Refresh();
+            base.LoadContent();
+        }
+
+        public override void Update(float fixedDeltaTime)
+        {
+            // an officer event or a new turn: the admirals are shown again
+            if (Player.Officers is { } officers && (officers.Version != ShownVersion || Universe.UState.StarDate != ShownStarDate))
+                Refresh();
+            base.Update(fixedDeltaTime);
+        }
+
+        Officer[] Admirals => Player.Officers?.All.ToArray() ?? Empty<Officer>.Array;
+
+        // the roster, the header and the selected admiral's details, from the admirals as they are now
+        internal void Refresh()
+        {
+            EmpireOfficers officers = Player.Officers;
+            ShownVersion = officers?.Version ?? 0;
+            ShownStarDate = Universe.UState.StarDate;
+            Officer[] all = Admirals;
+            if (Selected != null && !all.ContainsRef(Selected))
+                Selected = null;
+            if (Selected == null && all.Length > 0)
+                Selected = all[0];
+
+            HeaderText = string.Format(Localizer.Token(GameText.OfficersCount), all.Length, "-") + "     "
+                       + string.Format(Localizer.Token(GameText.OfficersNextCadet), "-") + "     " // cadets come in stage 5
+                       + string.Format(Localizer.Token(GameText.OfficersAcademy), Localizer.Token(GameText.OfficersAcademyNotBuilt));
+            ShowRoster();
+            ShowDetails();
+        }
+
+        // the status of an admiral in the roster: its fleet and ship count, in the pool, or away and back in N turns
+        internal static string StatusOf(Empire player, Officer admiral, float starDate, out bool away)
+        {
+            away = !EmpireOfficers.IsAvailable(admiral, starDate);
+            if (away)
+                return string.Format(Localizer.Token(GameText.OfficerStatusAway), TurnsUntil(admiral.AwayUntil, starDate));
+            if (EmpireOfficers.FleetOf(player, admiral) is { } fleet)
+                return string.Format(Localizer.Token(GameText.OfficerStatusFleet), fleet.Name, fleet.Ships.Count);
+            return Localizer.Token(admiral.Held ? GameText.OfficerStatusHeld : GameText.OfficerStatusPool);
+        }
+
+        static int TurnsUntil(float starDate, float now) => Math.Max(0, (int)Math.Round((starDate - now) * 10f));
+
+        // the admirals of the tab: All, Commanding, Pool or Away; the highest rank first
+        internal bool InTab(Officer admiral, int tab, float starDate)
+        {
+            bool away = !EmpireOfficers.IsAvailable(admiral, starDate);
+            bool leads = EmpireOfficers.FleetOf(Player, admiral) != null;
+            return tab switch
+            {
+                1 => leads,
+                2 => !leads && !away,
+                3 => away,
+                _ => true,
+            };
+        }
+
+        void ShowRoster()
+        {
+            float now = Universe.UState.StarDate;
+            Officer[] all = Admirals;
+            Array.Sort(all, (a, b) => a.Rank != b.Rank ? b.Rank.CompareTo(a.Rank) : string.CompareOrdinal(a.Name, b.Name));
+            Roster.List.Reset();
+            foreach (Officer admiral in all)
+            {
+                if (!InTab(admiral, Roster.SelectedIndex, now))
+                    continue;
+                string status = StatusOf(Player, admiral, now, out bool away);
+                Roster.List.AddItem(new OfficerListItem(admiral, status, away) { Selected = admiral == Selected });
+            }
+        }
+
+        internal void ShowTab(int tab) => Roster.SelectedIndex = tab; // as a click on the tab
+
+        internal void Select(Officer admiral)
+        {
+            Selected = admiral;
+            foreach (OfficerListItem item in Roster.List.AllEntries)
+                item.Selected = item.Admiral == admiral;
+            ShowFleetPick(false);
+            ShowDetails();
+        }
+
+        static string RankName(int rank) => Localizer.Token(rank switch
+        {
+            2 => GameText.OfficerRank2,
+            3 => GameText.OfficerRank3,
+            4 => GameText.OfficerRank4,
+            5 => GameText.OfficerRank5,
+            _ => GameText.OfficerRank1,
+        });
+
+        void ShowDetails()
+        {
+            Officer a = Selected;
+            foreach (UIButton b in PerkButtons)
+                b.Visible = false;
+            ChooseText = null;
+            Record.Clear();
+            bool any = a != null;
+            AssignButton.Visible = LockButton.Visible = PoolButton.Visible = GoButton.Visible = any;
+            if (!any)
+            {
+                NameText = Localizer.Token(GameText.OfficersNoAdmirals);
+                RankText = XpText = FleetText = AboardText = BonusText = null;
+                return;
+            }
+
+            float now = Universe.UState.StarDate;
+            NameText = a.Name;
+            RankText = string.Format(Localizer.Token(GameText.OfficerRankLine), RankName(a.Rank), a.Rank);
+            if (a.Rank >= EmpireOfficers.MaxRank)
+            {
+                XpText = string.Format(Localizer.Token(GameText.OfficerXpTop), (int)a.Experience);
+                XpShare = 1f;
+            }
+            else
+            {
+                float from = EmpireOfficers.RankXp(a.Rank), to = EmpireOfficers.RankXp(a.Rank + 1);
+                XpText = string.Format(Localizer.Token(GameText.OfficerXp), (int)a.Experience, (int)to, a.Rank + 1);
+                XpShare = to > from ? ((a.Experience - from) / (to - from)).Clamped(0f, 1f) : 0f;
+            }
+
+            Fleet fleet = EmpireOfficers.FleetOf(Player, a);
+            string none = Localizer.Token(GameText.OfficerNone);
+            FleetText = string.Format(Localizer.Token(GameText.OfficerFleet), StatusOf(Player, a, now, out _));
+            AboardText = string.Format(Localizer.Token(GameText.OfficerAboard), fleet?.AdmiralShip?.Name ?? none);
+            string bonuses = fleet != null ? BonusesOf(fleet) : none;
+            BonusText = Fonts.Arial12Bold.ParseText(string.Format(Localizer.Token(GameText.OfficerBonuses), bonuses), CommandRect.W);
+
+            ShowPerks(a, now);
+
+            bool available = EmpireOfficers.IsAvailable(a, now);
+            AssignButton.Enabled = available;
+            LockButton.Text = a.Locked ? GameText.OfficerUnlock : GameText.OfficerLock;
+            LockButton.Enabled = fleet != null;
+            PoolButton.Text = a.Held ? GameText.OfficerReturnToDuty : GameText.OfficerSendToPool;
+            PoolButton.Tooltip = a.Held ? GameText.OfficerReturnTip : GameText.OfficerPoolTip;
+            GoButton.Enabled = fleet is { Ships.Count: > 0 };
+
+            string[] record = a.RecordCopy();
+            for (int i = record.Length - 1; i >= 0; --i) // newest first
+                Record.AddLine(record[i], Fonts.Arial12, Color.LightGray);
+        }
+
+        // the fleet's active bonuses, in words: its ships' experience bonus (rank and perks) and each perk's bonus
+        internal static string BonusesOf(Fleet fleet)
+        {
+            var parts = new Array<string>();
+            void Add(GameText name, float share)
+            {
+                if (share > 0f)
+                    parts.Add(string.Format(Localizer.Token(GameText.OfficerBonusPercent), Localizer.Token(name), (int)Math.Round(share * 100f)));
+            }
+            Add(GameText.OfficerBonusXp, fleet.OfficerXpBonus);
+            if (fleet.OfficerBonus is { } b)
+            {
+                Add(GameText.OfficerBonusDamage, b.Damage);
+                Add(GameText.OfficerBonusRange, b.Range);
+                Add(GameText.OfficerBonusAim, b.Accuracy);
+                Add(GameText.OfficerBonusFireRate, b.FireRate);
+                Add(GameText.OfficerBonusRepair, b.Repair);
+                Add(GameText.OfficerBonusStl, b.StlSpeed);
+                Add(GameText.OfficerBonusFtl, b.FtlSpeed);
+                Add(GameText.OfficerBonusShields, b.ShieldPower);
+                Add(GameText.OfficerBonusRecharge, b.ShieldRecharge);
+                Add(GameText.OfficerBonusHull, b.Hull);
+                Add(GameText.OfficerBonusLastStand, b.LastStand);
+                if (b.VeteranLevels > 0)
+                    parts.Add(string.Format(Localizer.Token(GameText.OfficerBonusVeteran), b.VeteranLevels));
+            }
+            return parts.IsEmpty ? Localizer.Token(GameText.OfficerNone) : string.Join(", ", parts);
+        }
+
+        // rank by rank, the chosen perk bright, the other two dimmed, ranks not reached darker; a choice waiting shows its
+        // three perks as buttons
+        void ShowPerks(Officer a, float now)
+        {
+            float colW = (PerksRect.W - 60) / 3f;
+            int pending = AdmiralPerks.NextChoiceRank(a);
+            for (int r = 0; r < EmpireOfficers.MaxRank; ++r)
+            {
+                int rank = r + 1;
+                string chosen = rank <= a.Perks.Count ? a.Perks[rank - 1] : null;
+                for (int c = 0; c < 3; ++c)
+                {
+                    AdmiralPerk perk = AdmiralPerks.Of(rank, Branches[c]);
+                    var rect = new RectF(PerksRect.X + 60 + c * colW, PerksRect.Y + 52 + r * 26, colW - 8, 24);
+                    Color color = perk == null ? Color.Transparent
+                                : chosen == perk.Id ? Color.Gold
+                                : chosen != null ? new Color(110, 110, 110)
+                                : rank == pending ? Color.White
+                                : new Color(70, 70, 70);
+                    Cells[r, c] = new PerkCell { Perk = perk, Rect = rect, Color = color };
+                    if (rank == pending && perk != null)
+                    {
+                        UIButton button = PerkButtons[c];
+                        button.Text = perk.Name;
+                        button.Tooltip = perk.Description;
+                        button.Pos = new Vector2(rect.X, rect.Y - 2);
+                        button.Size = new Vector2(rect.W, 26);
+                        button.Visible = true;
+                    }
+                }
+            }
+            if (pending != 0)
+            {
+                int turnsLeft = a.PerkChoiceSince > 0f
+                    ? TurnsUntil(a.PerkChoiceSince + GlobalStats.Defaults.PerkAutoPickTurns * 0.1f, now)
+                    : GlobalStats.Defaults.PerkAutoPickTurns;
+                ChooseText = string.Format(Localizer.Token(GameText.OfficerChoosePerk), pending, turnsLeft);
+            }
+        }
+
+        void ShowFleetPick(bool show)
+        {
+            if (FleetPickPanel == null)
+                return;
+            bool wasShown = FleetPick.Visible;
+            FleetPickPanel.Visible = FleetPick.Visible = show && Selected != null;
+            foreach (UIButton b in PerkButtons) // the list covers the perks
+                if (FleetPick.Visible) b.Visible = false;
+            if (!FleetPick.Visible)
+            {
+                if (wasShown)
+                    ShowDetails(); // the perk buttons again
+                return;
+            }
+            FleetPick.Reset();
+            foreach (Fleet fleet in Player.ActiveFleets)
+            {
+                if (!EmpireOfficers.Qualifies(fleet))
+                    continue;
+                string text = string.Format(Localizer.Token(GameText.OfficerStatusFleet), fleet.Name, fleet.Ships.Count)
+                            + (fleet.Admiral != null ? $" - {fleet.Admiral.Name}" : "");
+                FleetPick.AddItem(new OfficerFleetPickItem(fleet, text));
+            }
+        }
+
+        // the player's orders, run on the sim thread; the screen shows the result after the officer event they make
+
+        internal void PickPerk(PerkBranch branch)
+        {
+            if (Selected is { } a)
+                Universe.RunOnSimThread(() => EmpireOfficers.PickPerk(Player, a, branch));
+        }
+
+        internal void AssignTo(Fleet fleet)
+        {
+            ShowFleetPick(false);
+            if (Selected is { } a)
+                Universe.RunOnSimThread(() => EmpireOfficers.AssignToFleet(Player, a, fleet));
+        }
+
+        internal void ToggleLock()
+        {
+            if (Selected is { } a)
+                Universe.RunOnSimThread(() => EmpireOfficers.SetLocked(Player, a, !a.Locked));
+        }
+
+        internal void TogglePool()
+        {
+            if (Selected is not { } a)
+                return;
+            if (a.Held)
+                Universe.RunOnSimThread(() => EmpireOfficers.ReturnToDuty(Player, a));
+            else
+                Universe.RunOnSimThread(() => EmpireOfficers.SendToPool(Player, a));
+        }
+
+        void GoToFleet()
+        {
+            if (Selected is not { } a || EmpireOfficers.FleetOf(Player, a) is not { Ships.Count: > 0 } fleet)
+                return;
+            ExitScreen();
+            Opener?.ExitScreen();
+            Universe.SnapViewFleet(fleet);
+        }
+
+        public override bool HandleInput(InputState input)
+        {
+            if ((input.KeyPressed(Keys.O) || input.Escaped || input.RightMouseClick) && !GlobalStats.TakingInput)
+            {
+                if (FleetPickPanel.Visible && !input.KeyPressed(Keys.O))
+                {
+                    ShowFleetPick(false);
+                    return true;
+                }
+                ExitScreen();
+                return true;
+            }
+            if (base.HandleInput(input))
+                return true;
+            // a perk's description on hover
+            for (int r = 0; r < EmpireOfficers.MaxRank; ++r)
+                for (int c = 0; c < 3; ++c)
+                    if (Cells[r, c].Perk is { } perk && Cells[r, c].Rect.HitTest(input.CursorPosition) && !FleetPickPanel.Visible)
+                        ToolTip.CreateTooltip(perk.Description);
+            return false;
+        }
+
+        public override void Draw(SpriteBatch batch, DrawTimes elapsed)
+        {
+            ScreenManager.FadeBackBufferToBlack(TransitionAlpha * 2 / 3);
+            batch.SafeBegin();
+            base.Draw(batch, elapsed); // the window, the roster, the record, the details, the buttons, the fleet list
+            if (FleetPickPanel.Visible)
+            {
+                batch.DrawRectangle(FleetPickPanel.Rect, new Color(118, 102, 67));
+                batch.DrawString(Fonts.Arial12Bold, Localizer.Token(FleetPick.NumEntries > 0 ? GameText.OfficerChooseFleet : GameText.OfficerNoFleetToAssign),
+                                 new Vector2(FleetPickPanel.X + 8, FleetPickPanel.Y + 6), Colors.Cream);
+            }
+            batch.SafeEnd();
+        }
+
+        // the selected admiral's details, drawn from the texts Refresh made
+        sealed class DetailsText : UIElementV2
+        {
+            readonly OfficersScreen Screen;
+            public DetailsText(OfficersScreen screen) { Screen = screen; }
+            public override bool HandleInput(InputState input) => false;
+            public override void Draw(SpriteBatch batch, DrawTimes elapsed) => Screen.DrawDetails(batch);
+        }
+
+        void DrawDetails(SpriteBatch batch)
+        {
+            RectF w = new(Window.X, Window.Y, Window.Width, Window.Height);
+            batch.DrawString(Fonts.Arial12Bold, HeaderText, new Vector2(w.CenterX - Fonts.Arial12Bold.TextWidth(HeaderText) / 2f, w.Y + 52), Color.LightGray);
+            if (NameText == null)
+                return;
+            var pos = new Vector2(PortraitRect.Right + 15, PortraitRect.Y);
+            batch.DrawString(Fonts.Arial20Bold, NameText, pos, Colors.Cream);
+            if (RankText == null)
+                return;
+
+            // portraits come in stage 7
+            batch.DrawRectangle(PortraitRect, new Color(118, 102, 67));
+            string portrait = Localizer.Token(GameText.OfficerPortrait);
+            batch.DrawString(Fonts.Arial12, portrait, new Vector2(PortraitRect.CenterX - Fonts.Arial12.TextWidth(portrait) / 2f,
+                                                                  PortraitRect.CenterY - Fonts.Arial12.LineSpacing / 2f), Color.Gray);
+
+            pos.Y += Fonts.Arial20Bold.LineSpacing + 4;
+            batch.DrawString(Fonts.Arial14Bold, RankText, pos, Color.White);
+            pos.Y += Fonts.Arial14Bold.LineSpacing + 4;
+            SubTexture star = ResourceManager.Texture("UI/icon_star");
+            for (int i = 0; i < Selected.Rank; ++i)
+                batch.Draw(star, new Rectangle((int)pos.X + 18 * i, (int)pos.Y, 16, 15), Color.White);
+            batch.FillRectangle(XpBarRect, new Color(40, 35, 25));
+            batch.FillRectangle(new RectF(XpBarRect.X, XpBarRect.Y, XpBarRect.W * XpShare, XpBarRect.H), new Color(190, 150, 60));
+            batch.DrawRectangle(XpBarRect, new Color(118, 102, 67));
+            batch.DrawString(Fonts.Arial12, XpText, new Vector2(XpBarRect.Right + 10, XpBarRect.Y - 2), Color.LightGray);
+
+            var cursor = new Vector2(CommandRect.X, CommandRect.Y);
+            batch.DrawString(Fonts.Arial14Bold, Localizer.Token(GameText.OfficerCommand), cursor, Colors.Cream);
+            cursor.Y += Fonts.Arial14Bold.LineSpacing + 4;
+            batch.DrawString(Fonts.Arial12Bold, FleetText, cursor, Color.White);
+            cursor.Y += Fonts.Arial12Bold.LineSpacing + 2;
+            batch.DrawString(Fonts.Arial12Bold, AboardText, cursor, Color.White);
+            cursor.Y += Fonts.Arial12Bold.LineSpacing + 2;
+            batch.DrawString(Fonts.Arial12Bold, BonusText, cursor, Color.LightGray);
+
+            batch.DrawString(Fonts.Arial14Bold, Localizer.Token(GameText.OfficerPerks), new Vector2(PerksRect.X, PerksRect.Y), Colors.Cream);
+            float colW = (PerksRect.W - 60) / 3f;
+            for (int c = 0; c < 3; ++c)
+                batch.DrawString(Fonts.Arial12Bold, BranchNames[c], new Vector2(PerksRect.X + 60 + c * colW, PerksRect.Y + 28), Color.Gray);
+            for (int r = 0; r < EmpireOfficers.MaxRank; ++r)
+            {
+                batch.DrawString(Fonts.Arial12Bold, RankStars[r], new Vector2(PerksRect.X, PerksRect.Y + 56 + r * 26), Color.Gray);
+                for (int c = 0; c < 3; ++c)
+                {
+                    PerkCell cell = Cells[r, c];
+                    if (cell.Perk == null || PerkButtons[c].Visible && PerkButtons[c].Pos.Y == cell.Rect.Y - 2)
+                        continue; // none at this rank, or a button shows it
+                    if (cell.Color == Color.Gold)
+                        batch.FillRectangle(cell.Rect, new Color(90, 70, 20, 160).Premultiplied());
+                    batch.DrawString(Fonts.Arial12Bold, cell.Perk.Name, new Vector2(cell.Rect.X + 4, cell.Rect.Y + 4), cell.Color);
+                }
+            }
+            if (ChooseText != null)
+                batch.DrawString(Fonts.Arial12Bold, ChooseText, new Vector2(PerksRect.X, PerksRect.Y + 56 + EmpireOfficers.MaxRank * 26), Color.Orange);
+        }
+
+        static readonly string[] RankStars = { "1", "2", "3", "4", "5" };
+        readonly string[] BranchNames = { Localizer.Token(GameText.PerkBranchTactical), Localizer.Token(GameText.PerkBranchDefensive),
+                                          Localizer.Token(GameText.OfficerCommand) };
+    }
+}
