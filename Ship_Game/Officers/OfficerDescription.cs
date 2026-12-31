@@ -61,12 +61,21 @@ namespace Ship_Game.Officers
             return string.Format(Localizer.Token(GameText.OfficerDescRecord), a.FleetsLed, a.Battles, a.ShipsDestroyed, a.FlagshipsLost, a.TimesCaptured);
         }
 
-        public static string Of(Cadet c) => Localizer.Token(c.Temperament switch
+        // its temperament, and the admirals it learned traits from: "... Trained under Adm. Jones, Adm. Smith."
+        public static string Of(Cadet c)
         {
-            Temperament.Bold => GameText.CadetDescBold,
-            Temperament.Cautious => GameText.CadetDescCautious,
-            Temperament.Methodical => GameText.CadetDescMethodical,
-            _ => GameText.CadetDescPlain,
-        });
+            string text = Localizer.Token(c.Temperament switch
+            {
+                Temperament.Bold => GameText.CadetDescBold,
+                Temperament.Cautious => GameText.CadetDescCautious,
+                Temperament.Methodical => GameText.CadetDescMethodical,
+                _ => GameText.CadetDescPlain,
+            });
+            var teachers = new Array<string>();
+            foreach (Trait trait in c.TraitsCopy())
+                if (!teachers.Contains(trait.From))
+                    teachers.Add(trait.From);
+            return teachers.IsEmpty ? text : text + " " + string.Format(Localizer.Token(GameText.OfficerDescTrainedUnder), string.Join(", Adm. ", teachers));
+        }
     }
 }

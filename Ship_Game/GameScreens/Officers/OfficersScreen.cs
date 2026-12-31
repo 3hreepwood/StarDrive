@@ -64,6 +64,10 @@ namespace Ship_Game
         string HeaderText = "";
         string NameText, RankText, XpText, FleetText, AboardText, BonusText, ChooseText;
         string DescText; // the officer's description, wrapped, under its name and rank
+        string TraitsTitle; // "Traits", or for a cadet "Traits (active once promoted)"
+        string[] TraitLines = Empty<string>.Array; // each trait at its strength and the admiral it was learned from
+        internal string[] ShownTraits => TraitLines;
+        int DescTraits = -1; // the cadet's traits its description was made with
         object DescFor; // the officer and the numbers it was made from, so it is made again only when they change
         (Temperament, int, int, int, int, int, int) DescKey;
         internal string ShownDescription => DescText;
@@ -324,6 +328,36 @@ namespace Ship_Game
 
         float DescriptionWidth => Details.Right - 15 - XpBarRect.X;
 
+        // the Traits column, right of the command lines: each trait on a line, cut with "..." to fit
+        void ShowTraits(Trait[] traits, bool active)
+        {
+            TraitsTitle = Localizer.Token(active ? GameText.OfficerTraitsTitle : GameText.CadetTraitsInactive);
+            float room = CommandRect.W * 0.42f;
+            if (traits.Length == 0)
+            {
+                TraitLines = new[] { Localizer.Token(GameText.OfficerNone) };
+                return;
+            }
+            var lines = new Array<string>();
+            foreach (Trait trait in traits)
+                if (TraitLine(trait) is { } line)
+                    lines.Add(FleetDesignScreen.Shorten(Fonts.Arial12, line, room));
+            TraitLines = lines.ToArray();
+        }
+
+        // "Focused Fire (25% strength), learned from Adm. Jones", or a trait of its own effect: "Veteran Crews: +10% experience, ..."
+        internal static string TraitLine(Trait trait)
+        {
+            if (AdmiralPerks.Find(trait.PerkId) is not { } perk)
+                return null; // a perk a mod removed
+            if (perk.TraitEffect.NotEmpty())
+            {
+                string effect = perk.TraitEffect == "Ship Experience Bonus" ? Localizer.Token(GameText.OfficerBonusXp) : perk.TraitEffect;
+                return string.Format(Localizer.Token(GameText.OfficerTraitLineAs), perk.Name, (int)Math.Round(perk.TraitAmount * 100f), effect, trait.From);
+            }
+            return string.Format(Localizer.Token(GameText.OfficerTraitLine), perk.Name, (int)Math.Round(GlobalStats.Defaults.TraitStrength * 100f), trait.From);
+        }
+
         void ShowDetails()
         {
             Officer a = Selected;
@@ -347,7 +381,7 @@ namespace Ship_Game
             if (!any)
             {
                 NameText = Localizer.Token(GameText.OfficersNoAdmirals);
-                RankText = XpText = FleetText = AboardText = BonusText = null;
+                RankText = XpText = FleetText = AboardText = BonusText = TraitsTitle = null;
                 return;
             }
 
@@ -379,7 +413,8 @@ namespace Ship_Game
             FleetText = string.Format(Localizer.Token(GameText.OfficerFleet), StatusOf(Player, a, now, out _));
             AboardText = string.Format(Localizer.Token(GameText.OfficerAboard), fleet?.AdmiralShip?.Name ?? none);
             string bonuses = fleet != null ? BonusesOf(fleet) : none;
-            BonusText = Fonts.Arial12Bold.ParseText(string.Format(Localizer.Token(GameText.OfficerBonuses), bonuses), CommandRect.W);
+            BonusText = Fonts.Arial12Bold.ParseText(string.Format(Localizer.Token(GameText.OfficerBonuses), bonuses), CommandRect.W * 0.55f);
+            ShowTraits(a.TraitsCopy(), active: true);
 
             ShowPerks(a, now);
 
@@ -407,11 +442,14 @@ namespace Ship_Game
             ShowsPerks = false;
             NameText = $"{c.Name}, {EmpireOfficers.TemperamentName(c.Temperament)}";
             Stars = c.Level;
-            if (DescFor != c)
+            Trait[] traits = c.TraitsCopy();
+            if (DescFor != c || DescTraits != traits.Length)
             {
                 DescFor = c;
+                DescTraits = traits.Length;
                 DescText = Fonts.Arial12.ParseText(OfficerDescription.Of(c), DescriptionWidth);
             }
+            ShowTraits(traits, active: false);
             RankText = string.Format(Localizer.Token(GameText.OfficerRankLine), EmpireOfficers.CadetRankName(c.Level), c.Level);
             if (EmpireOfficers.ReadyForPromotion(c))
             {
@@ -847,6 +885,17 @@ namespace Ship_Game
             batch.DrawString(Fonts.Arial12Bold, AboardText, cursor, Color.White);
             cursor.Y += Fonts.Arial12Bold.LineSpacing + 2;
             batch.DrawString(Fonts.Arial12Bold, BonusText, cursor, Color.LightGray);
+            if (TraitsTitle != null) // the Traits column, right of the command lines
+            {
+                var traitPos = new Vector2(CommandRect.X + CommandRect.W * 0.58f, CommandRect.Y);
+                batch.DrawString(Fonts.Arial14Bold, TraitsTitle, traitPos, Colors.Cream);
+                traitPos.Y += Fonts.Arial14Bold.LineSpacing + 4;
+                foreach (string line in TraitLines)
+                {
+                    batch.DrawString(Fonts.Arial12, line, traitPos, Color.LightGray);
+                    traitPos.Y += Fonts.Arial12.LineSpacing + 1;
+                }
+            }
             if (!ShowsPerks)
                 return;
 

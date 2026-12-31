@@ -144,6 +144,9 @@ namespace Ship_Game.Officers
         // the player sent it to the pool by hand: it stays there until the player places it or returns it to duty
         [StarData] public bool Held;
         [StarData] public Array<string> Record = new(); // its service record, newest last
+        // the perks it learned from the admirals it served under, oldest first; nothing until it is promoted
+        [StarData] public Array<Trait> Traits = new();
+        public Trait[] TraitsCopy() => Trait.Copy(Traits);
 
         public Cadet()
         {

@@ -6556,6 +6556,20 @@ namespace Ship_Game
         CadetDescMethodical = 5620,
         /// <summary>A cadet in training.</summary>
         CadetDescPlain = 5621,
+        /// <summary>Traits</summary>
+        OfficerTraitsTitle = 5622,
+        /// <summary>Traits (active once promoted)</summary>
+        CadetTraitsInactive = 5623,
+        /// <summary>{0} ({1}% strength), learned from Adm. {2}</summary>
+        OfficerTraitLine = 5624,
+        /// <summary>{0}: +{1}% {2}, learned from Adm. {3}</summary>
+        OfficerTraitLineAs = 5625,
+        /// <summary>Trained under Adm. {0}.</summary>
+        OfficerDescTrainedUnder = 5626,
+        /// <summary>Cadet {0} learned {1} from Admiral {2} as a trait; it works once {0} is promoted.</summary>
+        CadetLearnedTraitNotify = 5627,
+        /// <summary>Cadets {0} learned {1} from Admiral {2} as a trait; it works once they are promoted.</summary>
+        CadetsLearnedTraitNotify = 5628,
         /// <summary>Target Lock</summary>
         PerkTargetLock = 5430,
         /// <summary>The fleet's weapons aim better: 25% less aiming error.</summary>

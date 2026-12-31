@@ -37,6 +37,8 @@
   STL Speed Bonus, FTL Speed Bonus and FTL Spool Bonus reach every ship of the fleet; the others the flagship's flank
   and each flank with a cadet
   Weapon_Damage ... Ship Experience Bonus, Sensor Range Bonus and FTL Spool Bonus are the names technologies use.
+  TraitEffect, TraitAmount  optional: what the perk does as a cadet's trait, learned from its admiral, instead of
+           its Effect at TraitStrength (Globals) of its Amount; the amount is used as it is (Veteran Crews: +10% xp)
 -->
 <AdmiralPerks>
   <Perk Id="TargetLock"         NameId="5430" DescId="5431" Branch="Tactical"  Rank="1"  Effect="Accuracy"               Amount="0.25"/>
@@ -49,7 +51,7 @@
 
   <Perk Id="LongRange"          NameId="5442" DescId="5443" Branch="Tactical"  Rank="3"  Effect="Weapon_Range"           Amount="0.10"/>
   <Perk Id="ReinforcedHulls"    NameId="5444" DescId="5445" Branch="Defensive" Rank="3"  Effect="Module HP Bonus"        Amount="0.15"/>
-  <Perk Id="VeteranCrews"       NameId="5446" DescId="5447" Branch="Command"   Rank="3"  Effect="Veteran Crews"          Amount="1"/>
+  <Perk Id="VeteranCrews"       NameId="5446" DescId="5447" Branch="Command"   Rank="3"  Effect="Veteran Crews"          Amount="1" TraitEffect="Ship Experience Bonus" TraitAmount="0.10"/>
 
   <Perk Id="RapidFire"          NameId="5448" DescId="5449" Branch="Tactical"  Rank="4"  Effect="Fire Rate"              Amount="0.10"/>
   <Perk Id="HoldTheLine"        NameId="5450" DescId="5451" Branch="Defensive" Rank="4"  Effect="Shield Power Bonus"     Amount="0.15"/>

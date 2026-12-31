@@ -23860,6 +23860,55 @@ CadetDescPlain:
  SPA: "Un cadete en formación."
  UKR: "Кадет на навчанні."
  PTB: "Um cadete em formação."
+OfficerTraitsTitle:
+ Id: 5622
+ ENG: "Traits"
+ RUS: "Черты"
+ SPA: "Rasgos"
+ UKR: "Риси"
+ PTB: "Traços"
+CadetTraitsInactive:
+ Id: 5623
+ ENG: "Traits (active once promoted)"
+ RUS: "Черты (действуют после повышения)"
+ SPA: "Rasgos (activos al ascender)"
+ UKR: "Риси (діють після підвищення)"
+ PTB: "Traços (ativos após a promoção)"
+OfficerTraitLine:
+ Id: 5624
+ ENG: "{0} ({1}% strength), learned from Adm. {2}"
+ RUS: "{0} ({1}% силы), перенято у адм. {2}"
+ SPA: "{0} ({1}% de fuerza), aprendido del alm. {2}"
+ UKR: "{0} ({1}% сили), перейнято в адм. {2}"
+ PTB: "{0} ({1}% de força), aprendido com o alm. {2}"
+OfficerTraitLineAs:
+ Id: 5625
+ ENG: "{0}: +{1}% {2}, learned from Adm. {3}"
+ RUS: "{0}: +{1}% ({2}), перенято у адм. {3}"
+ SPA: "{0}: +{1}% de {2}, aprendido del alm. {3}"
+ UKR: "{0}: +{1}% ({2}), перейнято в адм. {3}"
+ PTB: "{0}: +{1}% de {2}, aprendido com o alm. {3}"
+OfficerDescTrainedUnder:
+ Id: 5626
+ ENG: "Trained under Adm. {0}."
+ RUS: "Обучался у адм. {0}."
+ SPA: "Formado bajo el alm. {0}."
+ UKR: "Навчався в адм. {0}."
+ PTB: "Formado sob o alm. {0}."
+CadetLearnedTraitNotify:
+ Id: 5627
+ ENG: "Cadet {0} learned {1} from Admiral {2} as a trait; it works once {0} is promoted."
+ RUS: "Кадет {0} перенял умение «{1}» у адмирала {2}; оно заработает после повышения."
+ SPA: "El cadete {0} aprendió {1} del almirante {2} como rasgo; funcionará cuando ascienda."
+ UKR: "Кадет {0} перейняв уміння «{1}» в адмірала {2}; воно запрацює після підвищення."
+ PTB: "O cadete {0} aprendeu {1} com o almirante {2} como traço; funcionará após a promoção."
+CadetsLearnedTraitNotify:
+ Id: 5628
+ ENG: "Cadets {0} learned {1} from Admiral {2} as a trait; it works once they are promoted."
+ RUS: "Кадеты {0} переняли умение «{1}» у адмирала {2}; оно заработает после повышения."
+ SPA: "Los cadetes {0} aprendieron {1} del almirante {2} como rasgo; funcionará cuando asciendan."
+ UKR: "Кадети {0} перейняли вміння «{1}» в адмірала {2}; воно запрацює після підвищення."
+ PTB: "Os cadetes {0} aprenderam {1} com o almirante {2} como traço; funcionará após a promoção."
 PerkTargetLock:
  Id: 5430
  ENG: "Target Lock"

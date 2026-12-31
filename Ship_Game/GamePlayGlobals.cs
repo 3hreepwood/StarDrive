@@ -139,6 +139,10 @@ public class GamePlayGlobals
     // chance a turn) or the captor is defeated or merged; pirates, the Remnant and rebels take no prisoners
     [StarData] public int PrisonerTurns = 50;
     [StarData] public float PrisonerEscapeChance = 0.02f;
+    // a cadet serving on a flank of a fleet learns each perk its admiral picks as a trait, which works once it is
+    // promoted, at this share of the perk (0.25 = 25%); at most MaxTraits, a new one replacing the oldest
+    [StarData] public float TraitStrength = 0.25f;
+    [StarData] public int MaxTraits = 5;
     // an admiral leaves its fleet for one with no admiral when that fleet is at least this much more important (0.25 = 25%)
     [StarData] public float AdmiralMoveImportanceMargin = 0.25f;
     // turns the player has to choose an admiral's perk at a new rank before one is chosen for them

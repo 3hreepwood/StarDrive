@@ -148,7 +148,7 @@ namespace Ship_Game.Officers
                     Promote(empire, Cadets[i]);
         }
 
-        // the cadet joins the admiral pool as a rank 1 admiral with its name, temperament and record; false when the
+        // the cadet joins the admiral pool as a rank 1 admiral with its name, temperament, record and traits; false when the
         // empire has as many admirals as fleets it can have, its admirals held prisoner not counted
         bool Promote(Empire empire, Cadet cadet)
         {
@@ -159,6 +159,7 @@ namespace Ship_Game.Officers
             var admiral = new Officer(cadet.Id, cadet.Name) { Temperament = cadet.Temperament };
             foreach (string line in cadet.RecordCopy())
                 admiral.AddRecord(line);
+            admiral.Traits.AddRange(cadet.TraitsCopy()); // its traits work from now on
             All.Add(admiral);
             Note(empire, $"cadet {cadet.Name} promoted to admiral", admiral);
             Notify(empire, fleet, string.Format(Localizer.Token(GameText.CadetPromotedNotify), cadet.Name));

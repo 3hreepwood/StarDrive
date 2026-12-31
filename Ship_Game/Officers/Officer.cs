@@ -3,6 +3,38 @@ using Ship_Game.Data.Serialization;
 
 namespace Ship_Game.Officers
 {
+    // a perk a cadet learned from an admiral it served under: the perk's id and that admiral's name; saved by name
+    [StarDataType]
+    public sealed class Trait
+    {
+        [StarData] public string PerkId;
+        [StarData] public string From;
+
+        // the officer's traits, read on the UI thread while the sim thread may add one
+        public static Trait[] Copy(Array<Trait> traits)
+        {
+            lock (traits)
+                return traits.ToArray();
+        }
+
+        // learns the perk as a trait, the oldest giving way at MaxTraits; false when it has that trait already (from
+        // this admiral or another: it does not stack or take a second slot)
+        public static bool Learn(Array<Trait> traits, string perkId, string from)
+        {
+            lock (traits)
+            {
+                for (int i = 0; i < traits.Count; ++i)
+                    if (traits[i].PerkId == perkId)
+                        return false;
+                int max = System.Math.Max(1, GlobalStats.Defaults.MaxTraits);
+                while (traits.Count >= max)
+                    traits.RemoveAt(0);
+                traits.Add(new Trait { PerkId = perkId, From = from });
+                return true;
+            }
+        }
+    }
+
     // a named admiral of an empire: in its pool, or leading one of its fleets
     [StarDataType]
     public sealed class Officer
@@ -38,7 +70,12 @@ namespace Ship_Game.Officers
         [StarData] public int FlagshipsLost;  // flagships destroyed, captured or turned derelict under it
         [StarData] public int TimesCaptured;  // times a major empire took it prisoner
 
+        // the traits it learned as a cadet from the admirals it served under, oldest first; they work once it is an admiral
+        [StarData] public Array<Trait> Traits = new();
+
         public const int MaxRecord = 15;
+
+        public Trait[] TraitsCopy() => Trait.Copy(Traits);
 
         // an event of the admiral's service, from the sim thread; the Officers screen reads a copy on the UI thread
         public void AddRecord(string line)

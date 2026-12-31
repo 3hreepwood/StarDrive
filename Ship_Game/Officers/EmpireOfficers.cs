@@ -512,7 +512,28 @@ namespace Ship_Game.Officers
                 admiral.PerkChoiceSince = 0f; // the rank's choice is made; the second pick of a rank with two keeps its timer
             Note(empire, $"{admiral.Name} takes {perk.Id} ({perk.Branch}, rank {rank}){(auto ? ", picked for them" : "")}", admiral);
             Notify(empire, fleet, string.Format(Localizer.Token(GameText.AdmiralPerkTakenNotify), admiral.Name, perk.Name, perk.Description));
+            TeachCadets(empire, admiral, perk, fleet);
             return true;
+        }
+
+        // the cadets serving on a flank of the admiral's fleet learn its new perk as a trait, the AI's as the player's;
+        // the player is told once for all who learned it
+        static void TeachCadets(Empire empire, Officer admiral, AdmiralPerk perk, Fleet fleet)
+        {
+            if (fleet == null || empire.Officers is not { } officers)
+                return;
+            var learned = new Array<string>();
+            foreach (Cadet cadet in officers.Cadets)
+            {
+                if (cadet.Fleet != fleet || cadet.InPool || !Trait.Learn(cadet.Traits, perk.Id, admiral.Name))
+                    continue;
+                learned.Add(cadet.Name);
+                Note(empire, $"learns {perk.Id} from Adm. {admiral.Name} as a trait (works once promoted)", cadet);
+            }
+            if (learned.Count == 1)
+                Notify(empire, fleet, string.Format(Localizer.Token(GameText.CadetLearnedTraitNotify), learned[0], perk.Name, admiral.Name));
+            else if (learned.Count > 1)
+                Notify(empire, fleet, string.Format(Localizer.Token(GameText.CadetsLearnedTraitNotify), string.Join(", ", learned), perk.Name, admiral.Name));
         }
 
         // the fleet's admiral gains this experience; the rank, and the fleet's bonus, follow

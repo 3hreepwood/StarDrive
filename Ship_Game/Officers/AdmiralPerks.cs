@@ -26,6 +26,10 @@ namespace Ship_Game.Officers
         // Shield Recharge, Fire Rate, Veteran Crews, Tactical Genius, Last Stand, Inspiring Leader, Combat Repair, ...)
         [XmlAttribute] public string Effect;
         [XmlAttribute] public float Amount;
+        // as a cadet's trait the perk works at TraitStrength of its Amount, unless the file gives it another effect
+        // here, with its own amount as it is (Veteran Crews: Ship Experience Bonus 0.10)
+        [XmlAttribute] public string TraitEffect;
+        [XmlAttribute] public float TraitAmount;
 
         public string Name => NameId > 0 ? Localizer.Token(NameId) : Id;
         public string Description => DescId > 0 ? Localizer.Token(DescId) : Effect;
@@ -101,53 +105,74 @@ namespace Ship_Game.Officers
             return open[empire.Random.Int(0, open.Count - 1)];
         }
 
-        // the bonuses an admiral's perks give the ships of their fleet, null with no admiral or no perk
+        // the bonuses an admiral's perks and traits give the ships of their fleet, null with no admiral or neither. A trait
+        // works at TraitStrength (0.25) of its perk, or as its TraitEffect; a perk the admiral also has as a trait counts
+        // both (100% + 25%). Tactical Genius and Inspiring Leader add their multiplier above 1 at that share: x2, x1.25
         public static OfficerBonus BonusOf(Officer admiral)
         {
-            if (admiral == null || admiral.Perks.Count == 0)
+            if (admiral == null)
                 return null;
+            Trait[] traits = admiral.TraitsCopy();
+            if (admiral.Perks.Count == 0 && traits.Length == 0)
+                return null;
+            float strength = GlobalStats.Defaults.TraitStrength;
 
             float tacticalMultiplier = 1f;
             foreach (string id in admiral.Perks)
                 if (Find(id) is { Effect: "Tactical Genius" } genius)
-                    tacticalMultiplier = genius.Amount;
+                    tacticalMultiplier += genius.Amount - 1f;
+            foreach (Trait trait in traits)
+                if (Find(trait.PerkId) is { Effect: "Tactical Genius", TraitEffect: null } genius)
+                    tacticalMultiplier += (genius.Amount - 1f) * strength;
 
             var bonus = new OfficerBonus();
             foreach (string id in admiral.Perks)
+                if (Find(id) is { } perk) // a perk a mod removed: no effect
+                    Add(bonus, perk, perk.Effect, perk.Amount, 1f, tacticalMultiplier);
+            foreach (Trait trait in traits)
             {
-                if (Find(id) is not { } perk)
-                    continue; // a perk a mod removed: no effect
-                float amount = perk.Amount * (perk.Branch == PerkBranch.Tactical && perk.Effect != "Tactical Genius" ? tacticalMultiplier : 1f);
-                switch (perk.Effect)
-                {
-                    case "Weapon_Damage":         bonus.Damage         += amount; break;
-                    case "Weapon_Range":          bonus.Range          += amount; break;
-                    case "Accuracy":              bonus.Accuracy       += amount; break;
-                    case "Fire Rate":             bonus.FireRate       += amount; break;
-                    case "Repair Bonus":          bonus.Repair         += amount; break;
-                    case "STL Speed Bonus":       bonus.StlSpeed       += amount; break;
-                    case "FTL Speed Bonus":       bonus.FtlSpeed       += amount; break;
-                    case "Shield Power Bonus":    bonus.ShieldPower    += amount; break;
-                    case "Shield Recharge":       bonus.ShieldRecharge += amount; break;
-                    case "Module HP Bonus":       bonus.Hull           += amount; break;
-                    case "Ship Experience Bonus": bonus.Experience     += amount; break;
-                    case "Veteran Crews":         bonus.VeteranLevels  += (int)amount; break;
-                    case "Last Stand":            bonus.LastStand      += amount; break;
-                    case "Sensor Range Bonus":    bonus.SensorRange    += amount; break;
-                    case "Turn Rate":             bonus.TurnRate       += amount; break;
-                    case "ECM":                   bonus.Ecm            += amount; break;
-                    case "Ordnance Capacity":     bonus.OrdnanceCapacity += amount; break;
-                    case "Ordnance Resupply":     bonus.OrdnanceResupply += amount; break;
-                    case "Boarding Defense":      bonus.BoardingDefense  += amount; break;
-                    case "Hangar Speed":          bonus.HangarSpeed      += amount; break;
-                    case "FTL Spool Bonus":       bonus.FtlSpool         += amount; break;
-                    case "Combat Repair":         bonus.CombatRepair     += amount; break;
-                    case "Inspiring Leader":      bonus.RankBonusMultiplier = Math.Max(bonus.RankBonusMultiplier, amount); break;
-                    case "Tactical Genius":       break; // doubles the Tactical perks above
-                    default: Log.Warning($"AdmiralPerks: perk {perk.Id} has an unknown effect '{perk.Effect}'"); break;
-                }
+                if (Find(trait.PerkId) is not { } perk)
+                    continue;
+                if (perk.TraitEffect.NotEmpty())
+                    Add(bonus, perk, perk.TraitEffect, perk.TraitAmount, 1f, tacticalMultiplier);
+                else
+                    Add(bonus, perk, perk.Effect, perk.Amount, strength, tacticalMultiplier);
             }
             return bonus;
+        }
+
+        // one perk's or trait's effect, at this share of its amount
+        static void Add(OfficerBonus bonus, AdmiralPerk perk, string effect, float amount, float share, float tacticalMultiplier)
+        {
+            float value = amount * share * (perk.Branch == PerkBranch.Tactical && effect != "Tactical Genius" ? tacticalMultiplier : 1f);
+            switch (effect)
+            {
+                case "Weapon_Damage":         bonus.Damage         += value; break;
+                case "Weapon_Range":          bonus.Range          += value; break;
+                case "Accuracy":              bonus.Accuracy       += value; break;
+                case "Fire Rate":             bonus.FireRate       += value; break;
+                case "Repair Bonus":          bonus.Repair         += value; break;
+                case "STL Speed Bonus":       bonus.StlSpeed       += value; break;
+                case "FTL Speed Bonus":       bonus.FtlSpeed       += value; break;
+                case "Shield Power Bonus":    bonus.ShieldPower    += value; break;
+                case "Shield Recharge":       bonus.ShieldRecharge += value; break;
+                case "Module HP Bonus":       bonus.Hull           += value; break;
+                case "Ship Experience Bonus": bonus.Experience     += value; break;
+                case "Veteran Crews":         bonus.VeteranLevels  += (int)value; break;
+                case "Last Stand":            bonus.LastStand      += value; break;
+                case "Sensor Range Bonus":    bonus.SensorRange    += value; break;
+                case "Turn Rate":             bonus.TurnRate       += value; break;
+                case "ECM":                   bonus.Ecm            += value; break;
+                case "Ordnance Capacity":     bonus.OrdnanceCapacity += value; break;
+                case "Ordnance Resupply":     bonus.OrdnanceResupply += value; break;
+                case "Boarding Defense":      bonus.BoardingDefense  += value; break;
+                case "Hangar Speed":          bonus.HangarSpeed      += value; break;
+                case "FTL Spool Bonus":       bonus.FtlSpool         += value; break;
+                case "Combat Repair":         bonus.CombatRepair     += value; break;
+                case "Inspiring Leader":      bonus.RankBonusMultiplier += (amount - 1f) * share; break;
+                case "Tactical Genius":       break; // multiplies the Tactical perks above
+                default: Log.Warning($"AdmiralPerks: perk {perk.Id} has an unknown effect '{effect}'"); break;
+            }
         }
     }
 
