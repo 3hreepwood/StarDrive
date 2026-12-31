@@ -15,7 +15,17 @@ namespace Ship_Game.Officers
         // the progress to the next cadet, 1 = one trained; a save from before cadets starts at 0
         [StarData] float CadetProgress;
 
-        public const int CadetPromotionLevel = 5;
+        // the cadet ranks of the file, Cadet to Captain in the base game; at least one
+        static CadetRank[] Ranks => ResourceManager.CadetRanks.Ranks;
+        public static int CadetRankCount => Math.Max(1, Ranks.Length);
+
+        // the name of a cadet rank, 1 the first
+        public static string CadetRankName(int level) => level >= 1 && level <= Ranks.Length ? Ranks[level - 1].Name : $"{level}";
+
+        // the experience a cadet becomes a rank 1 admiral (Commodore) at, in the last cadet rank
+        public static float PromotionXp => ResourceManager.CadetRanks.PromotionXp;
+
+        public static bool ReadyForPromotion(Cadet cadet) => cadet.Level >= CadetRankCount && cadet.Experience >= PromotionXp;
 
         static GamePlayGlobals G => GlobalStats.Defaults;
 
@@ -111,37 +121,30 @@ namespace Ship_Game.Officers
             cadet.AddRecord($"{empire.Universe.StarDate:0.0}  {text}");
         }
 
-        // the experience for cadet levels 2 to 5
-        public static float CadetLevelXp(int level) => level switch
-        {
-            2 => G.CadetLevel2Xp,
-            3 => G.CadetLevel3Xp,
-            4 => G.CadetLevel4Xp,
-            5 => G.CadetLevel5Xp,
-            _ => 0f,
-        };
+        // the experience a cadet needs for a cadet rank, 1 the first
+        public static float CadetLevelXp(int level) => level >= 1 && level <= Ranks.Length ? Ranks[level - 1].Xp : PromotionXp;
 
-        // a cadet gains experience, faster with the techs' and buildings' Cadet Experience Bonus; its levels follow, and
-        // at level 5 it becomes an admiral when there is room for one
+        // a cadet gains experience, faster with the techs' and buildings' Cadet Experience Bonus; its ranks follow, and
+        // past the last one it becomes an admiral when there is room for one
         public static void AddCadetXp(Empire empire, Cadet cadet, float xp)
         {
             if (xp <= 0f || empire.Officers is not { } officers)
                 return;
             cadet.Experience += xp * (1f + ExperienceBonus(empire));
-            while (cadet.Level < CadetPromotionLevel && cadet.Experience >= CadetLevelXp(cadet.Level + 1))
+            while (cadet.Level < CadetRankCount && cadet.Experience >= CadetLevelXp(cadet.Level + 1))
             {
                 ++cadet.Level;
-                Note(empire, $"cadet {cadet.Name} reaches cadet level {cadet.Level}", cadet);
+                Note(empire, $"cadet {cadet.Name} becomes {CadetRankName(cadet.Level)}", cadet);
             }
-            if (cadet.Level >= CadetPromotionLevel)
+            if (ReadyForPromotion(cadet))
                 officers.Promote(empire, cadet);
         }
 
-        // the cadets at level 5 become admirals while the empire has room for more
+        // the cadets past their last rank become admirals while the empire has room for more
         void PromoteCadets(Empire empire)
         {
             for (int i = Cadets.Count - 1; i >= 0; --i)
-                if (Cadets[i].Level >= CadetPromotionLevel)
+                if (ReadyForPromotion(Cadets[i]))
                     Promote(empire, Cadets[i]);
         }
 

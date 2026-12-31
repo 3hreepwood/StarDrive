@@ -93,10 +93,6 @@ Globals:
   PerkAutoPickTurns: 10 # turns the player has to choose an admiral's perk at a new rank before one is chosen for them
   CadetTrainingTurns: 40 # the capital trains a cadet every this many turns, faster with Cadet Training Bonus techs and buildings
   MaxCadetsInPool: 4 # training waits while this many cadets are in the cadet pool
-  CadetLevel2Xp: 100 # the experience a cadet needs for cadet levels 2 to 5; at level 5 it becomes an admiral
-  CadetLevel3Xp: 300
-  CadetLevel4Xp: 600
-  CadetLevel5Xp: 1000
   CadetKillXpShare: 0.5 # the share of the kill experience of its flank's ships a cadet gains
   CadetBattleXp: 10 # and the experience when its flank leaves a battle of at least 10 seconds
   CadetLossChance: 0.5 # the chance a cadet is lost with its ship (destroyed, captured, derelict); otherwise back to the pool

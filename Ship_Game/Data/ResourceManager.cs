@@ -78,6 +78,7 @@ namespace Ship_Game
         static DiplomaticTraits DiplomacyTraits;
         static Officers.AdmiralPerkFile PerkFile;
         static Officers.TemperamentFile TemperamentFile;
+        static Officers.CadetRankFile CadetRankFile;
 
         /// <summary>
         /// Holds all metadata about Planets and how to Render them
@@ -417,6 +418,7 @@ namespace Ship_Game
             DiplomacyTraits = null;
             PerkFile = null; // the admiral perks of the mod or the game, read again
             TemperamentFile = null; // and the officers' temperament weights
+            CadetRankFile = null; // and the cadet ranks
             AgentMissionData = new();
             EmpireHullBonuses.Clear();
 
@@ -1023,6 +1025,10 @@ namespace Ship_Game
         // the officers' temperament weights by personality: Content/Officers/Temperaments.xml, the mod's if it has one
         public static Officers.TemperamentFile OfficerTemperaments
             => TemperamentFile ??= TryDeserialize<Officers.TemperamentFile>(Officers.Temperaments.File) ?? new Officers.TemperamentFile();
+
+        // the cadet ranks: Content/Officers/CadetRanks.xml, the mod's if it has one
+        public static Officers.CadetRankFile CadetRanks
+            => CadetRankFile ??= TryDeserialize<Officers.CadetRankFile>(Officers.CadetRankFile.File) ?? new Officers.CadetRankFile();
 
         public static SolarSystemData LoadSolarSystemData(string homeSystemName)
             => TryDeserialize<SolarSystemData>("SolarSystems/" + homeSystemName + ".xml");

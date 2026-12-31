@@ -6784,9 +6784,7 @@ namespace Ship_Game
         FlankRear = 5585,
         /// <summary>Cadets</summary>
         OfficersTabCadets = 5586,
-        /// <summary>Cadet, level {0} of 5</summary>
-        CadetLevelLine = 5587,
-        /// <summary>XP {0} / {1} to level {2}</summary>
+        /// <summary>XP {0} / {1} to {2}</summary>
         CadetXp = 5588,
         /// <summary>XP {0}: promoted to admiral when there is room for another</summary>
         CadetXpReady = 5589,
@@ -6806,6 +6804,18 @@ namespace Ship_Game
         OfficersInTurns = 5596,
         /// <summary>Training: 1 cadet / {0} turns</summary>
         OfficersTraining = 5597,
+        /// <summary>Cadet</summary>
+        CadetRank1 = 5465,
+        /// <summary>Ensign</summary>
+        CadetRank2 = 5466,
+        /// <summary>Lieutenant</summary>
+        CadetRank3 = 5467,
+        /// <summary>Lieutenant Commander</summary>
+        CadetRank4 = 5587,
+        /// <summary>Commander</summary>
+        CadetRank5 = 5598,
+        /// <summary>Captain</summary>
+        CadetRank6 = 5599,
         /// <summary>At this resolution a UI Scale of {0}x lays the screens out as if the display were {1}x{2}, but they are made for at least {3}x{4}, so some may be cramped or overlap.</summary>
         UIScaleBelowSupportedTip = 7676,
         /// <summary>Windows scaling is {0}%. With Enable UI Scale off the game is drawn at {0}%, as Windows draws everything else, so the largest resolution is {1}x{2} on your {3}x{4} display. Tick Enable UI Scale to play at your display's own {3}x{4} and pick the size of menus and text in the list beside it; at 1x they are drawn at their own pixel size.</summary>

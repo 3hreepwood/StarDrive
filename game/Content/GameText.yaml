@@ -24658,20 +24658,13 @@ OfficersTabCadets:
  SPA: "Cadetes"
  UKR: "Кадети"
  PTB: "Cadetes"
-CadetLevelLine:
- Id: 5587
- ENG: "Cadet, level {0} of 5"
- RUS: "Кадет, уровень {0} из 5"
- SPA: "Cadete, nivel {0} de 5"
- UKR: "Кадет, рівень {0} з 5"
- PTB: "Cadete, nível {0} de 5"
 CadetXp:
  Id: 5588
- ENG: "XP {0} / {1} to level {2}"
- RUS: "Опыт {0} / {1} до уровня {2}"
- SPA: "XP {0} / {1} para el nivel {2}"
- UKR: "Досвід {0} / {1} до рівня {2}"
- PTB: "XP {0} / {1} para o nível {2}"
+ ENG: "XP {0} / {1} to {2}"
+ RUS: "Опыт {0} / {1} до звания «{2}»"
+ SPA: "XP {0} / {1} para {2}"
+ UKR: "Досвід {0} / {1} до звання «{2}»"
+ PTB: "XP {0} / {1} para {2}"
 CadetXpReady:
  Id: 5589
  ENG: "XP {0}: promoted to admiral when there is room for another"
@@ -24735,6 +24728,48 @@ OfficersTraining:
  SPA: "Entrenamiento: 1 cadete / {0} turnos"
  UKR: "Підготовка: 1 кадет / {0} ход."
  PTB: "Treinamento: 1 cadete / {0} turnos"
+CadetRank1:
+ Id: 5465
+ ENG: "Cadet"
+ RUS: "Кадет"
+ SPA: "Cadete"
+ UKR: "Кадет"
+ PTB: "Cadete"
+CadetRank2:
+ Id: 5466
+ ENG: "Ensign"
+ RUS: "Энсин"
+ SPA: "Alférez"
+ UKR: "Енсин"
+ PTB: "Guarda-marinha"
+CadetRank3:
+ Id: 5467
+ ENG: "Lieutenant"
+ RUS: "Лейтенант"
+ SPA: "Teniente"
+ UKR: "Лейтенант"
+ PTB: "Tenente"
+CadetRank4:
+ Id: 5587
+ ENG: "Lieutenant Commander"
+ RUS: "Лейтенант-коммандер"
+ SPA: "Capitán de corbeta"
+ UKR: "Лейтенант-командер"
+ PTB: "Capitão-tenente"
+CadetRank5:
+ Id: 5598
+ ENG: "Commander"
+ RUS: "Коммандер"
+ SPA: "Capitán de fragata"
+ UKR: "Командер"
+ PTB: "Capitão de fragata"
+CadetRank6:
+ Id: 5599
+ ENG: "Captain"
+ RUS: "Капитан"
+ SPA: "Capitán"
+ UKR: "Капітан"
+ PTB: "Capitão"
 SolarArray:
  Id: 12005
  ENG: "Solar Array"

@@ -158,12 +158,7 @@ public class GamePlayGlobals
     // Training Bonus (a mod's academy building can add one), while fewer than MaxCadetsInPool wait in the cadet pool
     [StarData] public int CadetTrainingTurns = 40;
     [StarData] public int MaxCadetsInPool = 4;
-    // the experience a cadet needs for cadet levels 2 to 5; at level 5 it becomes an admiral when the empire has room
-    // for one (an admiral per fleet it can have)
-    [StarData] public float CadetLevel2Xp = 100f;
-    [StarData] public float CadetLevel3Xp = 300f;
-    [StarData] public float CadetLevel4Xp = 600f;
-    [StarData] public float CadetLevel5Xp = 1000f;
+    // the cadet ranks and the experience for each, and for becoming an admiral, are in Content/Officers/CadetRanks.xml
     // a cadet gains this share of the kill experience of the ships of its flank, and this when its flank leaves a
     // battle it fought for a while
     [StarData] public float CadetKillXpShare = 0.5f;

@@ -24,7 +24,7 @@ namespace Ship_Game.Officers
         public static bool Serve(Empire empire)
             => empire.Universe.P.EnableOfficers && !empire.WeAreRemnants && !empire.data.IsRebelFaction && !empire.IsDefeated;
 
-        // once a turn: the capital trains cadets, cadets at level 5 become admirals, the cadets of the pool are placed,
+        // once a turn: the capital trains cadets, cadets past their last rank become admirals, the cadets of the pool are placed,
         // and every free officer goes to the fleet that needs one most
         public static void UpdateTurn(Empire empire)
         {

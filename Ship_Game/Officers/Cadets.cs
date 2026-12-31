@@ -107,6 +107,25 @@ namespace Ship_Game.Officers
         }
     }
 
+    // one cadet rank of Content/Officers/CadetRanks.xml, which a mod can replace: its name's text id and the experience a
+    // cadet needs for it
+    public sealed class CadetRank
+    {
+        [XmlAttribute] public int NameId;
+        [XmlAttribute] public float Xp;
+        public string Name => Localizer.Token(NameId);
+    }
+
+    // the cadet ranks in order, the first at the start, and the experience at which a cadet of the last rank becomes a
+    // rank 1 admiral (Commodore)
+    [XmlRoot("CadetRanks")]
+    public sealed class CadetRankFile
+    {
+        [XmlAttribute] public float PromotionXp = 2100f;
+        [XmlElement("Rank")] public CadetRank[] Ranks = Empty<CadetRank>.Array;
+        public const string File = "Officers/CadetRanks.xml";
+    }
+
     // a cadet of an empire: trained at its capital, in the cadet pool or aboard a ship of one of its fleets, where it
     // brings the fleet admiral's perks to the ship's flank; at cadet level 5 it becomes an admiral
     [StarDataType]

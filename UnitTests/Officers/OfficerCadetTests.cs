@@ -315,8 +315,9 @@ public class OfficerCadetTests : StarDriveTest
         cadet.AddRecord("1000.0  trained");
         while (Player.Officers.All.Count < EmpireOfficers.AdmiralLimit(Player))
             Player.Officers.Recruit(Player);
-        EmpireOfficers.AddCadetXp(Player, cadet, G.CadetLevel5Xp);
-        AssertEqual(EmpireOfficers.CadetPromotionLevel, cadet.Level, "level 5");
+        EmpireOfficers.AddCadetXp(Player, cadet, EmpireOfficers.PromotionXp);
+        AssertEqual(EmpireOfficers.CadetRankCount, cadet.Level, "the last cadet rank");
+        Assert.IsTrue(EmpireOfficers.ReadyForPromotion(cadet), "ready");
         Assert.IsTrue(Player.Officers.Cadets.ContainsRef(cadet), "no room: it waits as a cadet");
 
         Player.Officers.All.RemoveAt(0);
@@ -353,6 +354,60 @@ public class OfficerCadetTests : StarDriveTest
         float rank = EmpireOfficers.RankBonus(admiral) + Player.data.ExperienceMod;
         AssertEqual(0.01f, worth * (1f + rank + 0.25f), Gain(reached), "the rank's bonus and Academy mentor's");
         AssertEqual(0.01f, worth * (1f + rank), Gain(outside), "only the rank's outside the perks' flanks");
+    }
+
+    [TestMethod]
+    public void TheCadetRanksAreCadetToCaptainThenCommodore()
+    {
+        string[] names = { "Cadet", "Ensign", "Lieutenant", "Lieutenant Commander", "Commander", "Captain" };
+        AssertEqual(names.Length, EmpireOfficers.CadetRankCount, "six cadet ranks in the file");
+        for (int level = 1; level <= names.Length; ++level)
+            AssertEqual(names[level - 1], EmpireOfficers.CadetRankName(level));
+        AssertEqual("Commodore", OfficersScreen.RankName(1), "and then an admiral's first rank");
+
+        Cadet cadet = Player.Officers.NewCadet(Player);
+        AssertEqual(1, cadet.Level, "a new cadet is a Cadet");
+        EmpireOfficers.AddCadetXp(Player, cadet, EmpireOfficers.CadetLevelXp(2));
+        AssertEqual("Ensign", EmpireOfficers.CadetRankName(cadet.Level), "at the file's experience for Ensign");
+        EmpireOfficers.AddCadetXp(Player, cadet, EmpireOfficers.CadetLevelXp(6) - cadet.Experience);
+        AssertEqual("Captain", EmpireOfficers.CadetRankName(cadet.Level));
+        Assert.IsFalse(EmpireOfficers.ReadyForPromotion(cadet), "a Captain is promoted only at PromotionXp");
+        Assert.IsTrue(EmpireOfficers.PromotionXp > EmpireOfficers.CadetLevelXp(6));
+        StringAssert.Contains(cadet.RecordCopy().Last(), "becomes Captain", "its record tells its ranks");
+    }
+
+    [TestMethod]
+    public void AModsOwnCadetRankListSetsTheRanksAndThePromotion()
+    {
+        FieldInfo file = typeof(ResourceManager).GetField("CadetRankFile", BindingFlags.Static | BindingFlags.NonPublic)!;
+        object was = file.GetValue(null);
+        try
+        {
+            file.SetValue(null, new CadetRankFile
+            {
+                PromotionXp = 50f,
+                Ranks = new[] { new CadetRank { NameId = 5465, Xp = 0f }, new CadetRank { NameId = 5466, Xp = 20f } },
+            });
+            AssertEqual(2, EmpireOfficers.CadetRankCount, "two ranks");
+            Cadet cadet = Player.Officers.NewCadet(Player);
+            EmpireOfficers.AddCadetXp(Player, cadet, 20f);
+            AssertEqual(2, cadet.Level, "its second rank at 20");
+            EmpireOfficers.AddCadetXp(Player, cadet, 30f);
+            Assert.IsFalse(Player.Officers.Cadets.ContainsRef(cadet), "an admiral at its PromotionXp");
+
+            file.SetValue(null, new CadetRankFile // a promotion below the last rank's experience: the last rank first
+            {
+                PromotionXp = 10f,
+                Ranks = new[] { new CadetRank { NameId = 5465, Xp = 0f }, new CadetRank { NameId = 5466, Xp = 20f } },
+            });
+            Cadet early = Player.Officers.NewCadet(Player);
+            EmpireOfficers.AddCadetXp(Player, early, 15f);
+            Assert.IsTrue(Player.Officers.Cadets.ContainsRef(early), "not an admiral before its last cadet rank");
+        }
+        finally
+        {
+            file.SetValue(null, was);
+        }
     }
 
     [TestMethod]
@@ -457,7 +512,9 @@ public class OfficerCadetTests : StarDriveTest
             StringAssert.Contains(screen.ShownName, EmpireOfficers.TemperamentName(admiral.Temperament), "Admiral Jones, Bold");
             screen.ShowTab(OfficersScreen.CadetsTab);
             CollectionAssert.AreEqual(new[] { cadet.Name }, screen.RosterList.AllEntries.Select(i => i.Cadet.Name).ToArray(), "the Cadets tab");
+            EmpireOfficers.AddCadetXp(Player, cadet, EmpireOfficers.CadetLevelXp(2));
             screen.SelectCadet(cadet);
+            AssertEqual(string.Format(Localizer.Token(GameText.OfficerRankLine), "Ensign", 2), screen.ShownRank, "Ensign, rank 2");
             FleetFlank flank = Flanks(fleet)[1];
             screen.AssignCadetTo(fleet, flank);
             Universe.InvokePendingSimThreadActions();

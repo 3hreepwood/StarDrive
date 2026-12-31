@@ -30,6 +30,7 @@ namespace Ship_Game
         internal Officer Selected { get; private set; }
         internal Cadet SelectedCadet { get; private set; } // a cadet of the Cadets tab, instead of an admiral
         internal string ShownName => NameText; // "Jones, Bold"
+        internal string ShownRank => RankText; // "Ensign, rank 2"
         internal int TabIndex => Roster.SelectedIndex;
         internal ScrollList<OfficerListItem> RosterList => Roster.List;
 
@@ -364,8 +365,8 @@ namespace Ship_Game
             ShowsPerks = false;
             NameText = $"{c.Name}, {EmpireOfficers.TemperamentName(c.Temperament)}";
             Stars = c.Level;
-            RankText = string.Format(Localizer.Token(GameText.CadetLevelLine), c.Level);
-            if (c.Level >= EmpireOfficers.CadetPromotionLevel)
+            RankText = string.Format(Localizer.Token(GameText.OfficerRankLine), EmpireOfficers.CadetRankName(c.Level), c.Level);
+            if (EmpireOfficers.ReadyForPromotion(c))
             {
                 XpText = string.Format(Localizer.Token(GameText.CadetXpReady), (int)c.Experience);
                 XpShare = 1f;
@@ -373,7 +374,8 @@ namespace Ship_Game
             else
             {
                 float from = EmpireOfficers.CadetLevelXp(c.Level), to = EmpireOfficers.CadetLevelXp(c.Level + 1);
-                XpText = string.Format(Localizer.Token(GameText.CadetXp), (int)c.Experience, (int)to, c.Level + 1);
+                string next = c.Level < EmpireOfficers.CadetRankCount ? EmpireOfficers.CadetRankName(c.Level + 1) : RankName(1); // then Commodore
+                XpText = string.Format(Localizer.Token(GameText.CadetXp), (int)c.Experience, (int)to, next);
                 XpShare = to > from ? ((c.Experience - from) / (to - from)).Clamped(0f, 1f) : 0f;
             }
             FleetText = StatusOf(c);

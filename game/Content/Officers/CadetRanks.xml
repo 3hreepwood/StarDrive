@@ -1,0 +1,17 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+  Cadet ranks, used with the Admirals rule. A mod can replace this file with its own Officers/CadetRanks.xml, with as
+  many ranks as it likes.
+
+  A new cadet has the first rank. Each Rank gives its name's text id (NameId, GameText.yaml) and the experience a cadet
+  needs for it (Xp). A cadet of the last rank becomes a rank 1 admiral (Commodore) at PromotionXp, when the empire has
+  room for another admiral.
+-->
+<CadetRanks PromotionXp="2100">
+  <Rank NameId="5465" Xp="0"/>    <!-- Cadet -->
+  <Rank NameId="5466" Xp="100"/>  <!-- Ensign -->
+  <Rank NameId="5467" Xp="300"/>  <!-- Lieutenant -->
+  <Rank NameId="5587" Xp="600"/>  <!-- Lieutenant Commander -->
+  <Rank NameId="5598" Xp="1000"/> <!-- Commander -->
+  <Rank NameId="5599" Xp="1500"/> <!-- Captain -->
+</CadetRanks>
