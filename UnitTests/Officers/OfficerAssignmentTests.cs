@@ -281,6 +281,33 @@ public class OfficerAssignmentTests : StarDriveTest
     }
 
     [TestMethod]
+    public void TheAwayTimeCountsGameTurnsOnTheRealTurnClock()
+    {
+        Fleet fleet = PlayerFleet(1, 2);
+        Officer admiral = Admirals(1)[0];
+        UState.Paused = false; // empires take their turns only while the game runs
+        UState.Events.Disabled = true; // as other full-sim tests: a random meteor shower needs an empire this universe lacks
+        RunFullSimWhile((60.0, true), () => fleet.Admiral == null);
+        fleet.CommandShip.InstantKill();
+        RunFullSimWhile((60.0, true), () => admiral.AwayUntil == 0f);
+        float lost = UState.StarDate;
+        string[] log = Player.Officers.RecentEvents();
+        StringAssert.Contains(string.Join("\n", log), $"away {G.AdmiralLostTurns} turns, back at {lost + G.AdmiralLostTurns * 0.1f:0.0}",
+                              "the event log tells when it is back");
+
+        // the game's own sim steps until it is back: AdmiralLostTurns of the player's turns, not more
+        int turns = 0;
+        while (admiral.AwayUntil > 0f)
+        {
+            float before = UState.StarDate;
+            RunFullSimWhile((60.0, true), () => UState.StarDate == before);
+            Assert.IsTrue(++turns <= G.AdmiralLostTurns, $"still away after {turns} turns (lost at {lost}, now {UState.StarDate})");
+        }
+        AssertEqual(G.AdmiralLostTurns, turns, "back after exactly AdmiralLostTurns turns");
+        Assert.AreSame(admiral, fleet.Admiral, "and leads its fleet again");
+    }
+
+    [TestMethod]
     public void ADestroyedFlagshipSendsTheAdmiralAwayAndTheNextFreeOneTakesTheFleetAtOnce()
     {
         (Fleet fleet, Officer lost, Officer next) = LoseTheFlagship((ship, _) => ship.InstantKill());

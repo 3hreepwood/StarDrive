@@ -102,7 +102,7 @@ namespace Ship_Game.Officers
             admiral.AwayUntil = fleet.Owner.Universe.StarDate + TurnsToStarDate(turns);
             GameText how = flagship.Loyalty != fleet.Owner ? GameText.FlagshipCaptured
                          : flagship.RolledADerelict ? GameText.FlagshipBecameDerelict : GameText.FlagshipDestroyed;
-            Note(fleet.Owner, $"{fleet.Name}: flagship {flagship.Name} {Localizer.Token(how)} -> {admiral.Name} away {turns} turns");
+            Note(fleet.Owner, $"{fleet.Name}: flagship {flagship.Name} {Localizer.Token(how)} -> {admiral.Name} away {turns} turns, back at {admiral.AwayUntil:0.0}");
             Notify(fleet.Owner, fleet, string.Format(Localizer.Token(GameText.AdmiralFlagshipLostNotify), fleet.Name, flagship.Name,
                                                      Localizer.Token(how), admiral.Name, turns), flagshipLost: true);
             Release(fleet, why: null, evenLocked: true);
