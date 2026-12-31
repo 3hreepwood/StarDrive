@@ -28,6 +28,8 @@ namespace Ship_Game
         static readonly Color PanelBackground = new(23, 20, 14);
 
         internal Officer Selected { get; private set; }
+        internal Cadet SelectedCadet { get; private set; } // a cadet of the Cadets tab, instead of an admiral
+        internal string ShownName => NameText;
         internal int TabIndex => Roster.SelectedIndex;
         internal ScrollList<OfficerListItem> RosterList => Roster.List;
 
@@ -47,6 +49,8 @@ namespace Ship_Game
         string HeaderText = "";
         string NameText, RankText, XpText, FleetText, AboardText, BonusText, ChooseText;
         float XpShare;
+        int Stars; // the admiral's rank, or the cadet's level
+        bool ShowsPerks; // an admiral's perks; a cadet has none
         readonly PerkCell[,] Cells = new PerkCell[EmpireOfficers.MaxRank, 3];
         RectF PortraitRect, XpBarRect, CommandRect, PerksRect;
 
@@ -82,13 +86,18 @@ namespace Ship_Game
             float top = w.Y + 80;
             float bottom = w.Bottom - 20;
             var left = new RectF(w.X + 20, top, 400, (bottom - top) * 0.55f);
-            LocalizedText[] tabs = { GameText.OfficersTabAll, GameText.OfficersTabCommanding, GameText.OfficersTabPool, GameText.OfficersTabAway };
+            LocalizedText[] tabs = { GameText.OfficersTabAll, GameText.OfficersTabCommanding, GameText.OfficersTabPool, GameText.OfficersTabAway,
+                                     GameText.OfficersTabCadets };
             Roster = Add(new SubmenuScrollList<OfficerListItem>(left, tabs, OfficerListItem.RowHeight));
             Roster.SetBackground(PanelBackground);
             Roster.SelectedIndex = 0;
             Roster.OnTabChange = _ => ShowRoster();
             Roster.List.EnableItemHighlight = true;
-            Roster.List.OnClick = item => Select(item.Admiral);
+            Roster.List.OnClick = item =>
+            {
+                if (item.Cadet != null) SelectCadet(item.Cadet);
+                else Select(item.Admiral);
+            };
 
             var recordRect = new RectF(left.X, left.Bottom + 34, left.W, bottom - left.Bottom - 34);
             Label(new Vector2(recordRect.X, recordRect.Y - 24), Localizer.Token(GameText.OfficerServiceRecord), Fonts.Arial14Bold, Colors.Cream);
@@ -124,12 +133,16 @@ namespace Ship_Game
             }
 
             // the fleets to assign to, over the perks while open
-            FleetPickPanel = Add(new UIPanel(new RectF(Details.X + 15, CommandRect.Y, 320, PerksRect.Bottom - CommandRect.Y), PanelBackground));
+            FleetPickPanel = Add(new UIPanel(new RectF(Details.X + 15, CommandRect.Y, 440, PerksRect.Bottom - CommandRect.Y), PanelBackground));
             FleetPickPanel.Visible = false;
             FleetPick = Add(new ScrollList<OfficerFleetPickItem>(new RectF(FleetPickPanel.X + 5, FleetPickPanel.Y + 28,
                                                                            FleetPickPanel.Width - 10, FleetPickPanel.Height - 33), 24));
             FleetPick.EnableItemHighlight = true;
-            FleetPick.OnClick = item => AssignTo(item.Fleet);
+            FleetPick.OnClick = item =>
+            {
+                if (SelectedCadet != null) AssignCadetTo(item.Fleet, item.Flank);
+                else AssignTo(item.Fleet);
+            };
             FleetPick.Visible = false;
 
             Refresh();
@@ -145,6 +158,7 @@ namespace Ship_Game
         }
 
         Officer[] Admirals => Player.Officers?.All.ToArray() ?? Empty<Officer>.Array;
+        Cadet[] CadetList => Player.Officers?.Cadets.ToArray() ?? Empty<Cadet>.Array;
 
         // the roster, the header and the selected admiral's details, from the admirals as they are now
         internal void Refresh()
@@ -155,14 +169,40 @@ namespace Ship_Game
             Officer[] all = Admirals;
             if (Selected != null && !all.ContainsRef(Selected))
                 Selected = null;
-            if (Selected == null && all.Length > 0)
+            if (SelectedCadet != null && !CadetList.ContainsRef(SelectedCadet))
+                SelectedCadet = null;
+            if (Selected == null && SelectedCadet == null && all.Length > 0)
                 Selected = all[0];
+            HeaderText = Header(Player);
 
-            HeaderText = string.Format(Localizer.Token(GameText.OfficersCount), all.Length, "-") + "     "
-                       + string.Format(Localizer.Token(GameText.OfficersNextCadet), "-") + "     " // cadets come in stage 5
-                       + string.Format(Localizer.Token(GameText.OfficersAcademy), Localizer.Token(GameText.OfficersAcademyNotBuilt));
             ShowRoster();
             ShowDetails();
+        }
+
+        // "Admirals 3 / 20   Cadets in the pool: 1 / 4   Next cadet: in 12 turns   Training: 1 cadet / 40 turns"
+        internal static string Header(Empire player)
+        {
+            EmpireOfficers officers = player.Officers;
+            int turns = officers?.TurnsToNextCadet(player) ?? 0;
+            string next = turns > 0 ? string.Format(Localizer.Token(GameText.OfficersInTurns), turns) : "-";
+            return string.Format(Localizer.Token(GameText.OfficersCount), officers?.All.Count ?? 0, EmpireOfficers.AdmiralLimit(player)) + "     "
+                 + string.Format(Localizer.Token(GameText.OfficersCadetsCount), officers?.CadetsInPool ?? 0, GlobalStats.Defaults.MaxCadetsInPool) + "     "
+                 + string.Format(Localizer.Token(GameText.OfficersNextCadet), next) + "     "
+                 + string.Format(Localizer.Token(GameText.OfficersTraining), TurnsPerCadet(player));
+        }
+
+        // the turns the capital takes to train a cadet at its current rate, its techs' and buildings' bonuses included
+        internal static int TurnsPerCadet(Empire player)
+            => Math.Max(1, (int)Math.Round(1f / EmpireOfficers.CadetsPerTurn(player)));
+
+        // a cadet's place: in the cadet pool, or its fleet, flank and ship
+        internal static string StatusOf(Cadet cadet)
+        {
+            if (cadet.InPool || cadet.Fleet == null)
+                return Localizer.Token(GameText.CadetStatusPool);
+            FleetFlank flank = cadet.Fleet.FlankOf(cadet.Ship);
+            return string.Format(Localizer.Token(GameText.CadetStatusAboard), cadet.Fleet.Name,
+                                 EmpireOfficers.FlankName(flank == FleetFlank.None ? FleetFlank.Center : flank), cadet.Ship.Name);
         }
 
         // the status of an admiral in the roster: its fleet and ship count, in the pool, or away and back in N turns
@@ -198,6 +238,14 @@ namespace Ship_Game
             Officer[] all = Admirals;
             Array.Sort(all, (a, b) => a.Rank != b.Rank ? b.Rank.CompareTo(a.Rank) : string.CompareOrdinal(a.Name, b.Name));
             Roster.List.Reset();
+            if (Roster.SelectedIndex == CadetsTab)
+            {
+                Cadet[] cadets = CadetList;
+                Array.Sort(cadets, (a, b) => a.Level != b.Level ? b.Level.CompareTo(a.Level) : string.CompareOrdinal(a.Name, b.Name));
+                foreach (Cadet cadet in cadets)
+                    Roster.List.AddItem(new OfficerListItem(cadet, StatusOf(cadet)) { Selected = cadet == SelectedCadet });
+                return;
+            }
             foreach (Officer admiral in all)
             {
                 if (!InTab(admiral, Roster.SelectedIndex, now))
@@ -207,13 +255,26 @@ namespace Ship_Game
             }
         }
 
+        internal const int CadetsTab = 4;
+
         internal void ShowTab(int tab) => Roster.SelectedIndex = tab; // as a click on the tab
 
         internal void Select(Officer admiral)
         {
             Selected = admiral;
+            SelectedCadet = null;
             foreach (OfficerListItem item in Roster.List.AllEntries)
-                item.Selected = item.Admiral == admiral;
+                item.Selected = item.Admiral == admiral && admiral != null;
+            ShowFleetPick(false);
+            ShowDetails();
+        }
+
+        internal void SelectCadet(Cadet cadet)
+        {
+            SelectedCadet = cadet;
+            Selected = null;
+            foreach (OfficerListItem item in Roster.List.AllEntries)
+                item.Selected = item.Cadet == cadet && cadet != null;
             ShowFleetPick(false);
             ShowDetails();
         }
@@ -239,7 +300,18 @@ namespace Ship_Game
                 b.Visible = false;
             ChooseText = null;
             Record.Clear();
+            for (int r = 0; r < EmpireOfficers.MaxRank; ++r)
+                for (int c = 0; c < 3; ++c)
+                    Cells[r, c] = default;
+            if (SelectedCadet != null)
+            {
+                ShowCadetDetails(SelectedCadet);
+                return;
+            }
             bool any = a != null;
+            ShowsPerks = any;
+            AssignButton.Text = GameText.OfficerAssign;
+            AssignButton.Tooltip = GameText.OfficerAssignTip;
             AssignButton.Visible = LockButton.Visible = PoolButton.Visible = GoButton.Visible = any;
             if (!any)
             {
@@ -250,6 +322,7 @@ namespace Ship_Game
 
             float now = Universe.UState.StarDate;
             NameText = a.Name;
+            Stars = a.Rank;
             RankText = string.Format(Localizer.Token(GameText.OfficerRankLine), RankName(a.Rank), a.Rank);
             if (a.Rank >= EmpireOfficers.MaxRank)
             {
@@ -281,6 +354,41 @@ namespace Ship_Game
             GoButton.Enabled = fleet is { Ships.Count: > 0 };
 
             string[] record = a.RecordCopy();
+            for (int i = record.Length - 1; i >= 0; --i) // newest first
+                Record.AddLine(record[i], Fonts.Arial12, Color.LightGray);
+        }
+
+        // the selected cadet: its temperament, level, experience to the next level, where it is, and its orders
+        void ShowCadetDetails(Cadet c)
+        {
+            ShowsPerks = false;
+            NameText = c.Name;
+            Stars = c.Level;
+            RankText = string.Format(Localizer.Token(GameText.CadetLevelLine), c.Level);
+            if (c.Level >= EmpireOfficers.CadetPromotionLevel)
+            {
+                XpText = string.Format(Localizer.Token(GameText.CadetXpReady), (int)c.Experience);
+                XpShare = 1f;
+            }
+            else
+            {
+                float from = EmpireOfficers.CadetLevelXp(c.Level), to = EmpireOfficers.CadetLevelXp(c.Level + 1);
+                XpText = string.Format(Localizer.Token(GameText.CadetXp), (int)c.Experience, (int)to, c.Level + 1);
+                XpShare = to > from ? ((c.Experience - from) / (to - from)).Clamped(0f, 1f) : 0f;
+            }
+            FleetText = StatusOf(c);
+            AboardText = "";
+            BonusText = "";
+            AssignButton.Text = GameText.CadetAssign;
+            AssignButton.Tooltip = default;
+            AssignButton.Visible = PoolButton.Visible = GoButton.Visible = true;
+            AssignButton.Enabled = true;
+            LockButton.Visible = false;
+            PoolButton.Text = GameText.OfficerSendToPool;
+            PoolButton.Tooltip = default;
+            PoolButton.Enabled = !c.InPool;
+            GoButton.Enabled = c.Fleet is { Ships.Count: > 0 };
+            string[] record = c.RecordCopy();
             for (int i = record.Length - 1; i >= 0; --i) // newest first
                 Record.AddLine(record[i], Fonts.Arial12, Color.LightGray);
         }
@@ -397,7 +505,7 @@ namespace Ship_Game
             if (FleetPickPanel == null)
                 return;
             bool wasShown = FleetPick.Visible;
-            FleetPickPanel.Visible = FleetPick.Visible = show && Selected != null;
+            FleetPickPanel.Visible = FleetPick.Visible = show && (Selected != null || SelectedCadet != null);
             foreach (UIButton b in PerkButtons) // the list covers the perks
                 if (FleetPick.Visible) b.Visible = false;
             if (!FleetPick.Visible)
@@ -407,6 +515,28 @@ namespace Ship_Game
                 return;
             }
             FleetPick.Reset();
+            if (SelectedCadet != null) // the flanks of the fleets, for a cadet
+            {
+                EmpireOfficers officers = Player.Officers;
+                string hasCadet = Localizer.Token(GameText.CadetHasCadet), flagshipFlank = Localizer.Token(GameText.CadetFlagshipFlank);
+                foreach (Fleet fleet in Player.ActiveFleets)
+                {
+                    FleetFlank flagship = fleet.FlankOf(fleet.AdmiralShip ?? fleet.CommandShip);
+                    foreach (FleetFlank flank in EmpireOfficers.AllFlanks)
+                    {
+                        int ships = fleet.ShipsOf(flank).Count;
+                        if (ships == 0)
+                            continue;
+                        string text = string.Format(Localizer.Token(GameText.CadetFlankRow), fleet.Name, EmpireOfficers.FlankName(flank), ships);
+                        if (officers?.CadetOf(fleet, flank) is { } there && there != SelectedCadet)
+                            text += $" - {hasCadet}";
+                        if (flank == flagship && fleet.Admiral != null)
+                            text += $" - {flagshipFlank}";
+                        FleetPick.AddItem(new OfficerFleetPickItem(fleet, text) { Flank = flank });
+                    }
+                }
+                return;
+            }
             foreach (Fleet fleet in Player.ActiveFleets)
             {
                 if (!EmpireOfficers.Qualifies(fleet))
@@ -432,6 +562,13 @@ namespace Ship_Game
                 Universe.RunOnSimThread(() => EmpireOfficers.AssignToFleet(Player, a, fleet));
         }
 
+        internal void AssignCadetTo(Fleet fleet, FleetFlank flank)
+        {
+            ShowFleetPick(false);
+            if (SelectedCadet is { } c)
+                Universe.RunOnSimThread(() => EmpireOfficers.AssignCadet(Player, c, fleet, flank));
+        }
+
         internal void ToggleLock()
         {
             if (Selected is { } a)
@@ -440,6 +577,11 @@ namespace Ship_Game
 
         internal void TogglePool()
         {
+            if (SelectedCadet is { } c)
+            {
+                Universe.RunOnSimThread(() => EmpireOfficers.CadetToPool(Player, c));
+                return;
+            }
             if (Selected is not { } a)
                 return;
             if (a.Held)
@@ -450,7 +592,8 @@ namespace Ship_Game
 
         void GoToFleet()
         {
-            if (Selected is not { } a || EmpireOfficers.FleetOf(Player, a) is not { Ships.Count: > 0 } fleet)
+            Fleet fleet = SelectedCadet != null ? SelectedCadet.Fleet : Selected != null ? EmpireOfficers.FleetOf(Player, Selected) : null;
+            if (fleet is not { Ships.Count: > 0 })
                 return;
             ExitScreen();
             Opener?.ExitScreen();
@@ -492,7 +635,8 @@ namespace Ship_Game
             if (FleetPickPanel.Visible)
             {
                 batch.DrawRectangle(FleetPickPanel.Rect, new Color(118, 102, 67));
-                batch.DrawString(Fonts.Arial12Bold, Localizer.Token(FleetPick.NumEntries > 0 ? GameText.OfficerChooseFleet : GameText.OfficerNoFleetToAssign),
+                batch.DrawString(Fonts.Arial12Bold, Localizer.Token(FleetPick.NumEntries == 0 ? GameText.OfficerNoFleetToAssign
+                                                                    : SelectedCadet != null ? GameText.CadetChooseFlank : GameText.OfficerChooseFleet),
                                  new Vector2(FleetPickPanel.X + 8, FleetPickPanel.Y + 6), Colors.Cream);
             }
             batch.SafeEnd();
@@ -528,7 +672,7 @@ namespace Ship_Game
             batch.DrawString(Fonts.Arial14Bold, RankText, pos, Color.White);
             pos.Y += Fonts.Arial14Bold.LineSpacing + 4;
             SubTexture star = ResourceManager.Texture("UI/icon_star");
-            for (int i = 0; i < Selected.Rank; ++i)
+            for (int i = 0; i < Stars; ++i)
                 batch.Draw(star, new Rectangle((int)pos.X + 18 * i, (int)pos.Y, 16, 15), Color.White);
             batch.FillRectangle(XpBarRect, new Color(40, 35, 25));
             batch.FillRectangle(new RectF(XpBarRect.X, XpBarRect.Y, XpBarRect.W * XpShare, XpBarRect.H), new Color(190, 150, 60));
@@ -543,6 +687,8 @@ namespace Ship_Game
             batch.DrawString(Fonts.Arial12Bold, AboardText, cursor, Color.White);
             cursor.Y += Fonts.Arial12Bold.LineSpacing + 2;
             batch.DrawString(Fonts.Arial12Bold, BonusText, cursor, Color.LightGray);
+            if (!ShowsPerks)
+                return;
 
             batch.DrawString(Fonts.Arial14Bold, Localizer.Token(GameText.OfficerPerks), new Vector2(PerksRect.X, PerksRect.Y), Colors.Cream);
             float colW = (PerksRect.W - 60) / 3f;

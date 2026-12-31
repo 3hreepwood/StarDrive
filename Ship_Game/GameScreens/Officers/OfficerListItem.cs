@@ -14,7 +14,8 @@ namespace Ship_Game
     {
         public const int RowHeight = 40;
 
-        public readonly Officer Admiral;
+        public readonly Officer Admiral; // or
+        public readonly Cadet Cadet;     // in the Cadets tab
         public readonly string Status;
         public readonly bool Away;
         public bool Selected;
@@ -26,6 +27,16 @@ namespace Ship_Game
             Away = away;
         }
 
+        // a cadet's row: its name, its level as stars, and where it is
+        public OfficerListItem(Cadet cadet, string status)
+        {
+            Cadet = cadet;
+            Status = status;
+        }
+
+        string RowName => Admiral?.Name ?? Cadet.Name;
+        int Stars => Admiral?.Rank ?? Cadet.Level;
+
         public override void Draw(SpriteBatch batch, DrawTimes elapsed)
         {
             base.Draw(batch, elapsed);
@@ -33,14 +44,14 @@ namespace Ship_Game
                 batch.FillRectangle(Rect, new Color(70, 60, 40, 120).Premultiplied());
 
             var cursor = new Vector2(X + 6, Y + 3);
-            batch.DrawString(Fonts.Arial12Bold, Admiral.Name, cursor, Color.White);
+            batch.DrawString(Fonts.Arial12Bold, RowName, cursor, Color.White);
             cursor.Y += Fonts.Arial12Bold.LineSpacing + 2;
             batch.DrawString(Fonts.Arial12, Status, cursor, Away ? Color.Red : Color.Gray);
 
             SubTexture star = ResourceManager.Texture("UI/icon_star");
-            for (int i = 0; i < Admiral.Rank; ++i)
+            for (int i = 0; i < Stars; ++i)
                 batch.Draw(star, new Rectangle((int)Right - 22 - 13 * i, (int)Y + 4, 12, 11), Color.White);
-            if (Admiral.Locked)
+            if (Admiral is { Locked: true })
                 batch.Draw(ResourceManager.Texture("NewUI/icon_lock"), new Rectangle((int)Right - 26, (int)Y + 18, 16, 15), Color.White);
         }
     }
@@ -49,6 +60,7 @@ namespace Ship_Game
     public sealed class OfficerFleetPickItem : ScrollListItem<OfficerFleetPickItem>
     {
         public readonly Fleets.Fleet Fleet;
+        public Fleets.FleetFlank Flank; // for a cadet: the flank of the fleet
         readonly string Text;
 
         public OfficerFleetPickItem(Fleets.Fleet fleet, string text)

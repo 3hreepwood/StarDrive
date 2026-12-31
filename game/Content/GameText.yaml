@@ -24553,6 +24553,20 @@ PerkFleetLogisticsDesc:
  SPA: "Las naves de la flota se mueven otro 10% más rápido a velocidad sublumínica."
  UKR: "Кораблі флоту рухаються на досвітловій швидкості ще на 10% швидше."
  PTB: "As naves da frota se movem mais 10% mais rápido em velocidade sub-luz."
+CadetFlagshipFlank:
+ Id: 5507
+ ENG: "flagship's flank"
+ RUS: "фланг флагмана"
+ SPA: "flanco del buque insignia"
+ UKR: "фланг флагмана"
+ PTB: "flanco da nau capitânia"
+CadetHasCadet:
+ Id: 5522
+ ENG: "has a cadet"
+ RUS: "есть кадет"
+ SPA: "tiene un cadete"
+ UKR: "є кадет"
+ PTB: "tem um cadete"
 CadetTrainedNotify:
  Id: 5571
  ENG: "A new cadet, {0}, joins the cadet pool."
@@ -24637,6 +24651,90 @@ FlankRear:
  SPA: "retaguardia"
  UKR: "тил"
  PTB: "retaguarda"
+OfficersTabCadets:
+ Id: 5586
+ ENG: "Cadets"
+ RUS: "Кадеты"
+ SPA: "Cadetes"
+ UKR: "Кадети"
+ PTB: "Cadetes"
+CadetLevelLine:
+ Id: 5587
+ ENG: "Cadet, level {0} of 5"
+ RUS: "Кадет, уровень {0} из 5"
+ SPA: "Cadete, nivel {0} de 5"
+ UKR: "Кадет, рівень {0} з 5"
+ PTB: "Cadete, nível {0} de 5"
+CadetXp:
+ Id: 5588
+ ENG: "XP {0} / {1} to level {2}"
+ RUS: "Опыт {0} / {1} до уровня {2}"
+ SPA: "XP {0} / {1} para el nivel {2}"
+ UKR: "Досвід {0} / {1} до рівня {2}"
+ PTB: "XP {0} / {1} para o nível {2}"
+CadetXpReady:
+ Id: 5589
+ ENG: "XP {0}: promoted to admiral when there is room for another"
+ RUS: "Опыт {0}: станет адмиралом, когда освободится место"
+ SPA: "XP {0}: ascenderá a almirante cuando haya sitio para otro"
+ UKR: "Досвід {0}: стане адміралом, коли звільниться місце"
+ PTB: "XP {0}: será promovido a almirante quando houver vaga"
+CadetAssign:
+ Id: 5590
+ ENG: "Assign to flank"
+ RUS: "Назначить на фланг"
+ SPA: "Asignar a flanco"
+ UKR: "Призначити на фланг"
+ PTB: "Designar a flanco"
+CadetChooseFlank:
+ Id: 5591
+ ENG: "Choose a fleet's flank:"
+ RUS: "Выберите фланг флота:"
+ SPA: "Elige un flanco de una flota:"
+ UKR: "Оберіть фланг флоту:"
+ PTB: "Escolha um flanco de uma frota:"
+CadetFlankRow:
+ Id: 5592
+ ENG: "{0}: {1} flank ({2} ships)"
+ RUS: "{0}: фланг «{1}» (кораблей: {2})"
+ SPA: "{0}: flanco {1} ({2} naves)"
+ UKR: "{0}: фланг «{1}» (кораблів: {2})"
+ PTB: "{0}: flanco {1} ({2} naves)"
+CadetStatusAboard:
+ Id: 5593
+ ENG: "{0}, {1} flank, aboard {2}"
+ RUS: "{0}, фланг «{1}», на борту {2}"
+ SPA: "{0}, flanco {1}, a bordo de {2}"
+ UKR: "{0}, фланг «{1}», на борту {2}"
+ PTB: "{0}, flanco {1}, a bordo de {2}"
+CadetStatusPool:
+ Id: 5594
+ ENG: "in the cadet pool"
+ RUS: "в резерве кадетов"
+ SPA: "en la reserva de cadetes"
+ UKR: "у резерві кадетів"
+ PTB: "na reserva de cadetes"
+OfficersCadetsCount:
+ Id: 5595
+ ENG: "Cadets in the pool: {0} / {1}"
+ RUS: "Кадетов в резерве: {0} / {1}"
+ SPA: "Cadetes en la reserva: {0} / {1}"
+ UKR: "Кадетів у резерві: {0} / {1}"
+ PTB: "Cadetes na reserva: {0} / {1}"
+OfficersInTurns:
+ Id: 5596
+ ENG: "in {0} turns"
+ RUS: "через {0} ход."
+ SPA: "en {0} turnos"
+ UKR: "через {0} ход."
+ PTB: "em {0} turnos"
+OfficersTraining:
+ Id: 5597
+ ENG: "Training: 1 cadet / {0} turns"
+ RUS: "Подготовка: 1 кадет / {0} ход."
+ SPA: "Entrenamiento: 1 cadete / {0} turnos"
+ UKR: "Підготовка: 1 кадет / {0} ход."
+ PTB: "Treinamento: 1 cadete / {0} turnos"
 SolarArray:
  Id: 12005
  ENG: "Solar Array"

@@ -6754,6 +6754,10 @@ namespace Ship_Game
         PerkFleetLogistics = 5569,
         /// <summary>The fleet's ships move a further 10% faster at sub-light speed.</summary>
         PerkFleetLogisticsDesc = 5570,
+        /// <summary>flagship's flank</summary>
+        CadetFlagshipFlank = 5507,
+        /// <summary>has a cadet</summary>
+        CadetHasCadet = 5522,
         /// <summary>A new cadet, {0}, joins the cadet pool.</summary>
         CadetTrainedNotify = 5571,
         /// <summary>Cadet {0} is promoted to admiral.</summary>
@@ -6778,6 +6782,30 @@ namespace Ship_Game
         FlankScreen = 5584,
         /// <summary>rear</summary>
         FlankRear = 5585,
+        /// <summary>Cadets</summary>
+        OfficersTabCadets = 5586,
+        /// <summary>Cadet, level {0} of 5</summary>
+        CadetLevelLine = 5587,
+        /// <summary>XP {0} / {1} to level {2}</summary>
+        CadetXp = 5588,
+        /// <summary>XP {0}: promoted to admiral when there is room for another</summary>
+        CadetXpReady = 5589,
+        /// <summary>Assign to flank</summary>
+        CadetAssign = 5590,
+        /// <summary>Choose a fleet's flank:</summary>
+        CadetChooseFlank = 5591,
+        /// <summary>{0}: {1} flank ({2} ships)</summary>
+        CadetFlankRow = 5592,
+        /// <summary>{0}, {1} flank, aboard {2}</summary>
+        CadetStatusAboard = 5593,
+        /// <summary>in the cadet pool</summary>
+        CadetStatusPool = 5594,
+        /// <summary>Cadets in the pool: {0} / {1}</summary>
+        OfficersCadetsCount = 5595,
+        /// <summary>in {0} turns</summary>
+        OfficersInTurns = 5596,
+        /// <summary>Training: 1 cadet / {0} turns</summary>
+        OfficersTraining = 5597,
         /// <summary>At this resolution a UI Scale of {0}x lays the screens out as if the display were {1}x{2}, but they are made for at least {3}x{4}, so some may be cramped or overlap.</summary>
         UIScaleBelowSupportedTip = 7676,
         /// <summary>Windows scaling is {0}%. With Enable UI Scale off the game is drawn at {0}%, as Windows draws everything else, so the largest resolution is {1}x{2} on your {3}x{4} display. Tick Enable UI Scale to play at your display's own {3}x{4} and pick the size of menus and text in the list beside it; at 1x they are drawn at their own pixel size.</summary>

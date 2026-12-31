@@ -377,4 +377,35 @@ public class OfficerCadetTests : StarDriveTest
         Assert.IsTrue(playerCadet.InPool, "the player's cadet waits for the player");
         Assert.IsNotNull(ours);
     }
+
+    [TestMethod]
+    public void TheOfficersScreenShowsCadetsAndAssignsThemToAFlank()
+    {
+        (Fleet fleet, Officer admiral) = Arranged(Player, 6);
+        Cadet cadet = Player.Officers.NewCadet(Player);
+        var screen = new OfficersScreen(Universe, opener: null, admiral);
+        Game.Manager.AddScreenAndLoadContent(screen);
+        try
+        {
+            AssertEqual(admiral.Name, screen.ShownName);
+            screen.ShowTab(OfficersScreen.CadetsTab);
+            CollectionAssert.AreEqual(new[] { cadet.Name }, screen.RosterList.AllEntries.Select(i => i.Cadet.Name).ToArray(), "the Cadets tab");
+            screen.SelectCadet(cadet);
+            FleetFlank flank = Flanks(fleet)[1];
+            screen.AssignCadetTo(fleet, flank);
+            Universe.InvokePendingSimThreadActions();
+            AssertEqual(flank, fleet.FlankOf(cadet.Ship), "assigned from the screen");
+            string header = OfficersScreen.Header(Player);
+            StringAssert.Contains(header, string.Format(Localizer.Token(GameText.OfficersCount), Player.Officers.All.Count, Empire.LastFleetKey));
+            StringAssert.Contains(header, string.Format(Localizer.Token(GameText.OfficersCadetsCount), 0, G.MaxCadetsInPool));
+            StringAssert.Contains(header, string.Format(Localizer.Token(GameText.OfficersTraining), G.CadetTrainingTurns), "Training: 1 cadet / 40 turns");
+            PlaceCadetBuilding(Home, training: 1f, experience: 0f, capitalOnly: false);
+            StringAssert.Contains(OfficersScreen.Header(Player), string.Format(Localizer.Token(GameText.OfficersTraining), G.CadetTrainingTurns / 2),
+                                  "faster with a building's bonus");
+        }
+        finally
+        {
+            Game.Manager.RemoveScreen(screen);
+        }
+    }
 }
