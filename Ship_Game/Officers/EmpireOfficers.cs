@@ -278,7 +278,7 @@ namespace Ship_Game.Officers
             fleet.AdmiralShip = null;
         }
 
-        public const int MaxRank = 5;
+        public const int MaxRank = 10;
 
         // the experience an admiral needs for a rank; rank 1 at the start
         public static float RankXp(int rank)
@@ -290,6 +290,11 @@ namespace Ship_Game.Officers
                 case 3: return g.AdmiralRank3Xp;
                 case 4: return g.AdmiralRank4Xp;
                 case 5: return g.AdmiralRank5Xp;
+                case 6: return g.AdmiralRank6Xp;
+                case 7: return g.AdmiralRank7Xp;
+                case 8: return g.AdmiralRank8Xp;
+                case 9: return g.AdmiralRank9Xp;
+                case 10: return g.AdmiralRank10Xp;
                 default: return 0f;
             }
         }
@@ -342,8 +347,8 @@ namespace Ship_Game.Officers
             return null;
         }
 
-        // the perk choices waiting: the AI picks at once by its personality and the fleet's role; the player is asked,
-        // and after PerkAutoPickTurns the same rule picks for them
+        // the perk choices waiting: the AI picks at once by its personality and the fleet's role, both perks at a rank
+        // with two; the player is asked once per rank, and after PerkAutoPickTurns the same rule picks what is left
         void ChoosePerks(Empire empire, Officer admiral, float starDate)
         {
             for (int rank = AdmiralPerks.NextChoiceRank(admiral); rank != 0; rank = AdmiralPerks.NextChoiceRank(admiral))
@@ -351,48 +356,64 @@ namespace Ship_Game.Officers
                 Fleet fleet = FleetOf(empire, admiral);
                 if (!empire.isPlayer)
                 {
-                    Pick(empire, admiral, AdmiralPerks.PreferredBranch(empire, fleet), fleet, auto: false);
+                    if (!PickByRule(empire, admiral, fleet, auto: false))
+                        break;
                     continue;
                 }
                 int turns = GlobalStats.Defaults.PerkAutoPickTurns;
                 if (admiral.PerkChoiceSince <= 0f)
                 {
                     admiral.PerkChoiceSince = starDate;
-                    Note(empire, $"{admiral.Name} can choose a rank {rank} perk (auto in {turns} turns)", admiral);
-                    Notify(empire, fleet, string.Format(Localizer.Token(GameText.AdmiralPerkChoiceNotify), admiral.Name, rank, turns),
+                    int picks = AdmiralPerks.PicksAt(rank) - AdmiralPerks.TakenAt(admiral, rank);
+                    Note(empire, $"{admiral.Name} can choose {picks} rank {rank} perk{(picks > 1 ? "s" : "")} (auto in {turns} turns)", admiral);
+                    GameText text = picks > 1 ? GameText.AdmiralPerkChoiceTwoNotify : GameText.AdmiralPerkChoiceNotify;
+                    Notify(empire, fleet, string.Format(Localizer.Token(text), admiral.Name, rank, turns),
                            openOfficersOn: admiral); // a click opens the Officers screen on the admiral, to choose
                     return;
                 }
                 if (starDate < admiral.PerkChoiceSince + TurnsToStarDate(turns))
                     return; // still the player's to choose
-                Pick(empire, admiral, AdmiralPerks.PreferredBranch(empire, fleet), fleet, auto: true);
+                if (!PickByRule(empire, admiral, fleet, auto: true))
+                    break;
             }
             admiral.PerkChoiceSince = 0f;
         }
 
-        // the player chooses the admiral's perk of this branch for the rank waiting; false when no choice waits
+        // the AI's pick, and the player's auto-pick: the first branch in the empire's order whose perk is not taken yet
+        static bool PickByRule(Empire empire, Officer admiral, Fleet fleet, bool auto)
+        {
+            int rank = AdmiralPerks.NextChoiceRank(admiral);
+            foreach (PerkBranch branch in AdmiralPerks.BranchOrder(empire, fleet))
+                if (AdmiralPerks.Of(rank, branch) is { } perk && !AdmiralPerks.Has(admiral, perk))
+                    return Pick(empire, admiral, perk, rank, fleet, auto);
+            return Pick(empire, admiral, ResourceManager.AdmiralPerks.Find(p => p.Rank == rank && !AdmiralPerks.Has(admiral, p)), rank, fleet, auto);
+        }
+
+        // the player chooses the admiral's perk of this branch for the rank waiting; false when no choice waits, or the
+        // admiral has that perk already (the other pick of a rank with two)
         public static bool PickPerk(Empire empire, Officer admiral, PerkBranch branch)
         {
-            if (AdmiralPerks.NextChoiceRank(admiral) == 0)
+            int rank = AdmiralPerks.NextChoiceRank(admiral);
+            if (rank == 0 || AdmiralPerks.Of(rank, branch) is not { } perk || AdmiralPerks.Has(admiral, perk))
                 return false;
             Fleet fleet = FleetOf(empire, admiral);
-            Pick(empire, admiral, branch, fleet, auto: false);
+            Pick(empire, admiral, perk, rank, fleet, auto: false);
             if (fleet != null)
                 RefreshBonus(fleet);
-            FleetChanged(empire); // the next rank's choice, if one waits too
+            FleetChanged(empire); // the next choice, if one waits too
             return true;
         }
 
-        static void Pick(Empire empire, Officer admiral, PerkBranch branch, Fleet fleet, bool auto)
+        static bool Pick(Empire empire, Officer admiral, AdmiralPerk perk, int rank, Fleet fleet, bool auto)
         {
-            int rank = AdmiralPerks.NextChoiceRank(admiral);
-            AdmiralPerk perk = AdmiralPerks.Of(rank, branch) ?? ResourceManager.AdmiralPerks.Find(p => p.Rank == rank);
             if (perk == null)
-                return;
+                return false;
             admiral.Perks.Add(perk.Id);
-            admiral.PerkChoiceSince = 0f;
+            if (AdmiralPerks.NextChoiceRank(admiral) != rank)
+                admiral.PerkChoiceSince = 0f; // the rank's choice is made; the second pick of a rank with two keeps its timer
             Note(empire, $"{admiral.Name} takes {perk.Id} ({perk.Branch}, rank {rank}){(auto ? ", picked for them" : "")}", admiral);
             Notify(empire, fleet, string.Format(Localizer.Token(GameText.AdmiralPerkTakenNotify), admiral.Name, perk.Name, perk.Description));
+            return true;
         }
 
         // the fleet's admiral gains this experience; the rank, and the fleet's bonus, follow
@@ -426,11 +447,17 @@ namespace Ship_Game.Officers
             return promoted;
         }
 
-        // ranks 4 and 5 are held by at most as many of the empire's admirals as Globals allows
+        // the rare top ranks 8, 9 and 10 are held by at most as many of the empire's admirals as Globals allows
         bool RoomAtRank(int rank)
         {
             GamePlayGlobals g = GlobalStats.Defaults;
-            int cap = rank == 4 ? g.MaxAdmiralsRank4 : rank == 5 ? g.MaxAdmiralsRank5 : int.MaxValue;
+            int cap = rank switch
+            {
+                8 => g.MaxAdmiralsRank8,
+                9 => g.MaxAdmiralsRank9,
+                10 => g.MaxAdmiralsRank10,
+                _ => int.MaxValue,
+            };
             int holding = 0;
             for (int i = 0; i < All.Count; ++i)
                 if (All[i].Rank == rank)

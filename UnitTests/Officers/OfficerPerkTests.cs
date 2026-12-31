@@ -23,10 +23,12 @@ namespace UnitTests.Officers;
 public class OfficerPerkTests : StarDriveTest
 {
     const string Warship = "Terran-Prototype";
+    const string Carrier = "TEST_Heavy Carrier mk1";
+    const string Fabricator = "Kwark support mk1"; // has an ordnance fabricator
 
     public OfficerPerkTests()
     {
-        LoadStarterShips(Warship);
+        LoadStarterShips(Warship, Carrier, Fabricator);
         CreateUniverseAndPlayerEmpire();
         UState.Objects.EnableParallelUpdate = false;
         AddHomeWorldToEmpire(new Vector2(400_000f), Player);
@@ -79,7 +81,7 @@ public class OfficerPerkTests : StarDriveTest
     public void ThePerkFileHasOnePerkOfEachBranchAtEachRankWithItsText()
     {
         AdmiralPerk[] perks = ResourceManager.AdmiralPerks;
-        AssertEqual(15, perks.Length);
+        AssertEqual(30, perks.Length, "three perks at each of the ten ranks");
         for (int rank = 1; rank <= EmpireOfficers.MaxRank; ++rank)
             foreach (PerkBranch branch in new[] { PerkBranch.Tactical, PerkBranch.Defensive, PerkBranch.Command })
             {
@@ -348,5 +350,195 @@ public class OfficerPerkTests : StarDriveTest
         EmpireOfficers.RefreshBonus(fleet);
         AssertEqual(level + 1, ship.Level, "leaving and joining again gives no more");
         Assert.IsTrue(ship.VeteranCrewsGiven);
+    }
+
+    // the admiral has chosen every perk of ranks 1 to `through`: the Command one, and at a rank with two also the Defensive
+    static void ChosenThrough(Officer admiral, int through)
+    {
+        admiral.Perks.Clear();
+        for (int rank = 1; rank <= through; ++rank)
+        {
+            admiral.Perks.Add(AdmiralPerks.Of(rank, PerkBranch.Command).Id);
+            if (AdmiralPerks.PicksAt(rank) > 1)
+                admiral.Perks.Add(AdmiralPerks.Of(rank, PerkBranch.Defensive).Id);
+        }
+    }
+
+    [TestMethod]
+    public void TheFirstFourRanksKeepTheirPerksAndTheSpecialsAreAtRankTen()
+    {
+        string[] old = { "TargetLock", "ShieldsUp", "AcademyMentor", "FocusedFire", "DamageControl", "TightFormation",
+                         "LongRange", "ReinforcedHulls", "VeteranCrews", "RapidFire", "HoldTheLine", "RapidResponse" };
+        for (int i = 0; i < old.Length; ++i)
+            AssertEqual(i / 3 + 1, AdmiralPerks.Find(old[i]).Rank, $"{old[i]} stays at its rank, so old saves line up");
+        foreach (string special in new[] { "TacticalGenius", "LastStand", "InspiringLeader" })
+            AssertEqual(10, AdmiralPerks.Find(special).Rank, $"{special} is a rank 10 perk");
+    }
+
+    [TestMethod]
+    public void RanksOneToSevenTakeOnePerkAndEightToTenTwo()
+    {
+        for (int rank = 1; rank <= EmpireOfficers.MaxRank; ++rank)
+            AssertEqual(rank >= 8 ? 2 : 1, AdmiralPerks.PicksAt(rank), $"rank {rank}");
+
+        (Fleet fleet, _, Officer admiral) = Led(rank: 8);
+        ChosenThrough(admiral, 7);
+        AssertEqual(8, AdmiralPerks.NextChoiceRank(admiral));
+        Assert.IsTrue(EmpireOfficers.PickPerk(Player, admiral, PerkBranch.Tactical));
+        AssertEqual(8, AdmiralPerks.NextChoiceRank(admiral), "one more to choose at rank 8");
+        Assert.IsFalse(EmpireOfficers.PickPerk(Player, admiral, PerkBranch.Tactical), "not the same perk twice");
+        Assert.IsTrue(EmpireOfficers.PickPerk(Player, admiral, PerkBranch.Command));
+        AssertEqual(0, AdmiralPerks.NextChoiceRank(admiral), "two chosen: rank 8 is done");
+        Assert.IsFalse(EmpireOfficers.PickPerk(Player, admiral, PerkBranch.Defensive), "and no third");
+        AssertEqual(0.001f, 0.10f, fleet.OfficerBonus.Damage, "Alpha strike (the ranks below chose Command)");
+    }
+
+    [TestMethod]
+    public void TheSecondPickOfARankKeepsTheChoicesTimerAndTheAutoPickChoosesBoth()
+    {
+        (Fleet fleet, _, Officer admiral) = Led(rank: 8);
+        ChosenThrough(admiral, 7);
+        EmpireOfficers.UpdateStep(Player);
+        EmpireOfficers.FleetChanged(Player);
+        EmpireOfficers.UpdateStep(Player);
+        float asked = admiral.PerkChoiceSince;
+        Assert.IsTrue(asked > 0f, "asked");
+        EmpireOfficers.PickPerk(Player, admiral, PerkBranch.Command);
+        AssertEqual(asked, admiral.PerkChoiceSince, "the second pick waits on the same timer");
+
+        Turns(G.PerkAutoPickTurns);
+        EmpireOfficers.UpdateTurn(Player);
+        AssertEqual(2, AdmiralPerks.TakenAt(admiral, 8), "the auto-pick takes the one left");
+        AssertEqual(0f, admiral.PerkChoiceSince);
+
+        // from none chosen, the auto-pick takes both, by the empire's branch order
+        ChosenThrough(admiral, 7);
+        admiral.PerkChoiceSince = UState.StarDate - G.PerkAutoPickTurns * 0.1f - 0.1f;
+        EmpireOfficers.FleetChanged(Player);
+        EmpireOfficers.UpdateStep(Player);
+        PerkBranch[] order = AdmiralPerks.BranchOrder(Player, fleet);
+        Assert.IsTrue(AdmiralPerks.Has(admiral, AdmiralPerks.Of(8, order[0])), "the preferred branch");
+        Assert.IsTrue(AdmiralPerks.Has(admiral, AdmiralPerks.Of(8, order[1])), "and the next in the order");
+        Assert.IsFalse(AdmiralPerks.Has(admiral, AdmiralPerks.Of(8, order[2])));
+    }
+
+    [TestMethod]
+    public void TheBranchOrderIsThePreferredOneThenTheFleetsRole()
+    {
+        Enemy.data.DiplomaticPersonality = new DTrait { Name = "Aggressive" };
+        CollectionAssert.AreEqual(new[] { PerkBranch.Tactical, PerkBranch.Defensive, PerkBranch.Command },
+                                  AdmiralPerks.BranchOrder(Enemy, null), "aggressive, a fleet with no task defends next");
+        Enemy.data.DiplomaticPersonality = new DTrait { Name = "Pacifist" };
+        CollectionAssert.AreEqual(new[] { PerkBranch.Defensive, PerkBranch.Tactical, PerkBranch.Command },
+                                  AdmiralPerks.BranchOrder(Enemy, null), "pacifist: the other two in order");
+        Enemy.data.DiplomaticPersonality = new DTrait { Name = "Cunning" };
+        Enemy.data.EconomicPersonality = new ETrait { Name = "Expansionists" };
+        CollectionAssert.AreEqual(new[] { PerkBranch.Command, PerkBranch.Defensive, PerkBranch.Tactical },
+                                  AdmiralPerks.BranchOrder(Enemy, null), "builders: Command, then Defensive for a fleet with no task");
+    }
+
+    [TestMethod]
+    public void AnAIAdmiralChoosesBothPerksOfATopRankAtOnce()
+    {
+        Enemy.data.DiplomaticPersonality = new DTrait { Name = "Aggressive" };
+        Fleet fleet = Enemy.CreateFleet(1, null);
+        fleet.AddShip(SpawnShip(Warship, Enemy, new Vector2(-300_000f, 0f)));
+        typeof(Fleet).GetProperty(nameof(Fleet.Kept))!.SetValue(fleet, true); // a fleet the AI keeps between tasks
+        fleet.Update(FixedSimTime.Zero);
+        Enemy.Officers = new EmpireOfficers();
+        Officer admiral = Enemy.Officers.Recruit(Enemy);
+        admiral.Rank = 9;
+        EmpireOfficers.UpdateTurn(Enemy);
+        Assert.AreSame(admiral, fleet.Admiral, "setup");
+        AssertEqual(1 + 1 + 1 + 1 + 1 + 1 + 1 + 2 + 2, admiral.Perks.Count, "one perk each at ranks 1 to 7, two at 8 and 9");
+        CollectionAssert.IsSubsetOf(new[] { "AlphaStrike", "ShieldHarmonics", "ExtremeRange", "AblativePlating" }, admiral.Perks.ToArray(),
+                                    "Tactical, then Defensive for a fleet without a task");
+    }
+
+    [TestMethod]
+    public void AnOldSavesRankFiveSpecialIsRankTensAndItsAdmiralChoosesTheNewRankFivePerk()
+    {
+        (Fleet fleet, Ship ship, Officer admiral) = Led(rank: 5);
+        Perks(fleet, admiral, "TargetLock", "FocusedFire", "LongRange", "RapidFire", "TacticalGenius"); // as an old save has them
+        AssertEqual(5, AdmiralPerks.NextChoiceRank(admiral), "its rank 5 perk is the new one to choose");
+        AssertEqual(0.001f, 0.20f, ship.OfficerBonus.Damage, "and it keeps its special: the Tactical perks still doubled");
+        admiral.Rank = 10;
+        ChosenThrough(admiral, 9);
+        admiral.Perks.Add("TacticalGenius");
+        AssertEqual(10, AdmiralPerks.NextChoiceRank(admiral));
+        Assert.IsTrue(EmpireOfficers.PickPerk(Player, admiral, PerkBranch.Defensive));
+        AssertEqual(0, AdmiralPerks.NextChoiceRank(admiral), "the special it had is one of rank 10's two");
+    }
+
+    [TestMethod]
+    public void SensorSweepWidensTheSensorRange()
+    {
+        (float without, float with) = Measure("SensorSweep", s => s.SensorRange);
+        AssertEqual(1f, without * 1.25f, with);
+    }
+
+    [TestMethod]
+    public void CountermeasuresAddToTheShipsEcm()
+    {
+        (float without, float with) = Measure("MissileDecoys", s => s.ECMValue);
+        AssertEqual(0.001f, System.Math.Min(1f, without + 0.15f), with);
+    }
+
+    [TestMethod]
+    public void EvasiveManoeuvresTurnTheShipsFaster()
+    {
+        (float without, float with) = Measure("EvasiveManoeuvres", s => s.Stats.GetTurnRadsPerSec(s.Level));
+        Assert.IsTrue(without > 0f && without * 1.25f < Ship.MaxTurnRadians, $"setup: {without}");
+        AssertEqual(0.0001f, without * 1.25f, with);
+    }
+
+    [TestMethod]
+    public void HeavyOrdnanceAndSupplyLinesAddOrdnanceAndItsResupply()
+    {
+        (float without, float with) = Measure("HeavyOrdnance", s => s.OrdinanceMax);
+        Assert.IsTrue(without > 0f, "setup: the ship carries ordnance");
+        AssertEqual(0.01f, without * 1.25f, with);
+        (Fleet fleet, _, Officer admiral) = Led();
+        Ship maker = SpawnShip(Fabricator, Player, new Vector2(20_000f, 5000f));
+        fleet.AddShip(maker);
+        Perks(fleet, admiral);
+        float made = maker.OrdAddedPerSecond;
+        Assert.IsTrue(made > 0f, "setup: the ship makes ordnance");
+        Perks(fleet, admiral, "SupplyLines");
+        AssertEqual(0.001f, made * 1.25f, maker.OrdAddedPerSecond, "supply lines: +25% ordnance made");
+    }
+
+    [TestMethod]
+    public void QuickJumpShortensTheWarpSpool()
+    {
+        (float without, float with) = Measure("QuickJump", s => s.Stats.FTLSpoolTime);
+        Assert.IsTrue(without > 0f, "setup");
+        AssertEqual(0.001f, without * 0.75f, with);
+    }
+
+    [TestMethod]
+    public void RepelBoardersMakesTheDefendersHitHarder()
+    {
+        (float without, float with) = Measure("RepelBoarders", s => s.BoardingDefenseFactor);
+        AssertEqual(1f, without);
+        AssertEqual(1.5f, with);
+    }
+
+    [TestMethod]
+    public void FlightDeckDrillsReadyTheNextFighterFaster()
+    {
+        (Fleet fleet, _, Officer admiral) = Led();
+        Ship carrier = SpawnShip(Carrier, Player, new Vector2(20_000f, 5000f));
+        fleet.AddShip(carrier);
+        ShipModule hangar = carrier.Carrier.AllFighterHangars.First();
+        float Waited(params string[] perks)
+        {
+            Perks(fleet, admiral, perks);
+            hangar.HangarTimer = 10f;
+            hangar.Update(new FixedSimTime(1f));
+            return 10f - hangar.HangarTimer;
+        }
+        AssertEqual(0.001f, 1f, Waited(), "setup: a second a second");
+        AssertEqual(0.001f, 1.25f, Waited("FlightDeckDrills"), "+25%");
     }
 }

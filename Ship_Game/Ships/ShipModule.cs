@@ -1293,7 +1293,7 @@ namespace Ship_Game.Ships
             }
 
             if (Active && Is(ShipModuleType.Hangar))
-                HangarTimer -= timeStep.FixedTime;
+                HangarTimer -= timeStep.FixedTime * (1f + (Parent?.OfficerBonus?.HangarSpeed ?? 0f)); // Flight deck drills: the fleet admiral's perk
 
             // Shield Recharge / Discharge, down while its ship comes apart
             if (Is(ShipModuleType.Shield))

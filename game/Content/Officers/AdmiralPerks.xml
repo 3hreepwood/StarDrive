@@ -1,13 +1,14 @@
 <?xml version="1.0" encoding="utf-8"?>
 <!--
   Admiral perks, used with the Admirals rule. A mod can replace this file with its own Officers/AdmiralPerks.xml.
-  At each rank an admiral chooses one perk of that rank, one from each branch: Tactical, Defensive or Command.
+  Ranks 1 to 10, three perks a rank, one of each branch: Tactical, Defensive and Command. At ranks 1 to 7 an admiral
+  chooses one of them, from rank AdmiralTwoPerksFromRank (Globals, 8) on two.
   The perk's bonus is for the ships of the fleet the admiral leads, and goes with the admiral to another fleet.
 
   Id       a unique name, kept in saves (an id a mod removes just stops giving its bonus)
   NameId   the text id of the perk's name; DescId the text id of its description (GameText.yaml)
   Branch   Tactical, Defensive or Command
-  Rank     1 to 5
+  Rank     1 to 10
   Effect   what it does, with Amount (placeholder numbers):
     Weapon_Damage          +share of weapon damage                   (0.10 = +10%)
     Weapon_Range           +share of weapon range
@@ -24,26 +25,54 @@
     Tactical Genius        the admiral's Tactical perks count this many times (2 = doubled)
     Last Stand             +share of weapon damage while a ship is below half its health
     Inspiring Leader       the admiral's rank experience bonus counts this many times (2 = doubled)
-  The tech bonus names (Weapon_Damage ... Ship Experience Bonus) are the ones technologies use.
+    Sensor Range Bonus     +share of sensor range
+    Turn Rate              +share of turn rate
+    ECM                    +chance that a missile aimed at the ship loses its lock (added to its ECM)
+    Ordnance Capacity      +share of ordnance capacity
+    Ordnance Resupply      +share of the ordnance the ship makes each second
+    Boarding Defense       the ship's defenders hit boarders this share harder
+    Hangar Speed           its hangars ready the next fighter or shuttle this share faster
+    FTL Spool Bonus        -share of the time its warp drive takes to spool up
+  Weapon_Damage ... Ship Experience Bonus, Sensor Range Bonus and FTL Spool Bonus are the names technologies use.
 -->
 <AdmiralPerks>
-  <Perk Id="TargetLock"      NameId="5430" DescId="5431" Branch="Tactical"  Rank="1" Effect="Accuracy"              Amount="0.25"/>
-  <Perk Id="ShieldsUp"       NameId="5432" DescId="5433" Branch="Defensive" Rank="1" Effect="Shield Recharge"       Amount="0.25"/>
-  <Perk Id="AcademyMentor"   NameId="5434" DescId="5435" Branch="Command"   Rank="1" Effect="Ship Experience Bonus" Amount="0.25"/>
+  <Perk Id="TargetLock"         NameId="5430" DescId="5431" Branch="Tactical"  Rank="1"  Effect="Accuracy"               Amount="0.25"/>
+  <Perk Id="ShieldsUp"          NameId="5432" DescId="5433" Branch="Defensive" Rank="1"  Effect="Shield Recharge"        Amount="0.25"/>
+  <Perk Id="AcademyMentor"      NameId="5434" DescId="5435" Branch="Command"   Rank="1"  Effect="Ship Experience Bonus"  Amount="0.25"/>
 
-  <Perk Id="FocusedFire"     NameId="5436" DescId="5437" Branch="Tactical"  Rank="2" Effect="Weapon_Damage"         Amount="0.10"/>
-  <Perk Id="DamageControl"   NameId="5438" DescId="5439" Branch="Defensive" Rank="2" Effect="Repair Bonus"          Amount="0.25"/>
-  <Perk Id="TightFormation"  NameId="5440" DescId="5441" Branch="Command"   Rank="2" Effect="STL Speed Bonus"       Amount="0.10"/>
+  <Perk Id="FocusedFire"        NameId="5436" DescId="5437" Branch="Tactical"  Rank="2"  Effect="Weapon_Damage"          Amount="0.10"/>
+  <Perk Id="DamageControl"      NameId="5438" DescId="5439" Branch="Defensive" Rank="2"  Effect="Repair Bonus"           Amount="0.25"/>
+  <Perk Id="TightFormation"     NameId="5440" DescId="5441" Branch="Command"   Rank="2"  Effect="STL Speed Bonus"        Amount="0.10"/>
 
-  <Perk Id="LongRange"       NameId="5442" DescId="5443" Branch="Tactical"  Rank="3" Effect="Weapon_Range"          Amount="0.10"/>
-  <Perk Id="ReinforcedHulls" NameId="5444" DescId="5445" Branch="Defensive" Rank="3" Effect="Module HP Bonus"       Amount="0.15"/>
-  <Perk Id="VeteranCrews"    NameId="5446" DescId="5447" Branch="Command"   Rank="3" Effect="Veteran Crews"         Amount="1"/>
+  <Perk Id="LongRange"          NameId="5442" DescId="5443" Branch="Tactical"  Rank="3"  Effect="Weapon_Range"           Amount="0.10"/>
+  <Perk Id="ReinforcedHulls"    NameId="5444" DescId="5445" Branch="Defensive" Rank="3"  Effect="Module HP Bonus"        Amount="0.15"/>
+  <Perk Id="VeteranCrews"       NameId="5446" DescId="5447" Branch="Command"   Rank="3"  Effect="Veteran Crews"          Amount="1"/>
 
-  <Perk Id="RapidFire"       NameId="5448" DescId="5449" Branch="Tactical"  Rank="4" Effect="Fire Rate"             Amount="0.10"/>
-  <Perk Id="HoldTheLine"     NameId="5450" DescId="5451" Branch="Defensive" Rank="4" Effect="Shield Power Bonus"    Amount="0.15"/>
-  <Perk Id="RapidResponse"   NameId="5452" DescId="5453" Branch="Command"   Rank="4" Effect="FTL Speed Bonus"       Amount="0.15"/>
+  <Perk Id="RapidFire"          NameId="5448" DescId="5449" Branch="Tactical"  Rank="4"  Effect="Fire Rate"              Amount="0.10"/>
+  <Perk Id="HoldTheLine"        NameId="5450" DescId="5451" Branch="Defensive" Rank="4"  Effect="Shield Power Bonus"     Amount="0.15"/>
+  <Perk Id="RapidResponse"      NameId="5452" DescId="5453" Branch="Command"   Rank="4"  Effect="FTL Speed Bonus"        Amount="0.15"/>
 
-  <Perk Id="TacticalGenius"  NameId="5454" DescId="5455" Branch="Tactical"  Rank="5" Effect="Tactical Genius"       Amount="2"/>
-  <Perk Id="LastStand"       NameId="5456" DescId="5457" Branch="Defensive" Rank="5" Effect="Last Stand"            Amount="0.25"/>
-  <Perk Id="InspiringLeader" NameId="5458" DescId="5459" Branch="Command"   Rank="5" Effect="Inspiring Leader"      Amount="2"/>
+  <Perk Id="SensorSweep"        NameId="5541" DescId="5542" Branch="Tactical"  Rank="5"  Effect="Sensor Range Bonus"     Amount="0.25"/>
+  <Perk Id="MissileDecoys"      NameId="5543" DescId="5544" Branch="Defensive" Rank="5"  Effect="ECM"                    Amount="0.15"/>
+  <Perk Id="SupplyLines"        NameId="5545" DescId="5546" Branch="Command"   Rank="5"  Effect="Ordnance Resupply"      Amount="0.25"/>
+
+  <Perk Id="EvasiveManoeuvres"  NameId="5547" DescId="5548" Branch="Tactical"  Rank="6"  Effect="Turn Rate"              Amount="0.25"/>
+  <Perk Id="RepelBoarders"      NameId="5549" DescId="5550" Branch="Defensive" Rank="6"  Effect="Boarding Defense"       Amount="0.50"/>
+  <Perk Id="FlightDeckDrills"   NameId="5551" DescId="5552" Branch="Command"   Rank="6"  Effect="Hangar Speed"           Amount="0.25"/>
+
+  <Perk Id="HeavyOrdnance"      NameId="5553" DescId="5554" Branch="Tactical"  Rank="7"  Effect="Ordnance Capacity"      Amount="0.25"/>
+  <Perk Id="EmergencyRepairs"   NameId="5555" DescId="5556" Branch="Defensive" Rank="7"  Effect="Repair Bonus"           Amount="0.25"/>
+  <Perk Id="QuickJump"          NameId="5557" DescId="5558" Branch="Command"   Rank="7"  Effect="FTL Spool Bonus"        Amount="0.25"/>
+
+  <Perk Id="AlphaStrike"        NameId="5559" DescId="5560" Branch="Tactical"  Rank="8"  Effect="Weapon_Damage"          Amount="0.10"/>
+  <Perk Id="ShieldHarmonics"    NameId="5561" DescId="5562" Branch="Defensive" Rank="8"  Effect="Shield Recharge"        Amount="0.25"/>
+  <Perk Id="EliteTraining"      NameId="5563" DescId="5564" Branch="Command"   Rank="8"  Effect="Ship Experience Bonus"  Amount="0.25"/>
+
+  <Perk Id="ExtremeRange"       NameId="5565" DescId="5566" Branch="Tactical"  Rank="9"  Effect="Weapon_Range"           Amount="0.10"/>
+  <Perk Id="AblativePlating"    NameId="5567" DescId="5568" Branch="Defensive" Rank="9"  Effect="Module HP Bonus"        Amount="0.15"/>
+  <Perk Id="FleetLogistics"     NameId="5569" DescId="5570" Branch="Command"   Rank="9"  Effect="STL Speed Bonus"        Amount="0.10"/>
+
+  <Perk Id="TacticalGenius"     NameId="5454" DescId="5455" Branch="Tactical"  Rank="10" Effect="Tactical Genius"        Amount="2"/>
+  <Perk Id="LastStand"          NameId="5456" DescId="5457" Branch="Defensive" Rank="10" Effect="Last Stand"             Amount="0.25"/>
+  <Perk Id="InspiringLeader"    NameId="5458" DescId="5459" Branch="Command"   Rank="10" Effect="Inspiring Leader"       Amount="2"/>
 </AdmiralPerks>

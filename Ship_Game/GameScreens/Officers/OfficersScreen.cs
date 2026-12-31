@@ -100,9 +100,9 @@ namespace Ship_Game
             PortraitRect = new RectF(Details.X + 15, Details.Y + 15, 100, 120);
             XpBarRect = new RectF(PortraitRect.Right + 15, PortraitRect.Y + 92, 300, 12);
             CommandRect = new RectF(Details.X + 15, PortraitRect.Bottom + 15, Details.W - 30, 110);
-            PerksRect = new RectF(Details.X + 15, CommandRect.Bottom + 10, Details.W - 30, 30 + 22 + EmpireOfficers.MaxRank * 26 + 26);
-
-            float buttonsY = PerksRect.Bottom + 12;
+            float buttonsY = Details.Bottom - 45; // the perks fill the room between the command and the buttons
+            float perksH = Math.Min(52 + EmpireOfficers.MaxRank * 26 + 26, buttonsY - 10 - (CommandRect.Bottom + 10));
+            PerksRect = new RectF(Details.X + 15, CommandRect.Bottom + 10, Details.W - 30, perksH);
             AssignButton = Add(new BlueButton(new Vector2(Details.X + 15, buttonsY), GameText.OfficerAssign));
             LockButton = Add(new BlueButton(new Vector2(Details.X + 15 + 190, buttonsY), GameText.OfficerLock));
             PoolButton = Add(new BlueButton(new Vector2(Details.X + 15 + 380, buttonsY), GameText.OfficerSendToPool));
@@ -218,12 +218,17 @@ namespace Ship_Game
             ShowDetails();
         }
 
-        static string RankName(int rank) => Localizer.Token(rank switch
+        internal static string RankName(int rank) => Localizer.Token(rank switch
         {
             2 => GameText.OfficerRank2,
             3 => GameText.OfficerRank3,
             4 => GameText.OfficerRank4,
             5 => GameText.OfficerRank5,
+            6 => GameText.OfficerRank6,
+            7 => GameText.OfficerRank7,
+            8 => GameText.OfficerRank8,
+            9 => GameText.OfficerRank9,
+            10 => GameText.OfficerRank10,
             _ => GameText.OfficerRank1,
         });
 
@@ -303,33 +308,56 @@ namespace Ship_Game
                 Add(GameText.OfficerBonusRecharge, b.ShieldRecharge);
                 Add(GameText.OfficerBonusHull, b.Hull);
                 Add(GameText.OfficerBonusLastStand, b.LastStand);
+                Add(GameText.OfficerBonusSensors, b.SensorRange);
+                Add(GameText.OfficerBonusTurn, b.TurnRate);
+                Add(GameText.OfficerBonusEcm, b.Ecm);
+                Add(GameText.OfficerBonusOrdnance, b.OrdnanceCapacity);
+                Add(GameText.OfficerBonusResupply, b.OrdnanceResupply);
+                Add(GameText.OfficerBonusBoarding, b.BoardingDefense);
+                Add(GameText.OfficerBonusHangar, b.HangarSpeed);
+                if (b.FtlSpool > 0f)
+                    parts.Add(string.Format(Localizer.Token(GameText.OfficerBonusMinusPercent), Localizer.Token(GameText.OfficerBonusSpool),
+                                            (int)Math.Round(b.FtlSpool * 100f)));
                 if (b.VeteranLevels > 0)
                     parts.Add(string.Format(Localizer.Token(GameText.OfficerBonusVeteran), b.VeteranLevels));
             }
             return parts.IsEmpty ? Localizer.Token(GameText.OfficerNone) : string.Join(", ", parts);
         }
 
-        // rank by rank, the chosen perk bright, the other two dimmed, ranks not reached darker; a choice waiting shows its
-        // three perks as buttons
-        void ShowPerks(Officer a, float now)
+        // the rank rows that fit, from FirstRow; the list scrolls with the mouse wheel when not all ten fit
+        internal int RowsShown => Math.Clamp((int)((PerksRect.H - 52 - 26) / 26), 1, EmpireOfficers.MaxRank);
+        internal int FirstRow { get; private set; }
+
+        // rank by rank, the chosen perks bright, the others dimmed, ranks not reached darker; a choice waiting shows the
+        // perks still to choose as buttons, one of three below AdmiralTwoPerksFromRank, two from it on. The rows shown
+        // move to the choice waiting, else to the admiral's rank
+        void ShowPerks(Officer a, float now, bool scrollToRank = true)
         {
             float colW = (PerksRect.W - 60) / 3f;
             int pending = AdmiralPerks.NextChoiceRank(a);
+            if (scrollToRank)
+                FirstRow = Math.Clamp((pending != 0 ? pending : a.Rank) - RowsShown, 0, EmpireOfficers.MaxRank - RowsShown);
+            RowsText = $"{FirstRow + 1}-{FirstRow + RowsShown} / {EmpireOfficers.MaxRank}";
             for (int r = 0; r < EmpireOfficers.MaxRank; ++r)
+                for (int c = 0; c < 3; ++c)
+                    Cells[r, c] = default;
+            for (int row = 0; row < RowsShown; ++row)
             {
+                int r = FirstRow + row;
                 int rank = r + 1;
-                string chosen = rank <= a.Perks.Count ? a.Perks[rank - 1] : null;
+                bool done = AdmiralPerks.TakenAt(a, rank) >= AdmiralPerks.PicksAt(rank);
                 for (int c = 0; c < 3; ++c)
                 {
                     AdmiralPerk perk = AdmiralPerks.Of(rank, Branches[c]);
-                    var rect = new RectF(PerksRect.X + 60 + c * colW, PerksRect.Y + 52 + r * 26, colW - 8, 24);
+                    var rect = new RectF(PerksRect.X + 60 + c * colW, PerksRect.Y + 52 + row * 26, colW - 8, 24);
+                    bool has = AdmiralPerks.Has(a, perk);
                     Color color = perk == null ? Color.Transparent
-                                : chosen == perk.Id ? Color.Gold
-                                : chosen != null ? new Color(110, 110, 110)
+                                : has ? Color.Gold
+                                : rank <= a.Rank && done ? new Color(110, 110, 110)
                                 : rank == pending ? Color.White
                                 : new Color(70, 70, 70);
                     Cells[r, c] = new PerkCell { Perk = perk, Rect = rect, Color = color };
-                    if (rank == pending && perk != null)
+                    if (rank == pending && perk != null && !has)
                     {
                         UIButton button = PerkButtons[c];
                         button.Text = perk.Name;
@@ -345,8 +373,23 @@ namespace Ship_Game
                 int turnsLeft = a.PerkChoiceSince > 0f
                     ? TurnsUntil(a.PerkChoiceSince + GlobalStats.Defaults.PerkAutoPickTurns * 0.1f, now)
                     : GlobalStats.Defaults.PerkAutoPickTurns;
-                ChooseText = string.Format(Localizer.Token(GameText.OfficerChoosePerk), pending, turnsLeft);
+                int left = AdmiralPerks.PicksAt(pending) - AdmiralPerks.TakenAt(a, pending);
+                ChooseText = AdmiralPerks.PicksAt(pending) > 1
+                    ? string.Format(Localizer.Token(GameText.OfficerChoosePerkTwo), pending, turnsLeft, left)
+                    : string.Format(Localizer.Token(GameText.OfficerChoosePerk), pending, turnsLeft);
             }
+        }
+
+        // the mouse wheel over the perks shows the ranks above or below
+        void ScrollPerks(int rows)
+        {
+            int first = Math.Clamp(FirstRow + rows, 0, EmpireOfficers.MaxRank - RowsShown);
+            if (first == FirstRow || Selected == null)
+                return;
+            FirstRow = first;
+            foreach (UIButton b in PerkButtons)
+                b.Visible = false;
+            ShowPerks(Selected, Universe.UState.StarDate, scrollToRank: false);
         }
 
         void ShowFleetPick(bool show)
@@ -428,6 +471,11 @@ namespace Ship_Game
             }
             if (base.HandleInput(input))
                 return true;
+            if (!FleetPickPanel.Visible && PerksRect.HitTest(input.CursorPosition) && (input.ScrollIn || input.ScrollOut))
+            {
+                ScrollPerks(input.ScrollIn ? -1 : 1);
+                return true;
+            }
             // a perk's description on hover
             for (int r = 0; r < EmpireOfficers.MaxRank; ++r)
                 for (int c = 0; c < 3; ++c)
@@ -500,9 +548,12 @@ namespace Ship_Game
             float colW = (PerksRect.W - 60) / 3f;
             for (int c = 0; c < 3; ++c)
                 batch.DrawString(Fonts.Arial12Bold, BranchNames[c], new Vector2(PerksRect.X + 60 + c * colW, PerksRect.Y + 28), Color.Gray);
-            for (int r = 0; r < EmpireOfficers.MaxRank; ++r)
+            if (RowsShown < EmpireOfficers.MaxRank) // ranks 3-9 of 10: the wheel shows the others
+                batch.DrawString(Fonts.Arial12, RowsText, new Vector2(PerksRect.Right - Fonts.Arial12.TextWidth(RowsText), PerksRect.Y + 3), Color.Gray);
+            for (int row = 0; row < RowsShown; ++row)
             {
-                batch.DrawString(Fonts.Arial12Bold, RankStars[r], new Vector2(PerksRect.X, PerksRect.Y + 56 + r * 26), Color.Gray);
+                int r = FirstRow + row;
+                batch.DrawString(Fonts.Arial12Bold, RankStars[r], new Vector2(PerksRect.X, PerksRect.Y + 56 + row * 26), Color.Gray);
                 for (int c = 0; c < 3; ++c)
                 {
                     PerkCell cell = Cells[r, c];
@@ -514,10 +565,11 @@ namespace Ship_Game
                 }
             }
             if (ChooseText != null)
-                batch.DrawString(Fonts.Arial12Bold, ChooseText, new Vector2(PerksRect.X, PerksRect.Y + 56 + EmpireOfficers.MaxRank * 26), Color.Orange);
+                batch.DrawString(Fonts.Arial12Bold, ChooseText, new Vector2(PerksRect.X, PerksRect.Y + 56 + RowsShown * 26), Color.Orange);
         }
 
-        static readonly string[] RankStars = { "1", "2", "3", "4", "5" };
+        static readonly string[] RankStars = { "1", "2", "3", "4", "5", "6", "7", "8", "9", "10" };
+        string RowsText = "";
         readonly string[] BranchNames = { Localizer.Token(GameText.PerkBranchTactical), Localizer.Token(GameText.PerkBranchDefensive),
                                           Localizer.Token(GameText.OfficerCommand) };
     }

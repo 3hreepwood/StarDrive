@@ -317,6 +317,38 @@ public class OfficerControlTests : StarDriveTest
             Game.Manager.RemoveScreen(screen);
         }
     }
+    [TestMethod]
+    public void AtATopRankTheScreenShowsTheTwoPerksStillToChooseInTheRowsInView()
+    {
+        FleetOf(Player, 1, 2);
+        Officer admiral = Admirals(8)[0]; // its Command perk of rank 8 chosen, one more to choose
+        EmpireOfficers.UpdateTurn(Player);
+        OfficersScreen screen = OpenScreen(admiral);
+        try
+        {
+            Assert.IsTrue(screen.PerkButtons[0].Visible && screen.PerkButtons[1].Visible, "Tactical and Defensive are buttons");
+            Assert.IsFalse(screen.PerkButtons[2].Visible, "the Command perk it chose is not");
+            Assert.IsTrue(screen.FirstRow < 8 && screen.FirstRow + screen.RowsShown >= 8, "the rank 8 row is in view");
+            screen.PerkButtons[0].OnClick(screen.PerkButtons[0]);
+            Universe.InvokePendingSimThreadActions();
+            screen.Update(0f);
+            Assert.IsFalse(screen.PerkButtons.Any(b => b.Visible), "two chosen: rank 8 is done");
+            AssertEqual(2, AdmiralPerks.TakenAt(admiral, 8));
+        }
+        finally
+        {
+            Game.Manager.RemoveScreen(screen);
+        }
+    }
+
+    [TestMethod]
+    public void TheTenRanksHaveTheirNames()
+    {
+        string[] names = { "Commodore", "Rear Admiral (lower half)", "Rear Admiral", "Vice Admiral", "Admiral", "Senior Admiral",
+                           "Fleet Admiral", "Grand Admiral", "Supreme Admiral", "Legendary Admiral" };
+        for (int rank = 1; rank <= EmpireOfficers.MaxRank; ++rank)
+            AssertEqual(names[rank - 1], OfficersScreen.RankName(rank));
+    }
 }
 
 /// <summary>The fleet screen's Officers button, only under the Admirals rule</summary>
@@ -339,6 +371,32 @@ public class OfficersButtonTests : UIScaleTestBase
             fleets.OfficersButton.OnClick(fleets.OfficersButton);
             OfficerControlTests.AddPendingScreens(Game.Manager);
             Assert.IsNotNull(Game.Manager.FindScreen<OfficersScreen>(), "the button opens the Officers screen");
+        });
+    }
+}
+
+/// <summary>On a small screen the ten rank rows of the perks do not all fit: they scroll, and open on the choice waiting</summary>
+[TestClass]
+public class OfficersScreenSmallTests : UIScaleTestBase
+{
+    [TestMethod]
+    public void TheRankRowsScrollAndOpenOnTheChoiceWaiting()
+    {
+        OnScreen(1280, 720, 1, () =>
+        {
+            UniverseScreen u = OpenUniverse();
+            u.UState.P.EnableOfficers = true;
+            Empire player = u.UState.Player;
+            player.Officers = new EmpireOfficers();
+            Officer admiral = player.Officers.Recruit(player);
+            admiral.Rank = 9;
+            for (int rank = 1; rank <= 8; ++rank)
+                for (int pick = 0; pick < AdmiralPerks.PicksAt(rank); ++pick)
+                    admiral.Perks.Add(AdmiralPerks.Of(rank, (PerkBranch)pick).Id);
+            var screen = new OfficersScreen(u, opener: null, admiral);
+            Game.Manager.AddScreenAndLoadContent(screen);
+            Assert.IsTrue(screen.RowsShown < EmpireOfficers.MaxRank, $"setup: not all ten rows fit ({screen.RowsShown})");
+            Assert.IsTrue(screen.FirstRow > 0 && screen.FirstRow + screen.RowsShown >= 9, $"the rank 9 row is in view (from {screen.FirstRow + 1})");
         });
     }
 }

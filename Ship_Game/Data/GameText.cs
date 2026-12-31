@@ -6574,13 +6574,13 @@ namespace Ship_Game
         OfficerRankLine = 5477,
         /// <summary>Commodore</summary>
         OfficerRank1 = 5478,
-        /// <summary>Rear Admiral</summary>
+        /// <summary>Rear Admiral (lower half)</summary>
         OfficerRank2 = 5479,
-        /// <summary>Vice Admiral</summary>
+        /// <summary>Rear Admiral</summary>
         OfficerRank3 = 5480,
-        /// <summary>Admiral</summary>
+        /// <summary>Vice Admiral</summary>
         OfficerRank4 = 5481,
-        /// <summary>Fleet Admiral</summary>
+        /// <summary>Admiral</summary>
         OfficerRank5 = 5482,
         /// <summary>XP {0} / {1} to rank {2}</summary>
         OfficerXp = 5483,
@@ -6662,6 +6662,98 @@ namespace Ship_Game
         OfficersNoAdmirals = 5523,
         /// <summary>No fleet with a warship to lead</summary>
         OfficerNoFleetToAssign = 5524,
+        /// <summary>Senior Admiral</summary>
+        OfficerRank6 = 5525,
+        /// <summary>Fleet Admiral</summary>
+        OfficerRank7 = 5526,
+        /// <summary>Grand Admiral</summary>
+        OfficerRank8 = 5527,
+        /// <summary>Supreme Admiral</summary>
+        OfficerRank9 = 5528,
+        /// <summary>Legendary Admiral</summary>
+        OfficerRank10 = 5529,
+        /// <summary>Admiral {0} can choose two rank {1} perks on the Officers page. They are chosen for them in {2} turns.</summary>
+        AdmiralPerkChoiceTwoNotify = 5530,
+        /// <summary>Choose {2} of the rank {0} perks (picked for you in {1} turns)</summary>
+        OfficerChoosePerkTwo = 5531,
+        /// <summary>sensor range</summary>
+        OfficerBonusSensors = 5532,
+        /// <summary>turn rate</summary>
+        OfficerBonusTurn = 5533,
+        /// <summary>missile evasion</summary>
+        OfficerBonusEcm = 5534,
+        /// <summary>ordnance capacity</summary>
+        OfficerBonusOrdnance = 5535,
+        /// <summary>ordnance resupply</summary>
+        OfficerBonusResupply = 5536,
+        /// <summary>boarding defence</summary>
+        OfficerBonusBoarding = 5537,
+        /// <summary>hangar speed</summary>
+        OfficerBonusHangar = 5538,
+        /// <summary>warp spool time</summary>
+        OfficerBonusSpool = 5539,
+        /// <summary>{0} -{1}%</summary>
+        OfficerBonusMinusPercent = 5540,
+        /// <summary>Sensor Sweep</summary>
+        PerkSensorSweep = 5541,
+        /// <summary>The fleet sees farther: +25% sensor range.</summary>
+        PerkSensorSweepDesc = 5542,
+        /// <summary>Countermeasures</summary>
+        PerkCountermeasures = 5543,
+        /// <summary>Missiles aimed at the fleet's ships lose their lock 15% more often.</summary>
+        PerkCountermeasuresDesc = 5544,
+        /// <summary>Supply Lines</summary>
+        PerkSupplyLines = 5545,
+        /// <summary>The fleet's ships make their own ordnance 25% faster.</summary>
+        PerkSupplyLinesDesc = 5546,
+        /// <summary>Evasive Manoeuvres</summary>
+        PerkEvasiveManoeuvres = 5547,
+        /// <summary>The fleet's ships turn 25% faster.</summary>
+        PerkEvasiveManoeuvresDesc = 5548,
+        /// <summary>Repel Boarders</summary>
+        PerkRepelBoarders = 5549,
+        /// <summary>The defenders of the fleet's ships hit boarders 50% harder.</summary>
+        PerkRepelBoardersDesc = 5550,
+        /// <summary>Flight Deck Drills</summary>
+        PerkFlightDeckDrills = 5551,
+        /// <summary>The fleet's hangars ready their next fighter or shuttle 25% faster.</summary>
+        PerkFlightDeckDrillsDesc = 5552,
+        /// <summary>Heavy Ordnance</summary>
+        PerkHeavyOrdnance = 5553,
+        /// <summary>The fleet's ships carry 25% more ordnance.</summary>
+        PerkHeavyOrdnanceDesc = 5554,
+        /// <summary>Emergency Repairs</summary>
+        PerkEmergencyRepairs = 5555,
+        /// <summary>The fleet's ships repair a further 25% faster.</summary>
+        PerkEmergencyRepairsDesc = 5556,
+        /// <summary>Quick Jump</summary>
+        PerkQuickJump = 5557,
+        /// <summary>The fleet's warp drives spool up 25% faster.</summary>
+        PerkQuickJumpDesc = 5558,
+        /// <summary>Alpha Strike</summary>
+        PerkAlphaStrike = 5559,
+        /// <summary>The fleet's weapons deal a further 10% more damage.</summary>
+        PerkAlphaStrikeDesc = 5560,
+        /// <summary>Shield Harmonics</summary>
+        PerkShieldHarmonics = 5561,
+        /// <summary>The fleet's shields recharge a further 25% faster.</summary>
+        PerkShieldHarmonicsDesc = 5562,
+        /// <summary>Elite Training</summary>
+        PerkEliteTraining = 5563,
+        /// <summary>The fleet's ships earn a further 25% more experience.</summary>
+        PerkEliteTrainingDesc = 5564,
+        /// <summary>Extreme Range</summary>
+        PerkExtremeRange = 5565,
+        /// <summary>The fleet's weapons reach a further 10% farther.</summary>
+        PerkExtremeRangeDesc = 5566,
+        /// <summary>Ablative Plating</summary>
+        PerkAblativePlating = 5567,
+        /// <summary>The fleet's armour takes damage as if it had a further 15% more hit points.</summary>
+        PerkAblativePlatingDesc = 5568,
+        /// <summary>Fleet Logistics</summary>
+        PerkFleetLogistics = 5569,
+        /// <summary>The fleet's ships move a further 10% faster at sub-light speed.</summary>
+        PerkFleetLogisticsDesc = 5570,
         /// <summary>At this resolution a UI Scale of {0}x lays the screens out as if the display were {1}x{2}, but they are made for at least {3}x{4}, so some may be cramped or overlap.</summary>
         UIScaleBelowSupportedTip = 7676,
         /// <summary>Windows scaling is {0}%. With Enable UI Scale off the game is drawn at {0}%, as Windows draws everything else, so the largest resolution is {1}x{2} on your {3}x{4} display. Tick Enable UI Scale to play at your display's own {3}x{4} and pick the size of menus and text in the list beside it; at 1x they are drawn at their own pixel size.</summary>

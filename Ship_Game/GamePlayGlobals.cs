@@ -126,16 +126,24 @@ public class GamePlayGlobals
     [StarData] public float AdmiralKillXpShare = 0.5f;
     [StarData] public float AdmiralBattleXp = 10f;
     [StarData] public float AdmiralDefenceXp = 15f;
-    // the experience an admiral needs for ranks 2 to 5 (rank 1 at the start), and how many of an empire's admirals may
-    // hold rank 4 and rank 5
+    // the experience an admiral needs for ranks 2 to 10 (rank 1 at the start), a slow curve, and how many of an
+    // empire's admirals may hold the rare top ranks 8, 9 and 10
     [StarData] public float AdmiralRank2Xp = 500f;
-    [StarData] public float AdmiralRank3Xp = 2000f;
-    [StarData] public float AdmiralRank4Xp = 6000f;
-    [StarData] public float AdmiralRank5Xp = 15000f;
-    [StarData] public int MaxAdmiralsRank4 = 2;
-    [StarData] public int MaxAdmiralsRank5 = 1;
-    // how much faster ships in an admiral's fleet earn experience per admiral rank (+10% at rank 1 to +50% at rank 5)
+    [StarData] public float AdmiralRank3Xp = 1200f;
+    [StarData] public float AdmiralRank4Xp = 2500f;
+    [StarData] public float AdmiralRank5Xp = 4500f;
+    [StarData] public float AdmiralRank6Xp = 7000f;
+    [StarData] public float AdmiralRank7Xp = 10000f;
+    [StarData] public float AdmiralRank8Xp = 14000f;
+    [StarData] public float AdmiralRank9Xp = 19000f;
+    [StarData] public float AdmiralRank10Xp = 25000f;
+    [StarData] public int MaxAdmiralsRank8 = 2;
+    [StarData] public int MaxAdmiralsRank9 = 1;
+    [StarData] public int MaxAdmiralsRank10 = 1;
+    // how much faster ships in an admiral's fleet earn experience per admiral rank (+10% at rank 1 to +100% at rank 10)
     [StarData] public float AdmiralXpBonusPerRank = 0.1f;
+    // from this rank on an admiral chooses two of the rank's three perks, below it one
+    [StarData] public int AdmiralTwoPerksFromRank = 8;
     // a free admiral takes a fleet from one at least this many ranks lower (at least 1)
     [StarData] public int AdmiralSwapRankGap = 1;
     // an admiral leads a fleet at least this many turns before a better one can take it over

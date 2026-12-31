@@ -23925,32 +23925,32 @@ OfficerRank1:
  PTB: "Comodoro"
 OfficerRank2:
  Id: 5479
+ ENG: "Rear Admiral (lower half)"
+ RUS: "Контр-адмирал (младший)"
+ SPA: "Contraalmirante (segunda)"
+ UKR: "Контрадмірал (молодший)"
+ PTB: "Contra-almirante (júnior)"
+OfficerRank3:
+ Id: 5480
  ENG: "Rear Admiral"
  RUS: "Контр-адмирал"
  SPA: "Contraalmirante"
  UKR: "Контрадмірал"
  PTB: "Contra-almirante"
-OfficerRank3:
- Id: 5480
+OfficerRank4:
+ Id: 5481
  ENG: "Vice Admiral"
  RUS: "Вице-адмирал"
  SPA: "Vicealmirante"
  UKR: "Віцеадмірал"
  PTB: "Vice-almirante"
-OfficerRank4:
- Id: 5481
+OfficerRank5:
+ Id: 5482
  ENG: "Admiral"
  RUS: "Адмирал"
  SPA: "Almirante"
  UKR: "Адмірал"
  PTB: "Almirante"
-OfficerRank5:
- Id: 5482
- ENG: "Fleet Admiral"
- RUS: "Адмирал флота"
- SPA: "Almirante de la flota"
- UKR: "Адмірал флоту"
- PTB: "Almirante de frota"
 OfficerXp:
  Id: 5483
  ENG: "XP {0} / {1} to rank {2}"
@@ -24231,6 +24231,328 @@ OfficerNoFleetToAssign:
  SPA: "Ninguna flota con una nave de guerra"
  UKR: "Немає флоту з бойовим кораблем"
  PTB: "Nenhuma frota com nave de guerra"
+OfficerRank6:
+ Id: 5525
+ ENG: "Senior Admiral"
+ RUS: "Старший адмирал"
+ SPA: "Almirante superior"
+ UKR: "Старший адмірал"
+ PTB: "Almirante sênior"
+OfficerRank7:
+ Id: 5526
+ ENG: "Fleet Admiral"
+ RUS: "Адмирал флота"
+ SPA: "Almirante de la flota"
+ UKR: "Адмірал флоту"
+ PTB: "Almirante de frota"
+OfficerRank8:
+ Id: 5527
+ ENG: "Grand Admiral"
+ RUS: "Гранд-адмирал"
+ SPA: "Gran almirante"
+ UKR: "Гранд-адмірал"
+ PTB: "Grande almirante"
+OfficerRank9:
+ Id: 5528
+ ENG: "Supreme Admiral"
+ RUS: "Верховный адмирал"
+ SPA: "Almirante supremo"
+ UKR: "Верховний адмірал"
+ PTB: "Almirante supremo"
+OfficerRank10:
+ Id: 5529
+ ENG: "Legendary Admiral"
+ RUS: "Легендарный адмирал"
+ SPA: "Almirante legendario"
+ UKR: "Легендарний адмірал"
+ PTB: "Almirante lendário"
+AdmiralPerkChoiceTwoNotify:
+ Id: 5530
+ ENG: "Admiral {0} can choose two rank {1} perks on the Officers page. They are chosen for them in {2} turns."
+ RUS: "Адмирал {0} может выбрать два умения ранга {1} на странице офицеров. Через {2} ход(ов) они будут выбраны автоматически."
+ SPA: "El almirante {0} puede elegir dos habilidades de rango {1} en la página de oficiales. Se elegirán por él en {2} turnos."
+ UKR: "Адмірал {0} може обрати два вміння рангу {1} на сторінці офіцерів. Через {2} ход(ів) їх буде обрано автоматично."
+ PTB: "O almirante {0} pode escolher duas habilidades de patente {1} na página de oficiais. Serão escolhidas em {2} turnos."
+OfficerChoosePerkTwo:
+ Id: 5531
+ ENG: "Choose {2} of the rank {0} perks (picked for you in {1} turns)"
+ RUS: "Выберите умения ранга {0}: ещё {2} (будут выбраны за вас через {1} ход.)"
+ SPA: "Elige {2} habilidades de rango {0} (se elegirán por ti en {1} turnos)"
+ UKR: "Оберіть вміння рангу {0}: ще {2} (буде обрано за вас через {1} ход.)"
+ PTB: "Escolha {2} habilidades da patente {0} (escolhidas por você em {1} turnos)"
+OfficerBonusSensors:
+ Id: 5532
+ ENG: "sensor range"
+ RUS: "дальность сенсоров"
+ SPA: "alcance de sensores"
+ UKR: "дальність сенсорів"
+ PTB: "alcance dos sensores"
+OfficerBonusTurn:
+ Id: 5533
+ ENG: "turn rate"
+ RUS: "скорость поворота"
+ SPA: "velocidad de giro"
+ UKR: "швидкість повороту"
+ PTB: "velocidade de giro"
+OfficerBonusEcm:
+ Id: 5534
+ ENG: "missile evasion"
+ RUS: "уклонение от ракет"
+ SPA: "evasión de misiles"
+ UKR: "ухилення від ракет"
+ PTB: "evasão de mísseis"
+OfficerBonusOrdnance:
+ Id: 5535
+ ENG: "ordnance capacity"
+ RUS: "запас боеприпасов"
+ SPA: "capacidad de munición"
+ UKR: "запас боєприпасів"
+ PTB: "capacidade de munição"
+OfficerBonusResupply:
+ Id: 5536
+ ENG: "ordnance resupply"
+ RUS: "пополнение боеприпасов"
+ SPA: "reabastecimiento de munición"
+ UKR: "поповнення боєприпасів"
+ PTB: "reabastecimento de munição"
+OfficerBonusBoarding:
+ Id: 5537
+ ENG: "boarding defence"
+ RUS: "защита от абордажа"
+ SPA: "defensa contra abordajes"
+ UKR: "захист від абордажу"
+ PTB: "defesa contra abordagem"
+OfficerBonusHangar:
+ Id: 5538
+ ENG: "hangar speed"
+ RUS: "скорость ангаров"
+ SPA: "velocidad de hangares"
+ UKR: "швидкість ангарів"
+ PTB: "velocidade dos hangares"
+OfficerBonusSpool:
+ Id: 5539
+ ENG: "warp spool time"
+ RUS: "время разгона варп-двигателя"
+ SPA: "tiempo de carga warp"
+ UKR: "час розгону варп-двигуна"
+ PTB: "tempo de carga de dobra"
+OfficerBonusMinusPercent:
+ Id: 5540
+ ENG: "{0} -{1}%"
+ RUS: "{0} -{1}%"
+ SPA: "{0} -{1}%"
+ UKR: "{0} -{1}%"
+ PTB: "{0} -{1}%"
+PerkSensorSweep:
+ Id: 5541
+ ENG: "Sensor Sweep"
+ RUS: "Сканирование сенсорами"
+ SPA: "Barrido de sensores"
+ UKR: "Сканування сенсорами"
+ PTB: "Varredura de sensores"
+PerkSensorSweepDesc:
+ Id: 5542
+ ENG: "The fleet sees farther: +25% sensor range."
+ RUS: "Флот видит дальше: дальность сенсоров +25%."
+ SPA: "La flota ve más lejos: +25% de alcance de sensores."
+ UKR: "Флот бачить далі: дальність сенсорів +25%."
+ PTB: "A frota enxerga mais longe: +25% de alcance dos sensores."
+PerkCountermeasures:
+ Id: 5543
+ ENG: "Countermeasures"
+ RUS: "Контрмеры"
+ SPA: "Contramedidas"
+ UKR: "Контрзаходи"
+ PTB: "Contramedidas"
+PerkCountermeasuresDesc:
+ Id: 5544
+ ENG: "Missiles aimed at the fleet's ships lose their lock 15% more often."
+ RUS: "Ракеты, нацеленные на корабли флота, на 15% чаще теряют захват."
+ SPA: "Los misiles dirigidos a las naves de la flota pierden el blanco un 15% más a menudo."
+ UKR: "Ракети, націлені на кораблі флоту, на 15% частіше втрачають захоплення."
+ PTB: "Mísseis mirados nas naves da frota perdem o travamento 15% mais vezes."
+PerkSupplyLines:
+ Id: 5545
+ ENG: "Supply Lines"
+ RUS: "Линии снабжения"
+ SPA: "Líneas de suministro"
+ UKR: "Лінії постачання"
+ PTB: "Linhas de suprimento"
+PerkSupplyLinesDesc:
+ Id: 5546
+ ENG: "The fleet's ships make their own ordnance 25% faster."
+ RUS: "Корабли флота производят боеприпасы на 25% быстрее."
+ SPA: "Las naves de la flota fabrican su munición un 25% más rápido."
+ UKR: "Кораблі флоту виробляють боєприпаси на 25% швидше."
+ PTB: "As naves da frota produzem sua munição 25% mais rápido."
+PerkEvasiveManoeuvres:
+ Id: 5547
+ ENG: "Evasive Manoeuvres"
+ RUS: "Манёвры уклонения"
+ SPA: "Maniobras evasivas"
+ UKR: "Маневри ухилення"
+ PTB: "Manobras evasivas"
+PerkEvasiveManoeuvresDesc:
+ Id: 5548
+ ENG: "The fleet's ships turn 25% faster."
+ RUS: "Корабли флота поворачивают на 25% быстрее."
+ SPA: "Las naves de la flota giran un 25% más rápido."
+ UKR: "Кораблі флоту повертають на 25% швидше."
+ PTB: "As naves da frota giram 25% mais rápido."
+PerkRepelBoarders:
+ Id: 5549
+ ENG: "Repel Boarders"
+ RUS: "Отразить абордаж"
+ SPA: "Repeler abordajes"
+ UKR: "Відбити абордаж"
+ PTB: "Repelir abordagem"
+PerkRepelBoardersDesc:
+ Id: 5550
+ ENG: "The defenders of the fleet's ships hit boarders 50% harder."
+ RUS: "Защитники кораблей флота бьют абордажников на 50% сильнее."
+ SPA: "Los defensores de las naves de la flota golpean a los abordadores un 50% más fuerte."
+ UKR: "Захисники кораблів флоту б'ють абордажників на 50% сильніше."
+ PTB: "Os defensores das naves da frota atingem os invasores 50% mais forte."
+PerkFlightDeckDrills:
+ Id: 5551
+ ENG: "Flight Deck Drills"
+ RUS: "Учения лётной палубы"
+ SPA: "Ejercicios de cubierta de vuelo"
+ UKR: "Навчання льотної палуби"
+ PTB: "Treino de convés de voo"
+PerkFlightDeckDrillsDesc:
+ Id: 5552
+ ENG: "The fleet's hangars ready their next fighter or shuttle 25% faster."
+ RUS: "Ангары флота готовят следующий истребитель или шаттл на 25% быстрее."
+ SPA: "Los hangares de la flota preparan su siguiente caza o lanzadera un 25% más rápido."
+ UKR: "Ангари флоту готують наступний винищувач або шатл на 25% швидше."
+ PTB: "Os hangares da frota preparam o próximo caça ou nave auxiliar 25% mais rápido."
+PerkHeavyOrdnance:
+ Id: 5553
+ ENG: "Heavy Ordnance"
+ RUS: "Тяжёлые боеприпасы"
+ SPA: "Munición pesada"
+ UKR: "Важкі боєприпаси"
+ PTB: "Munição pesada"
+PerkHeavyOrdnanceDesc:
+ Id: 5554
+ ENG: "The fleet's ships carry 25% more ordnance."
+ RUS: "Корабли флота несут на 25% больше боеприпасов."
+ SPA: "Las naves de la flota llevan un 25% más de munición."
+ UKR: "Кораблі флоту несуть на 25% більше боєприпасів."
+ PTB: "As naves da frota carregam 25% mais munição."
+PerkEmergencyRepairs:
+ Id: 5555
+ ENG: "Emergency Repairs"
+ RUS: "Аварийный ремонт"
+ SPA: "Reparaciones de emergencia"
+ UKR: "Аварійний ремонт"
+ PTB: "Reparos de emergência"
+PerkEmergencyRepairsDesc:
+ Id: 5556
+ ENG: "The fleet's ships repair a further 25% faster."
+ RUS: "Корабли флота ремонтируются ещё на 25% быстрее."
+ SPA: "Las naves de la flota se reparan otro 25% más rápido."
+ UKR: "Кораблі флоту ремонтуються ще на 25% швидше."
+ PTB: "As naves da frota se reparam mais 25% mais rápido."
+PerkQuickJump:
+ Id: 5557
+ ENG: "Quick Jump"
+ RUS: "Быстрый прыжок"
+ SPA: "Salto rápido"
+ UKR: "Швидкий стрибок"
+ PTB: "Salto rápido"
+PerkQuickJumpDesc:
+ Id: 5558
+ ENG: "The fleet's warp drives spool up 25% faster."
+ RUS: "Варп-двигатели флота разгоняются на 25% быстрее."
+ SPA: "Los motores warp de la flota se cargan un 25% más rápido."
+ UKR: "Варп-двигуни флоту розганяються на 25% швидше."
+ PTB: "Os motores de dobra da frota carregam 25% mais rápido."
+PerkAlphaStrike:
+ Id: 5559
+ ENG: "Alpha Strike"
+ RUS: "Альфа-удар"
+ SPA: "Ataque alfa"
+ UKR: "Альфа-удар"
+ PTB: "Ataque alfa"
+PerkAlphaStrikeDesc:
+ Id: 5560
+ ENG: "The fleet's weapons deal a further 10% more damage."
+ RUS: "Оружие флота наносит ещё на 10% больше урона."
+ SPA: "Las armas de la flota causan otro 10% más de daño."
+ UKR: "Зброя флоту завдає ще на 10% більше шкоди."
+ PTB: "As armas da frota causam mais 10% de dano."
+PerkShieldHarmonics:
+ Id: 5561
+ ENG: "Shield Harmonics"
+ RUS: "Гармоника щитов"
+ SPA: "Armónicos de escudo"
+ UKR: "Гармоніка щитів"
+ PTB: "Harmônicos de escudo"
+PerkShieldHarmonicsDesc:
+ Id: 5562
+ ENG: "The fleet's shields recharge a further 25% faster."
+ RUS: "Щиты флота перезаряжаются ещё на 25% быстрее."
+ SPA: "Los escudos de la flota se recargan otro 25% más rápido."
+ UKR: "Щити флоту перезаряджаються ще на 25% швидше."
+ PTB: "Os escudos da frota recarregam mais 25% mais rápido."
+PerkEliteTraining:
+ Id: 5563
+ ENG: "Elite Training"
+ RUS: "Элитная подготовка"
+ SPA: "Entrenamiento de élite"
+ UKR: "Елітна підготовка"
+ PTB: "Treinamento de elite"
+PerkEliteTrainingDesc:
+ Id: 5564
+ ENG: "The fleet's ships earn a further 25% more experience."
+ RUS: "Корабли флота получают ещё на 25% больше опыта."
+ SPA: "Las naves de la flota ganan otro 25% más de experiencia."
+ UKR: "Кораблі флоту отримують ще на 25% більше досвіду."
+ PTB: "As naves da frota ganham mais 25% de experiência."
+PerkExtremeRange:
+ Id: 5565
+ ENG: "Extreme Range"
+ RUS: "Предельная дальность"
+ SPA: "Alcance extremo"
+ UKR: "Гранична дальність"
+ PTB: "Alcance extremo"
+PerkExtremeRangeDesc:
+ Id: 5566
+ ENG: "The fleet's weapons reach a further 10% farther."
+ RUS: "Оружие флота бьёт ещё на 10% дальше."
+ SPA: "Las armas de la flota alcanzan otro 10% más lejos."
+ UKR: "Зброя флоту б'є ще на 10% далі."
+ PTB: "As armas da frota alcançam mais 10% mais longe."
+PerkAblativePlating:
+ Id: 5567
+ ENG: "Ablative Plating"
+ RUS: "Абляционная броня"
+ SPA: "Blindaje ablativo"
+ UKR: "Абляційна броня"
+ PTB: "Blindagem ablativa"
+PerkAblativePlatingDesc:
+ Id: 5568
+ ENG: "The fleet's armour takes damage as if it had a further 15% more hit points."
+ RUS: "Броня флота получает урон так, будто у неё ещё на 15% больше прочности."
+ SPA: "El blindaje de la flota recibe daño como si tuviera otro 15% más de puntos de vida."
+ UKR: "Броня флоту отримує шкоду так, ніби в неї ще на 15% більше міцності."
+ PTB: "A blindagem da frota recebe dano como se tivesse mais 15% de pontos de vida."
+PerkFleetLogistics:
+ Id: 5569
+ ENG: "Fleet Logistics"
+ RUS: "Логистика флота"
+ SPA: "Logística de flota"
+ UKR: "Логістика флоту"
+ PTB: "Logística de frota"
+PerkFleetLogisticsDesc:
+ Id: 5570
+ ENG: "The fleet's ships move a further 10% faster at sub-light speed."
+ RUS: "Корабли флота движутся на досветовой скорости ещё на 10% быстрее."
+ SPA: "Las naves de la flota se mueven otro 10% más rápido a velocidad sublumínica."
+ UKR: "Кораблі флоту рухаються на досвітловій швидкості ще на 10% швидше."
+ PTB: "As naves da frota se movem mais 10% mais rápido em velocidade sub-luz."
 SolarArray:
  Id: 12005
  ENG: "Solar Array"

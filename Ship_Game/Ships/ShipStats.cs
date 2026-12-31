@@ -126,6 +126,15 @@ namespace Ship_Game.Ships
 
             S.SensorRange *= e.data.SensorModifier;
 
+            // the fleet admiral's perks: sensor sweep, countermeasures, heavy ordnance and supply lines
+            if (S.OfficerBonus is { } officer)
+            {
+                S.SensorRange *= 1f + officer.SensorRange;
+                S.ECMValue = (S.ECMValue + officer.Ecm).Clamped(0f, 1f);
+                S.OrdinanceMax *= 1f + officer.OrdnanceCapacity;
+                S.OrdAddedPerSecond *= 1f + officer.OrdnanceResupply;
+            }
+
             // +percent based on level
             S.RepairRate += S.RepairRate * S.Level * GlobalStats.Defaults.BonusRepairPerCrewLevel;
             // Damage control teams: the fleet admiral's perk
@@ -237,6 +246,7 @@ namespace Ship_Game.Ships
             if (level > 0)
                 radsPerSec += radsPerSec * level * 0.05f;
 
+            radsPerSec *= 1f + (S.OfficerBonus?.TurnRate ?? 0f); // Evasive manoeuvres: the fleet admiral's perk
             radsPerSec *= (1 - S.TractorDamage / Mass).LowerBound(0);
             return Math.Min(radsPerSec, Ship.MaxTurnRadians);
         }
@@ -287,6 +297,7 @@ namespace Ship_Game.Ships
             spoolTime *= e.data.SpoolTimeModifier;
             if (spoolTime <= 0f)
                 spoolTime = 3f;
+            spoolTime *= (1f - (S.OfficerBonus?.FtlSpool ?? 0f)).LowerBound(0f); // Quick jump: the fleet admiral's perk
             return spoolTime;
         }
 
