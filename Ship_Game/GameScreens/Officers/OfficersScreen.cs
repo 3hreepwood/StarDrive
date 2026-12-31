@@ -98,7 +98,7 @@ namespace Ship_Game
 
         public override void LoadContent()
         {
-            int height = Math.Min(ScreenHeight - 80, PerkPopup ? 720 : 820);
+            int height = Math.Min(ScreenHeight - 80, PerkPopup ? 760 : 820); // the popup fits all 8 rank rows and the reach line
             int width = PerkPopup ? 860 : 1240;
             Window = Add(new Menu2(new Rectangle(ScreenWidth / 2 - width / 2, ScreenHeight / 2 - height / 2, width, height)));
             RectF w = new(Window.X, Window.Y, Window.Width, Window.Height);
@@ -872,11 +872,13 @@ namespace Ship_Game
             }
             if (ChooseText != null)
                 batch.DrawString(Fonts.Arial12Bold, ChooseText, new Vector2(PerksRect.X, PerksRect.Y + 56 + RowsShown * 26), Color.Orange);
-            // the flanks the perks reach, under the choice line
-            batch.DrawString(Fonts.Arial12, ReachText, new Vector2(PerksRect.X, PerksRect.Y + 56 + RowsShown * 26 + ReachLineH), Color.Gray);
+            // the flanks the perks reach, under the choice line, on the Officers screen and the rank-up popup
+            if (ReachLine is { } reach)
+                batch.DrawString(Fonts.Arial12, reach, new Vector2(PerksRect.X, PerksRect.Y + 56 + RowsShown * 26 + ReachLineH), Color.Gray);
         }
 
         readonly string ReachText = Localizer.Token(GameText.OfficerPerksReach);
+        internal string ReachLine => ShowsPerks ? ReachText : null; // under an admiral's perk grid
 
         // the rank numbers beside the perk rows, made once for the ranks of the file
         readonly string[] RankStars = Enumerable.Range(1, EmpireOfficers.MaxRank).Select(r => r.ToString()).ToArray();

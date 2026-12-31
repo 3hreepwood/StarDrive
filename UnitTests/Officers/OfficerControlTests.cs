@@ -335,6 +335,7 @@ public class OfficerControlTests : StarDriveTest
         try
         {
             Assert.IsTrue(screen.PerkPopup, "the popup");
+            AssertEqual(Localizer.Token(GameText.OfficerPerksReach), screen.ReachLine, "the grey line on which flanks perks reach, under the perks");
             Assert.IsTrue(screen.PerkButtons.All(b => b.Visible), "the rank's three perks are the choice buttons");
             Assert.IsFalse(screen.AssignButton.Visible || screen.PoolButton.Visible, "no orders but Confirm and Later");
             Assert.IsFalse(screen.ConfirmButton.Enabled, "nothing picked yet");
