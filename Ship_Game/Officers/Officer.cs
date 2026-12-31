@@ -21,6 +21,8 @@ namespace Ship_Game.Officers
         // the player sent it to the pool from the Officers screen: it is given no fleet until the player assigns it or
         // returns it to duty
         [StarData] public bool Held;
+        // its nature, drawn when it is made (or, from a save before temperaments, when loaded): its perk picks follow it
+        [StarData] public Temperament Temperament;
         // its service record: its latest events, with their star dates, newest last; a save from before has none
         [StarData] public Array<string> Record = new();
 

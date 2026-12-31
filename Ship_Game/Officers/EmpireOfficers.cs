@@ -68,7 +68,7 @@ namespace Ship_Game.Officers
         // a new admiral in the pool
         public Officer Recruit(Empire empire)
         {
-            var officer = new Officer(NextId++, NewName(empire));
+            var officer = new Officer(NextId++, NewName(empire)) { Temperament = Temperaments.Draw(empire) };
             All.Add(officer);
             return officer;
         }
@@ -412,14 +412,11 @@ namespace Ship_Game.Officers
             admiral.PerkChoiceSince = 0f;
         }
 
-        // the AI's pick, and the player's auto-pick: the first branch in the empire's order whose perk is not taken yet
+        // the AI's pick, and the player's auto-pick: by the admiral's temperament, most of the time
         static bool PickByRule(Empire empire, Officer admiral, Fleet fleet, bool auto)
         {
             int rank = AdmiralPerks.NextChoiceRank(admiral);
-            foreach (PerkBranch branch in AdmiralPerks.BranchOrder(empire, fleet))
-                if (AdmiralPerks.Of(rank, branch) is { } perk && !AdmiralPerks.Has(admiral, perk))
-                    return Pick(empire, admiral, perk, rank, fleet, auto);
-            return Pick(empire, admiral, ResourceManager.AdmiralPerks.Find(p => p.Rank == rank && !AdmiralPerks.Has(admiral, p)), rank, fleet, auto);
+            return Pick(empire, admiral, AdmiralPerks.RulePick(empire, admiral, rank), rank, fleet, auto);
         }
 
         // the player chooses the admiral's perk of this branch for the rank waiting; false when no choice waits, or the
@@ -507,6 +504,8 @@ namespace Ship_Game.Officers
             NextReturn = 0f;
             foreach (Officer officer in All)
             {
+                if (officer.Temperament == Temperament.None)
+                    officer.Temperament = Temperaments.Draw(empire); // a save from before temperaments
                 if (officer.AwayUntil > 0f && IsAvailable(officer, starDate))
                 {
                     officer.AwayUntil = 0f; // back: told once

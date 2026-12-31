@@ -1,3 +1,4 @@
+using System.Xml.Serialization;
 using SDUtils;
 using Ship_Game.Data.Serialization;
 using Ship_Game.Fleets;
@@ -19,6 +20,93 @@ namespace Ship_Game.Fleets
 
 namespace Ship_Game.Officers
 {
+    // the nature of an admiral or cadet, drawn when it is made: a Bold one mostly takes Tactical perks, a Cautious one
+    // Defensive, a Methodical one Command; None only in a save from before temperaments, drawn again on load
+    public enum Temperament
+    {
+        None,
+        Bold,
+        Cautious,
+        Methodical,
+    }
+
+    // how often each temperament is drawn for an empire of this personality (diplomatic, such as Aggressive, or
+    // economic, such as Expansionists); one entry of Content/Officers/Temperaments.xml
+    public sealed class TemperamentWeights
+    {
+        [XmlAttribute] public string Personality = "";
+        [XmlAttribute] public float Bold;
+        [XmlAttribute] public float Cautious;
+        [XmlAttribute] public float Methodical;
+    }
+
+    [XmlRoot("Temperaments")]
+    public sealed class TemperamentFile
+    {
+        // how often an admiral's perk pick follows its temperament; otherwise one of the other branches, so the
+        // choices look natural
+        [XmlAttribute] public float FollowChance = 0.75f;
+        [XmlElement("Weights")] public TemperamentWeights[] Weights = Empty<TemperamentWeights>.Array;
+    }
+
+    // drawing a temperament and the perk branch it leads to, the same rule for the AI and for the player's auto-pick
+    public static class Temperaments
+    {
+        public const string File = "Officers/Temperaments.xml";
+
+        static TemperamentFile Data => ResourceManager.OfficerTemperaments;
+
+        // how often an admiral's perk pick follows its temperament
+        public static float FollowChance => Data.FollowChance;
+
+        public static PerkBranch BranchOf(Temperament t) => t switch
+        {
+            Temperament.Cautious => PerkBranch.Defensive,
+            Temperament.Methodical => PerkBranch.Command,
+            _ => PerkBranch.Tactical,
+        };
+
+        // the empire's weights: its race's own when the race file gives them (TemperamentBold, TemperamentCautious,
+        // TemperamentMethodical), else its diplomatic and its economic personality's added, else the file's Default
+        public static (float Bold, float Cautious, float Methodical) WeightsOf(Empire empire)
+        {
+            EmpireData d = empire.data;
+            if (d.TemperamentBold + d.TemperamentCautious + d.TemperamentMethodical > 0f)
+                return (d.TemperamentBold, d.TemperamentCautious, d.TemperamentMethodical);
+
+            float bold = 0f, cautious = 0f, methodical = 0f;
+            void AddOf(string personality)
+            {
+                if (personality.IsEmpty())
+                    return;
+                foreach (TemperamentWeights w in Data.Weights)
+                {
+                    if (w.Personality == personality)
+                    {
+                        bold += w.Bold; cautious += w.Cautious; methodical += w.Methodical;
+                    }
+                }
+            }
+            AddOf(d.DiplomaticPersonality?.Name);
+            AddOf(d.EconomicPersonality?.Name);
+            if (bold + cautious + methodical <= 0f)
+                AddOf("Default");
+            if (bold + cautious + methodical <= 0f)
+                return (1f, 1f, 1f);
+            return (bold, cautious, methodical);
+        }
+
+        // a temperament drawn at random by the empire's weights
+        public static Temperament Draw(Empire empire)
+        {
+            (float bold, float cautious, float methodical) = WeightsOf(empire);
+            float roll = empire.Random.Float(0f, bold + cautious + methodical);
+            if (roll < bold) return Temperament.Bold;
+            if (roll < bold + cautious) return Temperament.Cautious;
+            return Temperament.Methodical;
+        }
+    }
+
     // a cadet of an empire: trained at its capital, in the cadet pool or aboard a ship of one of its fleets, where it
     // brings the fleet admiral's perks to the ship's flank; at cadet level 5 it becomes an admiral
     [StarDataType]
@@ -28,6 +116,7 @@ namespace Ship_Game.Officers
         [StarData] public string Name;
         [StarData] public int Level = 1;
         [StarData] public float Experience;
+        [StarData] public Temperament Temperament;
         [StarData] public Ship Ship;   // the ship it is aboard, null in the cadet pool
         [StarData] public Fleet Fleet; // that ship's fleet when it boarded: the ship leaving it sends the cadet to the pool
         [StarData] public Array<string> Record = new(); // its service record, newest last
@@ -36,10 +125,11 @@ namespace Ship_Game.Officers
         {
         }
 
-        public Cadet(int id, string name)
+        public Cadet(int id, string name, Temperament temperament)
         {
             Id = id;
             Name = name;
+            Temperament = temperament;
         }
 
         public bool InPool => Ship == null;

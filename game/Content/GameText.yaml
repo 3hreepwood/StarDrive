@@ -24569,11 +24569,11 @@ CadetHasCadet:
  PTB: "tem um cadete"
 CadetTrainedNotify:
  Id: 5571
- ENG: "A new cadet, {0}, joins the cadet pool."
- RUS: "Новый кадет {0} пополняет резерв кадетов."
- SPA: "Un nuevo cadete, {0}, se une a la reserva de cadetes."
- UKR: "Новий кадет {0} поповнює резерв кадетів."
- PTB: "Um novo cadete, {0}, entra na reserva de cadetes."
+ ENG: "A new cadet, {0} ({1}), joins the cadet pool."
+ RUS: "Новый кадет {0} ({1}) пополняет резерв кадетов."
+ SPA: "Un nuevo cadete, {0} ({1}), se une a la reserva de cadetes."
+ UKR: "Новий кадет {0} ({1}) поповнює резерв кадетів."
+ PTB: "Um novo cadete, {0} ({1}), entra na reserva de cadetes."
 CadetPromotedNotify:
  Id: 5572
  ENG: "Cadet {0} is promoted to admiral."
@@ -24616,6 +24616,27 @@ CadetNoFlankNotify:
  SPA: "El cadete {0} vuelve a la reserva de cadetes: cada flanco de {1} ya tiene un cadete."
  UKR: "Кадет {0} повертається до резерву кадетів: на кожному фланзі {1} вже є кадет."
  PTB: "O cadete {0} volta à reserva de cadetes: cada flanco de {1} já tem um cadete."
+TemperamentBold:
+ Id: 5578
+ ENG: "Bold"
+ RUS: "Смелый"
+ SPA: "Audaz"
+ UKR: "Сміливий"
+ PTB: "Ousado"
+TemperamentCautious:
+ Id: 5579
+ ENG: "Cautious"
+ RUS: "Осторожный"
+ SPA: "Prudente"
+ UKR: "Обережний"
+ PTB: "Cauteloso"
+TemperamentMethodical:
+ Id: 5580
+ ENG: "Methodical"
+ RUS: "Методичный"
+ SPA: "Metódico"
+ UKR: "Методичний"
+ PTB: "Metódico"
 FlankCenter:
  Id: 5581
  ENG: "centre"

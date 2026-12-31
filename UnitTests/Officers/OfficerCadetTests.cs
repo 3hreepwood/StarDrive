@@ -81,6 +81,7 @@ public class OfficerCadetTests : StarDriveTest
         EmpireOfficers.UpdateTurn(Player);
         AssertEqual(1, Player.Officers.Cadets.Count, "one trained");
         Assert.IsTrue(Player.Officers.Cadets[0].InPool, "into the cadet pool");
+        Assert.AreNotEqual(Temperament.None, Player.Officers.Cadets[0].Temperament);
         Assert.IsTrue(Notifications.Any(n => n.Message.Contains(Player.Officers.Cadets[0].Name)), "the player is told");
     }
 
@@ -308,6 +309,7 @@ public class OfficerCadetTests : StarDriveTest
     public void AtCadetLevelFiveACadetBecomesAnAdmiralWhileThereIsRoom()
     {
         Cadet cadet = Player.Officers.NewCadet(Player);
+        cadet.Temperament = Temperament.Cautious;
         EmpireOfficers.Note(Player, "x"); // its record is kept
         cadet.AddRecord("1000.0  trained");
         while (Player.Officers.All.Count < EmpireOfficers.AdmiralLimit(Player))
@@ -321,6 +323,7 @@ public class OfficerCadetTests : StarDriveTest
         Assert.IsFalse(Player.Officers.Cadets.ContainsRef(cadet), "room: promoted (each turn)");
         Officer admiral = Player.Officers.All.First(o => o.Name == cadet.Name);
         AssertEqual(1, admiral.Rank, "a rank 1 admiral");
+        AssertEqual(Temperament.Cautious, admiral.Temperament, "of the same temperament");
         Assert.IsTrue(admiral.RecordCopy().Any(l => l.Contains("trained")), "with its record");
         Assert.IsTrue(Notifications.Any(n => n.Message.Contains(cadet.Name)), "the player is told");
     }
@@ -387,7 +390,7 @@ public class OfficerCadetTests : StarDriveTest
         Game.Manager.AddScreenAndLoadContent(screen);
         try
         {
-            AssertEqual(admiral.Name, screen.ShownName);
+            StringAssert.Contains(screen.ShownName, EmpireOfficers.TemperamentName(admiral.Temperament), "Admiral Jones, Bold");
             screen.ShowTab(OfficersScreen.CadetsTab);
             CollectionAssert.AreEqual(new[] { cadet.Name }, screen.RosterList.AllEntries.Select(i => i.Cadet.Name).ToArray(), "the Cadets tab");
             screen.SelectCadet(cadet);

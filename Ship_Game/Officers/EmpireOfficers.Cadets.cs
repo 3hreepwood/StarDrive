@@ -77,16 +77,23 @@ namespace Ship_Game.Officers
                 return;
             CadetProgress -= 1f;
             Cadet cadet = NewCadet(empire);
-            Note(empire, $"cadet {cadet.Name} trained at {empire.Capital.Name}", cadet);
-            Notify(empire, null, string.Format(Localizer.Token(GameText.CadetTrainedNotify), cadet.Name));
+            Note(empire, $"cadet {cadet.Name} ({cadet.Temperament}) trained at {empire.Capital.Name}", cadet);
+            Notify(empire, null, string.Format(Localizer.Token(GameText.CadetTrainedNotify), cadet.Name, TemperamentName(cadet.Temperament)));
         }
 
         public Cadet NewCadet(Empire empire)
         {
-            var cadet = new Cadet(NextId++, NewName(empire));
+            var cadet = new Cadet(NextId++, NewName(empire), Temperaments.Draw(empire));
             Cadets.Add(cadet);
             return cadet;
         }
+
+        public static string TemperamentName(Temperament t) => Localizer.Token(t switch
+        {
+            Temperament.Cautious => GameText.TemperamentCautious,
+            Temperament.Methodical => GameText.TemperamentMethodical,
+            _ => GameText.TemperamentBold,
+        });
 
         public static string FlankName(FleetFlank flank) => Localizer.Token(flank switch
         {
@@ -138,7 +145,7 @@ namespace Ship_Game.Officers
                     Promote(empire, Cadets[i]);
         }
 
-        // the cadet joins the admiral pool as a rank 1 admiral with its name and record; false when the
+        // the cadet joins the admiral pool as a rank 1 admiral with its name, temperament and record; false when the
         // empire has as many admirals as fleets it can have
         bool Promote(Empire empire, Cadet cadet)
         {
@@ -146,7 +153,7 @@ namespace Ship_Game.Officers
                 return false;
             Fleet fleet = cadet.Fleet;
             Cadets.Remove(cadet);
-            var admiral = new Officer(cadet.Id, cadet.Name);
+            var admiral = new Officer(cadet.Id, cadet.Name) { Temperament = cadet.Temperament };
             foreach (string line in cadet.RecordCopy())
                 admiral.AddRecord(line);
             All.Add(admiral);

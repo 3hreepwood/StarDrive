@@ -81,41 +81,24 @@ namespace Ship_Game.Officers
             return 0;
         }
 
-        // the branches in the order the AI and the auto-pick choose them: the preferred branch, then the one the fleet's
-        // role gives (Tactical on a task, else Defensive), then the other; the second pick at ranks 8 to 10 is the first
-        // of these not taken yet
-        public static PerkBranch[] BranchOrder(Empire empire, Fleet fleet)
+        // the perk the AI takes at this rank, and the player's auto-pick: most of the time (Temperaments.FollowChance)
+        // the one of the admiral's temperament's branch (Bold: Tactical, Cautious: Defensive, Methodical: Command), else
+        // one of the others not taken yet, at random, so the choices look natural; null when none is left
+        public static AdmiralPerk RulePick(Empire empire, Officer admiral, int rank)
         {
-            PerkBranch first = PreferredBranch(empire, fleet);
-            PerkBranch role = fleet?.FleetTask != null ? PerkBranch.Tactical : PerkBranch.Defensive;
-            var order = new Array<PerkBranch> { first };
-            if (role != first)
-                order.Add(role);
-            foreach (PerkBranch b in new[] { PerkBranch.Tactical, PerkBranch.Defensive, PerkBranch.Command })
-                if (!order.Contains(b))
-                    order.Add(b);
-            return order.ToArray();
-        }
-
-        // the branch an empire's admirals choose, the same rule for the AI and for the player's auto-pick: an aggressive,
-        // ruthless or xenophobic empire picks Tactical, an honorable or pacifist one Defensive; otherwise expansionists,
-        // industrialists and technologists (builders) pick Command and militarists Tactical; otherwise the fleet's role
-        // decides: one on a task picks Tactical, one without Defensive
-        public static PerkBranch PreferredBranch(Empire empire, Fleet fleet)
-        {
-            switch (empire.data.DiplomaticPersonality?.TraitName ?? PersonalityType.None)
-            {
-                case PersonalityType.Aggressive:
-                case PersonalityType.Ruthless:
-                case PersonalityType.Xenophobic: return PerkBranch.Tactical;
-                case PersonalityType.Honorable:
-                case PersonalityType.Pacifist:   return PerkBranch.Defensive;
-            }
-            if (empire.IsExpansionists || empire.IsIndustrialists || empire.IsTechnologists)
-                return PerkBranch.Command;
-            if (empire.IsMilitarists)
-                return PerkBranch.Tactical;
-            return fleet?.FleetTask != null ? PerkBranch.Tactical : PerkBranch.Defensive;
+            var open = new Array<AdmiralPerk>();
+            foreach (AdmiralPerk perk in All)
+                if (perk.Rank == rank && !Has(admiral, perk))
+                    open.Add(perk);
+            if (open.IsEmpty)
+                return null;
+            PerkBranch natural = Temperaments.BranchOf(admiral.Temperament);
+            AdmiralPerk follows = open.Find(p => p.Branch == natural);
+            if (follows != null && (open.Count == 1 || empire.Random.Float() < Temperaments.FollowChance))
+                return follows;
+            if (follows != null)
+                open.Remove(follows);
+            return open[empire.Random.Int(0, open.Count - 1)];
         }
 
         // the bonuses an admiral's perks give the ships of their fleet, null with no admiral or no perk

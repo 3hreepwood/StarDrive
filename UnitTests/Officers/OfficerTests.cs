@@ -299,8 +299,10 @@ public class OfficerTests : StarDriveTest
             second.PerkChoiceSince = 1000.7f; // and asked to choose its perk
             second.Held = true; // held in the pool by the player
             second.AddRecord("1000.8  its service record");
+            second.Temperament = Temperament.Methodical;
             ships[0].VeteranCrewsGiven = true;
             Cadet aboard = Player.Officers.NewCadet(Player); // a cadet on the second ship's flank, so the perks reach it
+            aboard.Temperament = Temperament.Cautious;
             Assert.IsTrue(EmpireOfficers.AssignCadet(Player, aboard, fleet, fleet.FlankOf(ships[1])), "setup: the cadet boards");
             aboard.Level = 3;
             aboard.Experience = 350f;
@@ -328,12 +330,14 @@ public class OfficerTests : StarDriveTest
         CollectionAssert.AreEqual(new[] { "FocusedFire" }, after.Admiral.Perks.ToArray(), "its perks are saved");
         AssertEqual(1000.7f, player.Officers.All[1].PerkChoiceSince, "and the other's choice waiting");
         Assert.IsTrue(player.Officers.All[1].Held, "held in the pool by the player");
+        AssertEqual(Temperament.Methodical, player.Officers.All[1].Temperament, "temperaments are saved");
         AssertEqual(2, player.Officers.Cadets.Count, "the cadets are saved");
         Cadet cadet = player.Officers.Cadets[0];
         Assert.AreSame(after, cadet.Fleet, "the cadet still with its fleet");
         Assert.IsTrue(after.Ships.ContainsRef(cadet.Ship), "aboard its ship");
         AssertEqual(3, cadet.Level, "at its level");
         AssertEqual(350f, cadet.Experience);
+        AssertEqual(Temperament.Cautious, cadet.Temperament);
         Assert.IsTrue(player.Officers.Cadets[1].InPool, "and the other in the pool");
         CollectionAssert.AreEqual(new[] { "1000.9  a cadet in the pool" }, player.Officers.Cadets[1].RecordCopy(), "with its record");
         AssertEqual(0.5f, (float)typeof(EmpireOfficers).GetField("CadetProgress", BindingFlags.Instance | BindingFlags.NonPublic)!.GetValue(player.Officers),

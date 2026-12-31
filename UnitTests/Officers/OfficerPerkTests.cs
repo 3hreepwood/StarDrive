@@ -93,31 +93,83 @@ public class OfficerPerkTests : StarDriveTest
             }
     }
 
+    // the perk picks follow the temperament every time, for a test, until disposed
+    static System.IDisposable FollowAlways()
+    {
+        float was = ResourceManager.OfficerTemperaments.FollowChance;
+        ResourceManager.OfficerTemperaments.FollowChance = 1f;
+        return new Restore(() => ResourceManager.OfficerTemperaments.FollowChance = was);
+    }
+
+    sealed class Restore(System.Action undo) : System.IDisposable
+    {
+        public void Dispose() => undo();
+    }
+
     [TestMethod]
-    public void TheAIChoosesByPersonalityThenEconomyThenTheFleetsRole()
+    public void TheTemperamentWeightsComeFromThePersonalitiesAndARaceCanSetItsOwn()
     {
         Enemy.data.DiplomaticPersonality = new DTrait { Name = "Aggressive" };
-        AssertEqual(PerkBranch.Tactical, AdmiralPerks.PreferredBranch(Enemy, null), "aggressive");
-        Enemy.data.DiplomaticPersonality = new DTrait { Name = "Ruthless" };
-        AssertEqual(PerkBranch.Tactical, AdmiralPerks.PreferredBranch(Enemy, null), "ruthless");
+        Enemy.data.EconomicPersonality = new ETrait { Name = "Generalists" };
+        AssertEqual((7f, 2f, 2f), Temperaments.WeightsOf(Enemy), "aggressive 6/1/1 and generalists 1/1/1 added");
         Enemy.data.DiplomaticPersonality = new DTrait { Name = "Pacifist" };
-        AssertEqual(PerkBranch.Defensive, AdmiralPerks.PreferredBranch(Enemy, null), "pacifist");
-        Enemy.data.DiplomaticPersonality = new DTrait { Name = "Honorable" };
-        AssertEqual(PerkBranch.Defensive, AdmiralPerks.PreferredBranch(Enemy, null), "honorable");
-
+        AssertEqual((2f, 7f, 2f), Temperaments.WeightsOf(Enemy), "pacifist: mostly Cautious");
         Enemy.data.DiplomaticPersonality = new DTrait { Name = "Cunning" };
         Enemy.data.EconomicPersonality = new ETrait { Name = "Expansionists" };
-        AssertEqual(PerkBranch.Command, AdmiralPerks.PreferredBranch(Enemy, null), "cunning expansionists build");
-        Enemy.data.EconomicPersonality = new ETrait { Name = "Militarists" };
-        AssertEqual(PerkBranch.Tactical, AdmiralPerks.PreferredBranch(Enemy, null), "cunning militarists");
-        Enemy.data.EconomicPersonality = new ETrait { Name = "Generalists" };
-        AssertEqual(PerkBranch.Defensive, AdmiralPerks.PreferredBranch(Enemy, null), "otherwise a fleet with no task defends");
+        AssertEqual((3f, 2f, 7f), Temperaments.WeightsOf(Enemy), "cunning expansionists: mostly Methodical");
+        Enemy.data.DiplomaticPersonality = null;
+        Enemy.data.EconomicPersonality = null;
+        AssertEqual((1f, 1f, 1f), Temperaments.WeightsOf(Enemy), "no personality: the file's Default");
+
+        Enemy.data.TemperamentBold = 5f; // a race's own, as Klingons leaning Bold
+        Enemy.data.TemperamentCautious = 0f;
+        Enemy.data.TemperamentMethodical = 1f;
+        AssertEqual((5f, 0f, 1f), Temperaments.WeightsOf(Enemy), "the race file's weights replace the personalities'");
+        int bold = 0;
+        for (int i = 0; i < 600; ++i)
+            if (Temperaments.Draw(Enemy) == Temperament.Bold) ++bold;
+        Assert.IsTrue(bold > 440 && bold < 560, $"drawn by the weights: about 5 in 6 Bold ({bold} of 600)");
+    }
+
+    [TestMethod]
+    public void APerkPickFollowsTheTemperamentMostOfTheTime()
+    {
+        Officer admiral = new(1, "x") { Temperament = Temperament.Cautious, Rank = 1 };
+        int follows = 0, tactical = 0;
+        for (int i = 0; i < 1000; ++i)
+        {
+            AdmiralPerk perk = AdmiralPerks.RulePick(Enemy, admiral, 1);
+            if (perk.Branch == PerkBranch.Defensive) ++follows;
+            if (perk.Branch == PerkBranch.Tactical) ++tactical;
+        }
+        float chance = Temperaments.FollowChance;
+        Assert.IsTrue(System.Math.Abs(follows / 1000f - chance) < 0.06f, $"a Cautious admiral takes Defensive {follows} of 1000 (about {chance:P0})");
+        Assert.IsTrue(tactical > 50 && tactical < 200, $"and the others now and then ({tactical} Tactical)");
+        using (FollowAlways())
+            AssertEqual(PerkBranch.Defensive, AdmiralPerks.RulePick(Enemy, admiral, 1).Branch);
+        admiral.Perks.Add("ShieldsUp");
+        admiral.Rank = 8;
+        ChosenThrough(admiral, 7);
+        admiral.Perks.Add("ShieldHarmonics");
+        Assert.AreNotEqual(PerkBranch.Defensive, AdmiralPerks.RulePick(Enemy, admiral, 8).Branch, "the second pick of a rank: another branch");
+    }
+
+    [TestMethod]
+    public void AdmiralsAndCadetsGetATemperamentWhenMadeAndOldSavesWhenLoaded()
+    {
+        Player.Officers = new EmpireOfficers();
+        Assert.AreNotEqual(Temperament.None, Player.Officers.Recruit(Player).Temperament);
+        Assert.AreNotEqual(Temperament.None, Player.Officers.NewCadet(Player).Temperament);
+        Officer old = Player.Officers.Recruit(Player);
+        old.Temperament = Temperament.None; // as in a save from before
+        EmpireOfficers.UpdateTurn(Player);
+        Assert.AreNotEqual(Temperament.None, old.Temperament, "drawn when loaded");
     }
 
     [TestMethod]
     public void AnAIAdmiralChoosesItsPerkAtOnce()
     {
-        Enemy.data.DiplomaticPersonality = new DTrait { Name = "Aggressive" };
+        using var always = FollowAlways();
         var task = new MilitaryTask(AddDummyPlanet(new Vector2(-300_000f)), Enemy, MilitaryTaskImportance.Normal);
         var ships = new Array<Ship> { SpawnShip(Warship, Enemy, new Vector2(-300_000f, 0f)) };
         typeof(MilitaryTask).GetMethod("CreateFleet", BindingFlags.Instance | BindingFlags.NonPublic, null,
@@ -125,10 +177,12 @@ public class OfficerPerkTests : StarDriveTest
         Fleet fleet = task.Fleet;
         task.EndTask();
         fleet.Update(FixedSimTime.Zero);
+        Enemy.Officers = new EmpireOfficers();
+        Enemy.Officers.Recruit(Enemy).Temperament = Temperament.Bold;
         EmpireOfficers.UpdateTurn(Enemy);
         Officer admiral = fleet.Admiral;
         Assert.IsNotNull(admiral, "setup");
-        CollectionAssert.AreEqual(new[] { "TargetLock" }, admiral.Perks.ToArray(), "an aggressive empire's rank 1 Tactical perk");
+        CollectionAssert.AreEqual(new[] { "TargetLock" }, admiral.Perks.ToArray(), "a Bold admiral's rank 1 Tactical perk");
         Assert.IsNotNull(ships[0].OfficerBonus, "and its fleet's ships have it");
     }
 
@@ -144,7 +198,7 @@ public class OfficerPerkTests : StarDriveTest
         Turns(1);
         EmpireOfficers.UpdateTurn(Player);
         AssertEqual(1, admiral.Perks.Count, "chosen for them");
-        AssertEqual(AdmiralPerks.Of(1, AdmiralPerks.PreferredBranch(Player, fleet)).Id, admiral.Perks[0], "by the same rule as the AI");
+        Assert.IsNotNull(AdmiralPerks.Find(admiral.Perks[0]), "by the same rule as the AI");
         AssertEqual(0f, admiral.PerkChoiceSince, "no choice waits");
     }
 
@@ -419,30 +473,15 @@ public class OfficerPerkTests : StarDriveTest
         AssertEqual(2, AdmiralPerks.TakenAt(admiral, 8), "the auto-pick takes the one left");
         AssertEqual(0f, admiral.PerkChoiceSince);
 
-        // from none chosen, the auto-pick takes both, by the empire's branch order
+        // from none chosen, the auto-pick takes both: the temperament's, then another
+        using var always = FollowAlways();
         ChosenThrough(admiral, 7);
+        admiral.Temperament = Temperament.Methodical;
         admiral.PerkChoiceSince = UState.StarDate - G.PerkAutoPickTurns * 0.1f - 0.1f;
         EmpireOfficers.FleetChanged(Player);
         EmpireOfficers.UpdateStep(Player);
-        PerkBranch[] order = AdmiralPerks.BranchOrder(Player, fleet);
-        Assert.IsTrue(AdmiralPerks.Has(admiral, AdmiralPerks.Of(8, order[0])), "the preferred branch");
-        Assert.IsTrue(AdmiralPerks.Has(admiral, AdmiralPerks.Of(8, order[1])), "and the next in the order");
-        Assert.IsFalse(AdmiralPerks.Has(admiral, AdmiralPerks.Of(8, order[2])));
-    }
-
-    [TestMethod]
-    public void TheBranchOrderIsThePreferredOneThenTheFleetsRole()
-    {
-        Enemy.data.DiplomaticPersonality = new DTrait { Name = "Aggressive" };
-        CollectionAssert.AreEqual(new[] { PerkBranch.Tactical, PerkBranch.Defensive, PerkBranch.Command },
-                                  AdmiralPerks.BranchOrder(Enemy, null), "aggressive, a fleet with no task defends next");
-        Enemy.data.DiplomaticPersonality = new DTrait { Name = "Pacifist" };
-        CollectionAssert.AreEqual(new[] { PerkBranch.Defensive, PerkBranch.Tactical, PerkBranch.Command },
-                                  AdmiralPerks.BranchOrder(Enemy, null), "pacifist: the other two in order");
-        Enemy.data.DiplomaticPersonality = new DTrait { Name = "Cunning" };
-        Enemy.data.EconomicPersonality = new ETrait { Name = "Expansionists" };
-        CollectionAssert.AreEqual(new[] { PerkBranch.Command, PerkBranch.Defensive, PerkBranch.Tactical },
-                                  AdmiralPerks.BranchOrder(Enemy, null), "builders: Command, then Defensive for a fleet with no task");
+        AssertEqual(2, AdmiralPerks.TakenAt(admiral, 8), "both");
+        Assert.IsTrue(AdmiralPerks.Has(admiral, AdmiralPerks.Of(8, PerkBranch.Command)), "a Methodical admiral's Command perk");
     }
 
     [TestMethod]
@@ -453,14 +492,16 @@ public class OfficerPerkTests : StarDriveTest
         fleet.AddShip(SpawnShip(Warship, Enemy, new Vector2(-300_000f, 0f)));
         typeof(Fleet).GetProperty(nameof(Fleet.Kept))!.SetValue(fleet, true); // a fleet the AI keeps between tasks
         fleet.Update(FixedSimTime.Zero);
+        using var always = FollowAlways();
         Enemy.Officers = new EmpireOfficers();
         Officer admiral = Enemy.Officers.Recruit(Enemy);
         admiral.Rank = 9;
+        admiral.Temperament = Temperament.Bold;
         EmpireOfficers.UpdateTurn(Enemy);
         Assert.AreSame(admiral, fleet.Admiral, "setup");
         AssertEqual(1 + 1 + 1 + 1 + 1 + 1 + 1 + 2 + 2, admiral.Perks.Count, "one perk each at ranks 1 to 7, two at 8 and 9");
-        CollectionAssert.IsSubsetOf(new[] { "AlphaStrike", "ShieldHarmonics", "ExtremeRange", "AblativePlating" }, admiral.Perks.ToArray(),
-                                    "Tactical, then Defensive for a fleet without a task");
+        CollectionAssert.IsSubsetOf(new[] { "TargetLock", "AlphaStrike", "ExtremeRange" }, admiral.Perks.ToArray(),
+                                    "a Bold admiral's Tactical perks, and one more at each of ranks 8 and 9");
     }
 
     [TestMethod]

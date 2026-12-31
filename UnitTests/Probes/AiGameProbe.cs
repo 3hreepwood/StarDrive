@@ -248,9 +248,10 @@ public class AiGameProbe : StarDriveTest
             foreach (Ship_Game.Officers.Officer o in e.Officers.All)
             {
                 string[] branches = o.Perks.ToArray().Select(id => Ship_Game.Officers.AdmiralPerks.Find(id)?.Branch.ToString() ?? "?").ToArray();
-                Append(run.PathOf("officer_perks.tsv"), "arm\tgalaxy\tturn\tempire\tpersonality\teconomy\tpreferred\tadmiral\trank\tperks\tbranches",
+                Append(run.PathOf("officer_perks.tsv"), "arm\tgalaxy\tturn\tempire\tpersonality\teconomy\ttemperament\tadmiral\trank\tperks\tbranches\tcadets",
                        $"{run.Arm}\t{galaxy}\t{turn}\t{e.Name}\t{e.Personality}\t{e.data.EconomicPersonality?.Name ?? "-"}\t" +
-                       $"{Ship_Game.Officers.AdmiralPerks.PreferredBranch(e, null)}\t{o.Name}\t{o.Rank}\t{string.Join(",", o.Perks.ToArray())}\t{string.Join(",", branches)}");
+                       $"{o.Temperament}\t{o.Name}\t{o.Rank}\t{string.Join(",", o.Perks.ToArray())}\t{string.Join(",", branches)}\t" +
+                       $"{e.Officers.Cadets.Count} ({e.Officers.Cadets.Count(c => !c.InPool)} aboard)");
             }
         }
     }

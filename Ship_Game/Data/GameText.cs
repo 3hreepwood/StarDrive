@@ -6758,7 +6758,7 @@ namespace Ship_Game
         CadetFlagshipFlank = 5507,
         /// <summary>has a cadet</summary>
         CadetHasCadet = 5522,
-        /// <summary>A new cadet, {0}, joins the cadet pool.</summary>
+        /// <summary>A new cadet, {0} ({1}), joins the cadet pool.</summary>
         CadetTrainedNotify = 5571,
         /// <summary>Cadet {0} is promoted to admiral.</summary>
         CadetPromotedNotify = 5572,
@@ -6772,6 +6772,12 @@ namespace Ship_Game
         CadetMovedNotify = 5576,
         /// <summary>Cadet {0} returns to the cadet pool: every flank of {1} has a cadet.</summary>
         CadetNoFlankNotify = 5577,
+        /// <summary>Bold</summary>
+        TemperamentBold = 5578,
+        /// <summary>Cautious</summary>
+        TemperamentCautious = 5579,
+        /// <summary>Methodical</summary>
+        TemperamentMethodical = 5580,
         /// <summary>centre</summary>
         FlankCenter = 5581,
         /// <summary>left</summary>

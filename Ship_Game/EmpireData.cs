@@ -238,6 +238,11 @@ namespace Ship_Game
         // experience earned, 50% faster)
         [StarData] public float CadetTrainingBonus;
         [StarData] public float CadetExperienceBonus;
+        // the race's own temperament weights for its admirals and cadets, from its race file; all 0 means its
+        // personalities' weights from Officers/Temperaments.xml
+        [StarData] public float TemperamentBold;
+        [StarData] public float TemperamentCautious;
+        [StarData] public float TemperamentMethodical;
         [StarData] public float MissileHPModifier = 1f;
         [StarData] public bool Inhibitors;
         [StarData] public float BaseReproductiveRate = 0.01f;

@@ -1,0 +1,32 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+  Admiral and cadet temperaments, used with the Admirals rule. A mod can replace this file with its own
+  Officers/Temperaments.xml, and a race file can set its own weights (TemperamentBold, TemperamentCautious,
+  TemperamentMethodical), which then replace these for that race.
+
+  Each admiral and cadet is given a temperament when it is made, drawn at random by these weights:
+    Bold        mostly takes Tactical perks
+    Cautious    mostly takes Defensive perks
+    Methodical  mostly takes Command perks
+  An empire's weights are its diplomatic personality's (Aggressive, Ruthless, Xenophobic, Cunning, Honorable,
+  Pacifist) and its economic personality's (Expansionists, Industrialists, Technologists, Militarists, Generalists)
+  added together; Default when neither is listed.
+  FollowChance: how often a perk pick by the AI, or for the player when the choice times out, follows the
+  temperament; otherwise it is one of the other branches, so the choices look natural.
+-->
+<Temperaments FollowChance="0.75">
+  <Weights Personality="Aggressive"     Bold="6" Cautious="1" Methodical="1"/>
+  <Weights Personality="Ruthless"       Bold="5" Cautious="1" Methodical="2"/>
+  <Weights Personality="Xenophobic"     Bold="4" Cautious="3" Methodical="1"/>
+  <Weights Personality="Cunning"        Bold="2" Cautious="1" Methodical="3"/>
+  <Weights Personality="Honorable"      Bold="1" Cautious="4" Methodical="2"/>
+  <Weights Personality="Pacifist"       Bold="1" Cautious="6" Methodical="1"/>
+
+  <Weights Personality="Expansionists"  Bold="1" Cautious="1" Methodical="4"/>
+  <Weights Personality="Industrialists" Bold="1" Cautious="2" Methodical="4"/>
+  <Weights Personality="Technologists"  Bold="1" Cautious="1" Methodical="4"/>
+  <Weights Personality="Militarists"    Bold="4" Cautious="1" Methodical="1"/>
+  <Weights Personality="Generalists"    Bold="1" Cautious="1" Methodical="1"/>
+
+  <Weights Personality="Default"        Bold="1" Cautious="1" Methodical="1"/>
+</Temperaments>

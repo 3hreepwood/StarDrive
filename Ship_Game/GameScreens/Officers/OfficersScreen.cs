@@ -29,7 +29,7 @@ namespace Ship_Game
 
         internal Officer Selected { get; private set; }
         internal Cadet SelectedCadet { get; private set; } // a cadet of the Cadets tab, instead of an admiral
-        internal string ShownName => NameText;
+        internal string ShownName => NameText; // "Jones, Bold"
         internal int TabIndex => Roster.SelectedIndex;
         internal ScrollList<OfficerListItem> RosterList => Roster.List;
 
@@ -321,7 +321,7 @@ namespace Ship_Game
             }
 
             float now = Universe.UState.StarDate;
-            NameText = a.Name;
+            NameText = $"{a.Name}, {EmpireOfficers.TemperamentName(a.Temperament)}";
             Stars = a.Rank;
             RankText = string.Format(Localizer.Token(GameText.OfficerRankLine), RankName(a.Rank), a.Rank);
             if (a.Rank >= EmpireOfficers.MaxRank)
@@ -362,7 +362,7 @@ namespace Ship_Game
         void ShowCadetDetails(Cadet c)
         {
             ShowsPerks = false;
-            NameText = c.Name;
+            NameText = $"{c.Name}, {EmpireOfficers.TemperamentName(c.Temperament)}";
             Stars = c.Level;
             RankText = string.Format(Localizer.Token(GameText.CadetLevelLine), c.Level);
             if (c.Level >= EmpireOfficers.CadetPromotionLevel)
