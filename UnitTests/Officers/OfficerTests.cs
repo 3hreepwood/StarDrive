@@ -297,6 +297,7 @@ public class OfficerTests : StarDriveTest
             Officer second = Player.Officers.Recruit(Player);
             second.AwayUntil = 1003f; // a second admiral, away after losing a flagship
             second.HeldBy = Enemy; // a prisoner of the enemy
+            Assert.IsTrue(fleet.ChooseFlagship(ships[1]), "setup: the second ship chosen as flagship");
             second.PerkChoiceSince = 1000.7f; // and asked to choose its perk
             second.Held = true; // held in the pool by the player
             second.AddRecord("1000.8  its service record");
@@ -330,6 +331,7 @@ public class OfficerTests : StarDriveTest
         AssertEqual(1000.5f, after.Admiral.AssignedAt, "with the date it took the fleet");
         AssertEqual(1003f, player.Officers.All[1].AwayUntil, "and the other admiral still away");
         AssertEqual(Enemy.Name, player.Officers.All[1].HeldBy?.Name, "a prisoner of the same empire");
+        AssertEqual(ships[1].Id, after.ChosenFlagship?.Id ?? 0, "the chosen flagship is saved");
         Assert.AreSame(player.Officers.All[0], after.Admiral, "the same officer as in the pool");
         CollectionAssert.AreEqual(new[] { "FocusedFire" }, after.Admiral.Perks.ToArray(), "its perks are saved");
         AssertEqual(1000.7f, player.Officers.All[1].PerkChoiceSince, "and the other's choice waiting");

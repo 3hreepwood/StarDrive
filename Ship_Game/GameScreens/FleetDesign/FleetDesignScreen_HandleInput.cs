@@ -227,6 +227,47 @@ namespace Ship_Game
             return null;
         }
 
+        // the one selected ship, when it is a ship of the fleet the player may choose as its flagship
+        Ship SelectedFlagshipCandidate()
+        {
+            if (!Universe.UState.P.EnableOfficers || SelectedFleet == null || SelectedNodeList.Count != 1)
+                return null;
+            Ship ship = SelectedNodeList[0].Ship;
+            return SelectedFleet.CanBeChosenFlagship(ship) ? ship : null;
+        }
+
+        // the Make flagship button: on a warship of the fleet under the Admirals rule, "Back to automatic" on the chosen one
+        internal void UpdateFlagshipButton()
+        {
+            Ship ship = SelectedFlagshipCandidate();
+            FlagshipButton.Visible = ship != null;
+            if (ship != null)
+                FlagshipButton.Text = SelectedFleet.ChosenFlagship == ship ? GameText.FleetFlagshipAutomaticButton : GameText.FleetMakeFlagship;
+        }
+
+        // on the sim thread, which updates the fleet
+        internal void ToggleChosenFlagship()
+        {
+            Ship ship = SelectedFlagshipCandidate();
+            Fleets.Fleet fleet = SelectedFleet;
+            if (ship == null)
+                return;
+            if (fleet.ChosenFlagship == ship)
+                Universe.RunOnSimThread(fleet.ClearChosenFlagship);
+            else
+                Universe.RunOnSimThread(() => fleet.ChooseFlagship(ship));
+        }
+
+        // "Flagship: <ship> (automatic / chosen)", under the Admirals rule while the fleet has one
+        internal string FlagshipLine(Fleets.Fleet fleet)
+        {
+            if (!Universe.UState.P.EnableOfficers || fleet?.CommandShip is not { } flagship)
+                return null;
+            string name = flagship.VanityName.NotEmpty() ? flagship.VanityName : flagship.Name;
+            bool chosen = fleet.ChosenFlagship == flagship;
+            return string.Format(Localizer.Token(chosen ? GameText.FleetFlagshipChosen : GameText.FleetFlagshipAutomatic), name);
+        }
+
         // delete all selected ships
         void RemoveSelectedSquad()
         {

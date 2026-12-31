@@ -285,6 +285,7 @@ namespace Ship_Game
             SaveDesign.Visible = false;
             LoadDesign.Visible = false;
             AutoArrange.Visible = false;
+            UpdateFlagshipButton();
 
             FleetOverviewText.Visible = SelectedNodeList.Count == 0 && SelectedFleet != null;
 
@@ -371,6 +372,11 @@ namespace Ship_Game
                     return;
 
                 Vector2 cursor1 = new Vector2(SelectedStuffRect.X + 20, SelectedStuffRect.Y + 10);
+                if (FlagshipLine(f) is { } flagshipLine) // under the Admirals rule, above the fleet's name
+                {
+                    batch.DrawString(Fonts.Arial12Bold, flagshipLine, cursor1, Color.LightGray);
+                    cursor1.Y += Fonts.Arial12Bold.LineSpacing + 2;
+                }
                 FleetNameEntry.Text = f.Name;
                 FleetNameEntry.SetPos(cursor1);
                 FleetNameEntry.Draw(batch, elapsed);

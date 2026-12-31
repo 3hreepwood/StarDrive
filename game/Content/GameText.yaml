@@ -23608,6 +23608,41 @@ OfficerStatusPrisoner:
  SPA: "Prisionero de los {0}, liberado en {1} turnos"
  UKR: "У полоні ({0}), звільнення через {1} ход."
  PTB: "Prisioneiro dos {0}, libertado em {1} turnos"
+FleetMakeFlagship:
+ Id: 5429
+ ENG: "Make flagship"
+ RUS: "Сделать флагманом"
+ SPA: "Hacer nave insignia"
+ UKR: "Зробити флагманом"
+ PTB: "Tornar capitânia"
+FleetFlagshipAutomaticButton:
+ Id: 5525
+ ENG: "Back to automatic"
+ RUS: "Снова автоматически"
+ SPA: "Volver a automático"
+ UKR: "Знову автоматично"
+ PTB: "Voltar ao automático"
+FleetFlagshipAutomatic:
+ Id: 5528
+ ENG: "Flagship: {0} (automatic)"
+ RUS: "Флагман: {0} (автоматически)"
+ SPA: "Nave insignia: {0} (automática)"
+ UKR: "Флагман: {0} (автоматично)"
+ PTB: "Capitânia: {0} (automática)"
+FleetFlagshipChosen:
+ Id: 5559
+ ENG: "Flagship: {0} (chosen)"
+ RUS: "Флагман: {0} (выбран вами)"
+ SPA: "Nave insignia: {0} (elegida)"
+ UKR: "Флагман: {0} (обраний вами)"
+ PTB: "Capitânia: {0} (escolhida)"
+FleetMakeFlagshipTip:
+ Id: 5560
+ ENG: "This warship stays the fleet's flagship, with the admiral aboard once out of combat, even when a larger warship joins. Lost, captured or out of the fleet, the flagship is picked automatically again."
+ RUS: "Этот боевой корабль остаётся флагманом флота (адмирал переходит на борт вне боя), даже если в флот вступит более крупный. Если он потерян, захвачен или покинул флот, флагман снова выбирается автоматически."
+ SPA: "Esta nave de guerra sigue siendo la insignia de la flota, con el almirante a bordo fuera de combate, aunque se una una mayor. Perdida, capturada o fuera de la flota, la insignia vuelve a elegirse automáticamente."
+ UKR: "Цей бойовий корабель лишається флагманом флоту (адмірал переходить на борт поза боєм), навіть якщо до флоту приєднається більший. Якщо його втрачено, захоплено або він покинув флот, флагман знову обирається автоматично."
+ PTB: "Esta nave de guerra continua capitânia da frota, com o almirante a bordo fora de combate, mesmo quando uma maior se junta. Perdida, capturada ou fora da frota, a capitânia volta a ser escolhida automaticamente."
 PerkTargetLock:
  Id: 5430
  ENG: "Target Lock"

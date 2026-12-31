@@ -6484,6 +6484,16 @@ namespace Ship_Game
         AdmiralReleasedNotify = 5427,
         /// <summary>Prisoner of the {0}, released in {1} turns</summary>
         OfficerStatusPrisoner = 5428,
+        /// <summary>Make flagship</summary>
+        FleetMakeFlagship = 5429,
+        /// <summary>Back to automatic</summary>
+        FleetFlagshipAutomaticButton = 5525,
+        /// <summary>Flagship: {0} (automatic)</summary>
+        FleetFlagshipAutomatic = 5528,
+        /// <summary>Flagship: {0} (chosen)</summary>
+        FleetFlagshipChosen = 5559,
+        /// <summary>This warship stays the fleet's flagship, with the admiral aboard once out of combat, even when a larger warship joins. Lost, captured or out of the fleet, the flagship is picked automatically again.</summary>
+        FleetMakeFlagshipTip = 5560,
         /// <summary>Target Lock</summary>
         PerkTargetLock = 5430,
         /// <summary>The fleet's weapons aim better: 25% less aiming error.</summary>

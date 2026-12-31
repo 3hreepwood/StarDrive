@@ -105,6 +105,31 @@ namespace Ship_Game.Fleets
         // the fleet's admiral, null when it has none or officers are off
         [StarData] public Officers.Officer Admiral;
 
+        // the player's chosen flagship, from the fleet screen: it stays the flagship while it is alive, in the fleet,
+        // the owner's and a warship, also when a larger warship joins; otherwise the field is cleared and the flagship is
+        // picked automatically again. The AI never chooses one; a save from before has none
+        [StarData] public Ship ChosenFlagship;
+
+        // a ship the player may choose as the fleet's flagship
+        public bool CanBeChosenFlagship(Ship ship)
+            => Owner is { isPlayer: true } && ship is { Active: true } && !ship.IsDeadOrDying && ship.Fleet == this
+               && ship.Loyalty == Owner && Officers.EmpireOfficers.IsWarship(ship);
+
+        // the player chooses this warship as the flagship; false for a ship that cannot be (not a warship, not in the
+        // fleet) and for the AI's fleets
+        public bool ChooseFlagship(Ship ship)
+        {
+            if (!CanBeChosenFlagship(ship))
+                return false;
+            ChosenFlagship = ship;
+            if (ship.CanTakeFleetMoveOrders())
+                SetCommandShip(ship); // the admiral moves aboard once out of combat (CheckAdmiralShip)
+            return true;
+        }
+
+        // back to the automatic pick of the flagship
+        public void ClearChosenFlagship() => ChosenFlagship = null;
+
         // how much faster its ships earn experience for its admiral's rank, worked out when either changes, after a load too
         public float OfficerXpBonus;
 
@@ -3050,6 +3075,8 @@ namespace Ship_Game.Fleets
                 return false;
             }
 
+            if (ship == ChosenFlagship)
+                ChosenFlagship = null; // it leaves (scrapped, refit, another fleet) or is lost: back to the automatic pick
             if (ship == AdmiralShip && Admiral != null)
             {
                 if (ship.IsDeadOrDying)
@@ -3474,8 +3501,13 @@ namespace Ship_Game.Fleets
                 }
             }
 
+            // the player's chosen flagship stays, while it can be one; gone, captured or out of the fleet, the choice ends
+            if (ChosenFlagship != null && !CanBeChosenFlagship(ChosenFlagship))
+                ChosenFlagship = null;
+            if (ChosenFlagship != null && ChosenFlagship.CanTakeFleetMoveOrders())
+                SetCommandShip(ChosenFlagship); // the larger-warship rule below does not replace it
             // with officers on, the largest warship that can lead is the flagship, also when a larger one joins later
-            if (warship != null && (CommandShip == null || !Officers.EmpireOfficers.IsWarship(CommandShip)
+            else if (warship != null && (CommandShip == null || !Officers.EmpireOfficers.IsWarship(CommandShip)
                                     || warship.SurfaceArea > CommandShip.SurfaceArea))
                 SetCommandShip(warship);
             else if (commandShip != null)

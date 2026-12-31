@@ -53,6 +53,7 @@ namespace Ship_Game
         BlueButton LoadDesign;
         BlueButton AutoArrange;
         internal BlueButton OfficersButton; // under the Admirals rule: opens the Officers screen
+        internal BlueButton FlagshipButton; // under the Admirals rule, a selected warship: Make flagship / Back to automatic
         RectF SelectedStuffRect;
         RectF OperationsRect;
         RectF PrioritiesRect;
@@ -301,7 +302,13 @@ namespace Ship_Game
             RequisitionForces.OnClick = (b) => ScreenManager.AddScreen(new RequisitionScreen(this));
             SaveDesign.OnClick = (b) => ScreenManager.AddScreen(new SaveFleetDesignScreen(this, SelectedFleet));
             LoadDesign.OnClick = (b) => ScreenManager.AddScreen(new LoadFleetDesignScreen(this));
-            AutoArrange.OnClick = (b) => SelectedFleet.AutoArrange();   
+            AutoArrange.OnClick = (b) => SelectedFleet.AutoArrange();
+
+            // in the button column while one ship is selected; its text and visibility follow the selection
+            FlagshipButton = Add(new BlueButton(new(SelectedStuffRect.X + 240, SelectedStuffRect.Y + arial20.LineSpacing + 20 - 10), GameText.FleetMakeFlagship));
+            FlagshipButton.Tooltip = GameText.FleetMakeFlagshipTip;
+            FlagshipButton.Visible = false;
+            FlagshipButton.OnClick = (b) => ToggleChosenFlagship();   
 
             OperationsRect = new(SelectedStuffRect.Right + 2, SelectedStuffRect.Y + 30, 360, SelectedStuffRect.H - 30);
 
