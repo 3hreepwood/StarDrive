@@ -6514,6 +6514,10 @@ namespace Ship_Game
         FleetDropAway = 5569,
         /// <summary>Show the officers here: drag an admiral onto the fleet, or a cadet onto a ship of a flank; drag them back to the list to send them to the pool.</summary>
         FleetOfficersToggleTip = 5570,
+        /// <summary>Perks reach the flagship's flank and each flank with a cadet. Movement perks reach the whole fleet.</summary>
+        OfficerPerksReach = 5600,
+        /// <summary>combat repair</summary>
+        OfficerBonusCombatRepair = 5601,
         /// <summary>Target Lock</summary>
         PerkTargetLock = 5430,
         /// <summary>The fleet's weapons aim better: 25% less aiming error.</summary>
@@ -6532,7 +6536,7 @@ namespace Ship_Game
         PerkFocusedFireDesc = 5437,
         /// <summary>Damage Control Teams</summary>
         PerkDamageControl = 5438,
-        /// <summary>The fleet's ships repair 25% faster.</summary>
+        /// <summary>The fleet's ships repair 25% faster out of combat.</summary>
         PerkDamageControlDesc = 5439,
         /// <summary>Tight Formation</summary>
         PerkTightFormation = 5440,
@@ -6544,11 +6548,11 @@ namespace Ship_Game
         PerkLongRangeDesc = 5443,
         /// <summary>Reinforced Hulls</summary>
         PerkReinforcedHulls = 5444,
-        /// <summary>The fleet's armour takes damage as if it had 15% more hit points.</summary>
+        /// <summary>The fleet's ships take damage past their shields as if they had 15% more hit points.</summary>
         PerkReinforcedHullsDesc = 5445,
         /// <summary>Veteran Crews</summary>
         PerkVeteranCrews = 5446,
-        /// <summary>Each ship that serves in the fleet gains one level, once in its life.</summary>
+        /// <summary>Each ship in a flank the perks reach gains one level, once in its life.</summary>
         PerkVeteranCrewsDesc = 5447,
         /// <summary>Rapid Fire</summary>
         PerkRapidFire = 5448,
@@ -6728,7 +6732,7 @@ namespace Ship_Game
         PerkSensorSweepDesc = 5542,
         /// <summary>Countermeasures</summary>
         PerkCountermeasures = 5543,
-        /// <summary>Missiles aimed at the fleet's ships lose their lock 15% more often.</summary>
+        /// <summary>+15% chance that missiles aimed at the fleet's ships lose their lock.</summary>
         PerkCountermeasuresDesc = 5544,
         /// <summary>Supply Lines</summary>
         PerkSupplyLines = 5545,
@@ -6752,11 +6756,11 @@ namespace Ship_Game
         PerkHeavyOrdnanceDesc = 5554,
         /// <summary>Emergency Repairs</summary>
         PerkEmergencyRepairs = 5555,
-        /// <summary>The fleet's ships repair a further 25% faster.</summary>
+        /// <summary>In combat the fleet's ships also repair, at 25% of their normal rate.</summary>
         PerkEmergencyRepairsDesc = 5556,
         /// <summary>Quick Jump</summary>
         PerkQuickJump = 5557,
-        /// <summary>The fleet's warp drives spool up 25% faster.</summary>
+        /// <summary>The fleet's warp drives spool up in 25% less time.</summary>
         PerkQuickJumpDesc = 5558,
         /// <summary>flagship's flank</summary>
         CadetFlagshipFlank = 5507,

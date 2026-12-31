@@ -33,6 +33,9 @@
     Boarding Defense       the ship's defenders hit boarders this share harder
     Hangar Speed           its hangars ready the next fighter or shuttle this share faster
     FTL Spool Bonus        -share of the time its warp drive takes to spool up
+    Combat Repair          in combat, when ships get no repair of their own, they repair at this share of their rate
+  STL Speed Bonus, FTL Speed Bonus and FTL Spool Bonus reach every ship of the fleet; the others the flagship's flank
+  and each flank with a cadet
   Weapon_Damage ... Ship Experience Bonus, Sensor Range Bonus and FTL Spool Bonus are the names technologies use.
 -->
 <AdmiralPerks>
@@ -61,7 +64,7 @@
   <Perk Id="FlightDeckDrills"   NameId="5551" DescId="5552" Branch="Command"   Rank="6"  Effect="Hangar Speed"           Amount="0.25"/>
 
   <Perk Id="HeavyOrdnance"      NameId="5553" DescId="5554" Branch="Tactical"  Rank="7"  Effect="Ordnance Capacity"      Amount="0.25"/>
-  <Perk Id="EmergencyRepairs"   NameId="5555" DescId="5556" Branch="Defensive" Rank="7"  Effect="Repair Bonus"           Amount="0.25"/>
+  <Perk Id="EmergencyRepairs"   NameId="5555" DescId="5556" Branch="Defensive" Rank="7"  Effect="Combat Repair"          Amount="0.25"/>
   <Perk Id="QuickJump"          NameId="5557" DescId="5558" Branch="Command"   Rank="7"  Effect="FTL Spool Bonus"        Amount="0.25"/>
 
   <Perk Id="TacticalGenius"     NameId="5454" DescId="5455" Branch="Tactical"  Rank="8"  Effect="Tactical Genius"        Amount="2"/>

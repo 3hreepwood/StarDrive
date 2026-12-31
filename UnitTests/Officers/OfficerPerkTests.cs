@@ -611,6 +611,122 @@ public class OfficerPerkTests : StarDriveTest
     }
 
     [TestMethod]
+    public void TheMovementPerksReachTheWholeFleetWithNoCadetsTheOthersOnlyTheFlagshipsFlank()
+    {
+        LoadStarterShips("Corsair");
+        Fleet fleet = Player.CreateFleet(1, null);
+        string[] designs = { Warship, Carrier, "Corsair" }; // roles that the arrangement spreads over the flanks
+        for (int i = 0; i < 6; ++i)
+            fleet.AddShip(SpawnShip(designs[i % 3], Player, new Vector2(20_000f, 1500f * i)));
+        fleet.AutoArrange();
+        fleet.Update(FixedSimTime.Zero);
+        Player.Officers = new EmpireOfficers();
+        Officer admiral = Player.Officers.Recruit(Player);
+        EmpireOfficers.UpdateTurn(Player);
+        Assert.AreSame(admiral, fleet.Admiral, "setup: the admiral leads");
+        FleetFlank flagshipFlank = fleet.FlankOf(fleet.AdmiralShip);
+        Ship outside = fleet.Ships.First(s => fleet.FlankOf(s) is var f && f != FleetFlank.None && f != flagshipFlank);
+        Assert.AreEqual(0, fleet.CadetFlanks, "setup: no cadets");
+
+        Perks(fleet, admiral);
+        (float stl, float ftl, float spool) = (outside.MaxSTLSpeed, outside.MaxFTLSpeed, outside.Stats.FTLSpoolTime);
+        fleet.UpdateSpeedLimit();
+        (float fleetStl, float fleetFtl) = (fleet.STLSpeedLimit, fleet.FTLSpeedLimit);
+        Assert.IsTrue(fleetStl > 0f && fleetFtl > 0f, $"setup: the fleet has speed limits ({fleetStl}, {fleetFtl})");
+
+        Perks(fleet, admiral, "TightFormation", "RapidResponse", "QuickJump", "FocusedFire");
+        Assert.IsTrue(outside.MaxSTLSpeed > stl * 1.05f, $"a ship outside the flagship's flank moves faster ({outside.MaxSTLSpeed} vs {stl})");
+        Assert.IsTrue(outside.MaxFTLSpeed > ftl * 1.1f, "and is faster at warp");
+        AssertEqual(0.001f, spool * 0.75f, outside.Stats.FTLSpoolTime, "and spools in 25% less time");
+        AssertEqual(0f, outside.OfficerBonus.Damage, "the other perks do not reach it");
+        AssertEqual(0.10f, fleet.AdmiralShip.OfficerBonus.Damage, "but reach the flagship's flank");
+        fleet.UpdateSpeedLimit();
+        Assert.IsTrue(fleet.STLSpeedLimit > fleetStl * 1.05f, $"the whole fleet moves faster ({fleet.STLSpeedLimit} vs {fleetStl})");
+        Assert.IsTrue(fleet.FTLSpeedLimit > fleetFtl * 1.1f, $"and jumps faster ({fleet.FTLSpeedLimit} vs {fleetFtl})");
+
+        Ship joining = SpawnShip(Warship, Player, new Vector2(20_000f, 12_000f));
+        fleet.AddShip(joining);
+        if (fleet.FlankOf(joining) is var jf && jf != FleetFlank.None && jf != flagshipFlank)
+            AssertEqual(0.10f, joining.OfficerBonus?.StlSpeed ?? 0f, "a ship joining outside the reached flanks takes the movement perks");
+        Assert.IsNotNull(joining.OfficerBonus, "a joining ship takes at least the movement perks");
+    }
+
+    // the module health the ship's crew repairs in one repair step, in combat or out of it
+    static float Repaired(Ship ship, bool inCombat)
+    {
+        foreach (ShipModule m in ship.Modules)
+            m.SetHealth(m.ActualMaxHealth * 0.2f, "test"); // far more damage than one step repairs
+        ship.InCombat = inCombat;
+        float before = ship.Modules.Sum(m => m.Health);
+        typeof(Ship).GetMethod("Repair", BindingFlags.Instance | BindingFlags.NonPublic)!.Invoke(ship, new object[] { new FixedSimTime(1f) });
+        return ship.Modules.Sum(m => m.Health) - before;
+    }
+
+    [TestMethod]
+    public void EmergencyRepairsLetShipsRepairInCombatAtAQuarterOfTheirRate()
+    {
+        (Fleet fleet, Ship ship, Officer admiral) = Led();
+        Perks(fleet, admiral);
+        AssertEqual(0f, Repaired(ship, inCombat: true), "setup: no repair in combat");
+        float outOfCombat = Repaired(ship, inCombat: false);
+        Assert.IsTrue(outOfCombat > 0f, "setup: it repairs out of combat");
+
+        Perks(fleet, admiral, "EmergencyRepairs");
+        AssertEqual(0.01f, outOfCombat * 0.25f, Repaired(ship, inCombat: true), "in combat, a quarter of its rate");
+        AssertEqual(0.01f, outOfCombat, Repaired(ship, inCombat: false), "out of combat as before");
+
+        Perks(fleet, admiral, "DamageControl", "EmergencyRepairs");
+        AssertEqual(0.01f, outOfCombat * 1.25f, Repaired(ship, inCombat: false), "Damage control still adds 25% out of combat");
+        AssertEqual(0.01f, outOfCombat * 1.25f * 0.25f, Repaired(ship, inCombat: true), "and the combat repair is a quarter of that");
+    }
+
+    [TestMethod]
+    public void FocusedFireAddsDamageToABeam()
+    {
+        (Fleet fleet, Ship ship, Officer admiral) = Led();
+        ShipModule emitter = ship.Modules.First(m => m.InstalledWeapon != null);
+        Weapon laser = ResourceManager.CreateWeapon(UState, "LaserBeam", ship, emitter);
+        float Beam() => new Beam(UState.CreateId(), laser, emitter.Position, emitter.Position + ship.Direction * 500f).DamageAmount;
+        Perks(fleet, admiral);
+        float plain = Beam();
+        Assert.IsTrue(plain > 0f, "setup: the beam does damage");
+        Perks(fleet, admiral, "FocusedFire");
+        AssertEqual(0.01f, plain * 1.10f, Beam(), "+10%");
+    }
+
+    [TestMethod]
+    public void CountermeasuresJamAMissileInFlight()
+    {
+        LoadStarterShips("Rocket Scout");
+        (Fleet fleet, Ship target, Officer admiral) = Led();
+        AdmiralPerk decoys = AdmiralPerks.Find("MissileDecoys");
+        float amount = decoys.Amount;
+        decoys.Amount = 1f; // a certain jam, so the test does not depend on the roll; no content gives ECM
+        try
+        {
+            bool Jammed()
+            {
+                Ship launcher = SpawnShip("Rocket Scout", Enemy, target.Position + new Vector2(0f, 2500f));
+                Weapon rocket = launcher.Weapons.First(w => w.Tag_Guided);
+                Projectile missile = Projectile.Create(rocket, launcher, launcher.Position, -Vectors.Up, target.Modules[0], playSound: false);
+                bool jammed = false;
+                RunSimWhile((15, fatal: true), () => missile.Active, body: () => jammed |= missile.MissileAI.Jammed);
+                launcher.InstantKill();
+                return jammed;
+            }
+            Perks(fleet, admiral);
+            AssertEqual(0f, target.ECMValue, "setup: the ship has no ECM of its own");
+            Assert.IsFalse(Jammed(), "without the perk the missile keeps its lock");
+            Perks(fleet, admiral, "MissileDecoys");
+            Assert.IsTrue(Jammed(), "with it the missile loses its lock");
+        }
+        finally
+        {
+            decoys.Amount = amount;
+        }
+    }
+
+    [TestMethod]
     public void FlightDeckDrillsReadyTheNextFighterFaster()
     {
         (Fleet fleet, _, Officer admiral) = Led();

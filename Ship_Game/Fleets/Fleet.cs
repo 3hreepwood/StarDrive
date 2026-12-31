@@ -137,6 +137,8 @@ namespace Ship_Game.Fleets
         // the rank, the number of perks, the flanks' arrangement and the flanks they reach), so they are worked out again
         // only when one of those changes; not saved
         public Officers.OfficerBonus OfficerBonus;
+        // its movement perks alone, for the ships of the flanks the perks do not reach (they move with the fleet); not saved
+        public Officers.OfficerBonus OfficerMovementBonus;
         public (int Admiral, int Rank, int Perks, int FlanksVersion, int Reached) OfficerBonusKey;
 
         // the flanks with a cadet aboard one of their ships, as bits of 1 << (int)FleetFlank, and the flanks the

@@ -391,20 +391,22 @@ namespace Ship_Game.Officers
             fleet.ReachedFlanks = reached;
             OfficerBonus bonus = AdmiralPerks.BonusOf(admiral);
             fleet.OfficerBonus = bonus;
+            OfficerBonus movement = bonus?.MovementOnly(); // the movement perks reach the whole fleet
+            fleet.OfficerMovementBonus = movement;
             fleet.OfficerXpBonus = RankBonus(admiral) * (bonus?.RankBonusMultiplier ?? 1f);
             for (int i = 0; i < fleet.Ships.Count; ++i)
             {
                 Ship ship = fleet.Ships[i];
                 FleetFlank flank = fleet.FlankOf(ship);
                 ship.OfficerFlank = flank;
-                ApplyBonus(ship, Reaches(fleet, flank, flagship) ? bonus : null);
+                ApplyBonus(ship, Reaches(fleet, flank, flagship) ? bonus : movement);
             }
         }
 
         public static int FlankBit(FleetFlank flank) => 1 << (int)flank;
 
         // the admiral's perks reach this flank of the fleet: the flagship's or one with a cadet; a ship in no flank yet
-        // counts as in the flagship's
+        // counts as in the flagship's. Its movement perks reach every flank (OfficerBonus.MovementOnly)
         static bool Reaches(Fleet fleet, FleetFlank flank, FleetFlank flagship)
             => (fleet.ReachedFlanks & FlankBit(flank == FleetFlank.None ? flagship : flank)) != 0;
 
@@ -413,7 +415,7 @@ namespace Ship_Game.Officers
         {
             FleetFlank flank = fleet.FlankOf(ship);
             ship.OfficerFlank = flank;
-            ApplyBonus(ship, Reaches(fleet, flank, FlagshipFlank(fleet)) ? fleet.OfficerBonus : null);
+            ApplyBonus(ship, Reaches(fleet, flank, FlagshipFlank(fleet)) ? fleet.OfficerBonus : fleet.OfficerMovementBonus);
         }
 
         // a ship takes its fleet's officer bonuses, or none when it leaves; its stats are worked out again on its next
@@ -464,7 +466,7 @@ namespace Ship_Game.Officers
                     int picks = AdmiralPerks.PicksAt(rank) - AdmiralPerks.TakenAt(admiral, rank);
                     Note(empire, $"{admiral.Name} can choose {picks} rank {rank} perk{(picks > 1 ? "s" : "")} (auto in {turns} turns)", admiral);
                     GameText text = picks > 1 ? GameText.AdmiralPerkChoiceTwoNotify : GameText.AdmiralPerkChoiceNotify;
-                    Notify(empire, fleet, string.Format(Localizer.Token(text), admiral.Name, rank, turns),
+                    Notify(empire, fleet, string.Format(Localizer.Token(text), admiral.Name, rank, turns) + " " + Localizer.Token(GameText.OfficerPerksReach),
                            openOfficersOn: admiral); // a click opens the Officers screen on the admiral, to choose
                     return;
                 }

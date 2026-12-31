@@ -90,6 +90,11 @@ public partial class Ship
             if (AI.State == AIState.Flee && HealthPercent > ShipResupply.DamageThreshold(ShipData.ShipCategory))
                 AI.OrderAwaitOrders(); // Stop fleeing and get back into combat if needed
         }
+        else if (OfficerBonus is { CombatRepair: > 0f } officer)
+        {
+            // Emergency repairs: the fleet admiral's perk; in combat its crew still repairs at a share of its own rate
+            ApplyAllRepair(RepairRate * officer.CombatRepair, repairInterval: timeSinceLastUpdate.FixedTime, Level);
+        }
 
         if (!EMPDisabled)
             PerformRegeneration();

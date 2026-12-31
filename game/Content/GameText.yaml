@@ -23713,6 +23713,20 @@ FleetOfficersToggleTip:
  SPA: "Muestra aquí a los oficiales: arrastra un almirante a la flota, o un cadete a una nave de un flanco; arrástralos de vuelta a la lista para enviarlos a la reserva."
  UKR: "Показати офіцерів тут: перетягніть адмірала на флот або кадета на корабель флангу; перетягніть назад до списку, щоб відправити в резерв."
  PTB: "Mostra aqui os oficiais: arraste um almirante para a frota, ou um cadete para uma nave de um flanco; arraste-os de volta à lista para enviá-los à reserva."
+OfficerPerksReach:
+ Id: 5600
+ ENG: "Perks reach the flagship's flank and each flank with a cadet. Movement perks reach the whole fleet."
+ RUS: "Умения действуют на фланг флагмана и на каждый фланг с кадетом. Умения движения — на весь флот."
+ SPA: "Las habilidades llegan al flanco de la nave insignia y a cada flanco con un cadete. Las de movimiento, a toda la flota."
+ UKR: "Вміння діють на фланг флагмана й на кожен фланг із кадетом. Вміння руху — на весь флот."
+ PTB: "As habilidades alcançam o flanco da capitânia e cada flanco com um cadete. As de movimento, a frota inteira."
+OfficerBonusCombatRepair:
+ Id: 5601
+ ENG: "combat repair"
+ RUS: "ремонт в бою"
+ SPA: "reparación en combate"
+ UKR: "ремонт у бою"
+ PTB: "reparo em combate"
 PerkTargetLock:
  Id: 5430
  ENG: "Target Lock"
@@ -23778,11 +23792,11 @@ PerkDamageControl:
  PTB: "Equipes de controle de danos"
 PerkDamageControlDesc:
  Id: 5439
- ENG: "The fleet's ships repair 25% faster."
- RUS: "Корабли флота ремонтируются на 25% быстрее."
- SPA: "Las naves de la flota se reparan un 25% más rápido."
- UKR: "Кораблі флоту ремонтуються на 25% швидше."
- PTB: "As naves da frota se reparam 25% mais rápido."
+ ENG: "The fleet's ships repair 25% faster out of combat."
+ RUS: "Корабли флота ремонтируются на 25% быстрее вне боя."
+ SPA: "Las naves de la flota se reparan un 25% más rápido fuera de combate."
+ UKR: "Кораблі флоту ремонтуються на 25% швидше поза боєм."
+ PTB: "As naves da frota se reparam 25% mais rápido fora de combate."
 PerkTightFormation:
  Id: 5440
  ENG: "Tight Formation"
@@ -23820,11 +23834,11 @@ PerkReinforcedHulls:
  PTB: "Cascos reforçados"
 PerkReinforcedHullsDesc:
  Id: 5445
- ENG: "The fleet's armour takes damage as if it had 15% more hit points."
- RUS: "Броня флота получает урон так, будто у неё на 15% больше прочности."
- SPA: "El blindaje de la flota recibe daño como si tuviera un 15% más de puntos de vida."
- UKR: "Броня флоту отримує шкоду так, ніби має на 15% більше міцності."
- PTB: "A blindagem da frota recebe dano como se tivesse 15% mais pontos de vida."
+ ENG: "The fleet's ships take damage past their shields as if they had 15% more hit points."
+ RUS: "Корабли флота получают урон за щитами так, будто у них на 15% больше прочности."
+ SPA: "Las naves de la flota reciben el daño que atraviesa sus escudos como si tuvieran un 15% más de puntos de vida."
+ UKR: "Кораблі флоту отримують шкоду за щитами так, ніби мають на 15% більше міцності."
+ PTB: "As naves da frota recebem o dano que passa dos escudos como se tivessem 15% mais pontos de vida."
 PerkVeteranCrews:
  Id: 5446
  ENG: "Veteran Crews"
@@ -23834,11 +23848,11 @@ PerkVeteranCrews:
  PTB: "Tripulações veteranas"
 PerkVeteranCrewsDesc:
  Id: 5447
- ENG: "Each ship that serves in the fleet gains one level, once in its life."
- RUS: "Каждый корабль, служащий во флоте, один раз получает уровень."
- SPA: "Cada nave que sirve en la flota gana un nivel, una sola vez."
- UKR: "Кожен корабель, що служить у флоті, один раз отримує рівень."
- PTB: "Cada nave que serve na frota ganha um nível, uma única vez."
+ ENG: "Each ship in a flank the perks reach gains one level, once in its life."
+ RUS: "Каждый корабль во фланге, на который действуют умения, один раз получает уровень."
+ SPA: "Cada nave de un flanco al que llegan las habilidades gana un nivel, una sola vez."
+ UKR: "Кожен корабель у фланзі, на який діють вміння, один раз отримує рівень."
+ PTB: "Cada nave de um flanco alcançado pelas habilidades ganha um nível, uma única vez."
 PerkRapidFire:
  Id: 5448
  ENG: "Rapid Fire"
@@ -24464,11 +24478,11 @@ PerkCountermeasures:
  PTB: "Contramedidas"
 PerkCountermeasuresDesc:
  Id: 5544
- ENG: "Missiles aimed at the fleet's ships lose their lock 15% more often."
- RUS: "Ракеты, нацеленные на корабли флота, на 15% чаще теряют захват."
- SPA: "Los misiles dirigidos a las naves de la flota pierden el blanco un 15% más a menudo."
- UKR: "Ракети, націлені на кораблі флоту, на 15% частіше втрачають захоплення."
- PTB: "Mísseis mirados nas naves da frota perdem o travamento 15% mais vezes."
+ ENG: "+15% chance that missiles aimed at the fleet's ships lose their lock."
+ RUS: "+15% к шансу, что ракеты, нацеленные на корабли флота, потеряют захват."
+ SPA: "+15% de probabilidad de que los misiles dirigidos a las naves de la flota pierdan el blanco."
+ UKR: "+15% до шансу, що ракети, націлені на кораблі флоту, втратять захоплення."
+ PTB: "+15% de chance de que mísseis mirados nas naves da frota percam o travamento."
 PerkSupplyLines:
  Id: 5545
  ENG: "Supply Lines"
@@ -24548,11 +24562,11 @@ PerkEmergencyRepairs:
  PTB: "Reparos de emergência"
 PerkEmergencyRepairsDesc:
  Id: 5556
- ENG: "The fleet's ships repair a further 25% faster."
- RUS: "Корабли флота ремонтируются ещё на 25% быстрее."
- SPA: "Las naves de la flota se reparan otro 25% más rápido."
- UKR: "Кораблі флоту ремонтуються ще на 25% швидше."
- PTB: "As naves da frota se reparam mais 25% mais rápido."
+ ENG: "In combat the fleet's ships also repair, at 25% of their normal rate."
+ RUS: "В бою корабли флота тоже ремонтируются, со скоростью 25% от обычной."
+ SPA: "En combate, las naves de la flota también se reparan, al 25% de su ritmo normal."
+ UKR: "У бою кораблі флоту теж ремонтуються, зі швидкістю 25% від звичайної."
+ PTB: "Em combate, as naves da frota também se reparam, a 25% do ritmo normal."
 PerkQuickJump:
  Id: 5557
  ENG: "Quick Jump"
@@ -24562,11 +24576,11 @@ PerkQuickJump:
  PTB: "Salto rápido"
 PerkQuickJumpDesc:
  Id: 5558
- ENG: "The fleet's warp drives spool up 25% faster."
- RUS: "Варп-двигатели флота разгоняются на 25% быстрее."
- SPA: "Los motores warp de la flota se cargan un 25% más rápido."
- UKR: "Варп-двигуни флоту розганяються на 25% швидше."
- PTB: "Os motores de dobra da frota carregam 25% mais rápido."
+ ENG: "The fleet's warp drives spool up in 25% less time."
+ RUS: "Варп-двигателям флота нужно на 25% меньше времени на разгон."
+ SPA: "Los motores warp de la flota se cargan en un 25% menos de tiempo."
+ UKR: "Варп-двигунам флоту потрібно на 25% менше часу на розгін."
+ PTB: "Os motores de dobra da frota carregam em 25% menos tempo."
 CadetFlagshipFlank:
  Id: 5507
  ENG: "flagship's flank"

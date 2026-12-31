@@ -112,7 +112,7 @@ namespace Ship_Game
             XpBarRect = new RectF(PortraitRect.Right + 15, PortraitRect.Y + 92, 300, 12);
             CommandRect = new RectF(Details.X + 15, PortraitRect.Bottom + 15, Details.W - 30, 110);
             float buttonsY = Details.Bottom - 45; // the perks fill the room between the command and the buttons
-            float perksH = Math.Min(52 + EmpireOfficers.MaxRank * 26 + 26, buttonsY - 10 - (CommandRect.Bottom + 10));
+            float perksH = Math.Min(52 + EmpireOfficers.MaxRank * 26 + 26 + ReachLineH, buttonsY - 10 - (CommandRect.Bottom + 10));
             PerksRect = new RectF(Details.X + 15, CommandRect.Bottom + 10, Details.W - 30, perksH);
             AssignButton = Add(new BlueButton(new Vector2(Details.X + 15, buttonsY), GameText.OfficerAssign));
             LockButton = Add(new BlueButton(new Vector2(Details.X + 15 + 190, buttonsY), GameText.OfficerLock));
@@ -417,6 +417,7 @@ namespace Ship_Game
                 Add(GameText.OfficerBonusResupply, b.OrdnanceResupply);
                 Add(GameText.OfficerBonusBoarding, b.BoardingDefense);
                 Add(GameText.OfficerBonusHangar, b.HangarSpeed);
+                Add(GameText.OfficerBonusCombatRepair, b.CombatRepair);
                 if (b.FtlSpool > 0f)
                     parts.Add(string.Format(Localizer.Token(GameText.OfficerBonusMinusPercent), Localizer.Token(GameText.OfficerBonusSpool),
                                             (int)Math.Round(b.FtlSpool * 100f)));
@@ -427,7 +428,8 @@ namespace Ship_Game
         }
 
         // the rank rows that fit, from FirstRow; the list scrolls with the mouse wheel when not all ten fit
-        internal int RowsShown => Math.Clamp((int)((PerksRect.H - 52 - 26) / 26), 1, EmpireOfficers.MaxRank);
+        internal int RowsShown => Math.Clamp((int)((PerksRect.H - 52 - 26 - ReachLineH) / 26), 1, EmpireOfficers.MaxRank);
+        const float ReachLineH = 18f; // the line under the perks: which flanks they reach
         internal int FirstRow { get; private set; }
 
         // rank by rank, the chosen perks bright, the others dimmed, ranks not reached darker; a choice waiting shows the
@@ -714,7 +716,11 @@ namespace Ship_Game
             }
             if (ChooseText != null)
                 batch.DrawString(Fonts.Arial12Bold, ChooseText, new Vector2(PerksRect.X, PerksRect.Y + 56 + RowsShown * 26), Color.Orange);
+            // the flanks the perks reach, under the choice line
+            batch.DrawString(Fonts.Arial12, ReachText, new Vector2(PerksRect.X, PerksRect.Y + 56 + RowsShown * 26 + ReachLineH), Color.Gray);
         }
+
+        readonly string ReachText = Localizer.Token(GameText.OfficerPerksReach);
 
         // the rank numbers beside the perk rows, made once for the ranks of the file
         readonly string[] RankStars = Enumerable.Range(1, EmpireOfficers.MaxRank).Select(r => r.ToString()).ToArray();

@@ -23,7 +23,7 @@ namespace Ship_Game.Officers
         [XmlAttribute] public int Rank;
         // a tech bonus name where one fits (Weapon_Damage, Weapon_Range, Repair Bonus, STL Speed Bonus, FTL Speed Bonus,
         // Shield Power Bonus, Module HP Bonus, Ship Experience Bonus), else one of the officer effects (Accuracy,
-        // Shield Recharge, Fire Rate, Veteran Crews, Tactical Genius, Last Stand, Inspiring Leader)
+        // Shield Recharge, Fire Rate, Veteran Crews, Tactical Genius, Last Stand, Inspiring Leader, Combat Repair, ...)
         [XmlAttribute] public string Effect;
         [XmlAttribute] public float Amount;
 
@@ -141,6 +141,7 @@ namespace Ship_Game.Officers
                     case "Boarding Defense":      bonus.BoardingDefense  += amount; break;
                     case "Hangar Speed":          bonus.HangarSpeed      += amount; break;
                     case "FTL Spool Bonus":       bonus.FtlSpool         += amount; break;
+                    case "Combat Repair":         bonus.CombatRepair     += amount; break;
                     case "Inspiring Leader":      bonus.RankBonusMultiplier = Math.Max(bonus.RankBonusMultiplier, amount); break;
                     case "Tactical Genius":       break; // doubles the Tactical perks above
                     default: Log.Warning($"AdmiralPerks: perk {perk.Id} has an unknown effect '{perk.Effect}'"); break;
@@ -176,8 +177,15 @@ namespace Ship_Game.Officers
         public float BoardingDefense;  // its defenders against boarders hit this share harder
         public float HangarSpeed;      // its hangars ready their next fighter or shuttle this share faster
         public float FtlSpool;         // -share of the time it takes to spool up its warp drive (at most all of it)
+        public float CombatRepair;     // in combat, when it gets no repair of its own, it repairs at this share of its rate
 
         public const float LastStandHealth = 0.5f;
+
+        // the movement perks (sub-light and warp speed, warp spool) of this record alone, null when it has none: they reach
+        // every ship of the fleet, whatever its flank, since a fleet moves and jumps at the pace of its slowest ship
+        public OfficerBonus MovementOnly()
+            => StlSpeed == 0f && FtlSpeed == 0f && FtlSpool == 0f ? null
+             : new OfficerBonus { StlSpeed = StlSpeed, FtlSpeed = FtlSpeed, FtlSpool = FtlSpool };
 
         // the damage share a shot of this ship gets, Last stand included while it is badly damaged
         public float DamageFor(Ships.Ship ship) => Damage + (LastStand > 0f && ship.HealthPercent < LastStandHealth ? LastStand : 0f);
@@ -191,6 +199,7 @@ namespace Ship_Game.Officers
             Add("hull", Hull); Add("xp", Experience); Add("last stand", LastStand);
             Add("sensors", SensorRange); Add("turn", TurnRate); Add("ecm", Ecm); Add("ordnance", OrdnanceCapacity);
             Add("resupply", OrdnanceResupply); Add("boarding def", BoardingDefense); Add("hangars", HangarSpeed);
+            Add("combat repair", CombatRepair);
             if (FtlSpool != 0f) parts.Add($"spool -{FtlSpool * 100f:0}%");
             if (VeteranLevels > 0) parts.Add($"veteran +{VeteranLevels} lvl");
             if (RankBonusMultiplier != 1f) parts.Add($"rank xp x{RankBonusMultiplier:0.#}");
