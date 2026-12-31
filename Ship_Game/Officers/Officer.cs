@@ -13,6 +13,11 @@ namespace Ship_Game.Officers
         [StarData] public float Experience;
         [StarData] public bool Locked; // the player locked it to the fleet it leads: never moved automatically
         [StarData] public float AwayUntil; // the star date it is back after losing its flagship; until then it gets no fleet
+        // the major empire that captured its flagship and holds it prisoner until AwayUntil, unless it escapes or that
+        // empire is gone first; null when not a prisoner (and in a save from before prisoners)
+        [StarData] public Empire HeldBy;
+        // an early return (escape, captor gone) told already, so "is back" is not told again; not saved
+        public bool ReturnTold;
         [StarData] public float AssignedAt; // the star date it took its fleet, for the swap cooldown
         // the perk ids it chose, one per rank from rank 1; a save from before perks loads with none, and its admirals choose
         [StarData] public Array<string> Perks = new();

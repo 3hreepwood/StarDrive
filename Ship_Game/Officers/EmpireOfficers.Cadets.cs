@@ -149,10 +149,10 @@ namespace Ship_Game.Officers
         }
 
         // the cadet joins the admiral pool as a rank 1 admiral with its name, temperament and record; false when the
-        // empire has as many admirals as fleets it can have
+        // empire has as many admirals as fleets it can have, its admirals held prisoner not counted
         bool Promote(Empire empire, Cadet cadet)
         {
-            if (All.Count >= AdmiralLimit(empire) || !Cadets.ContainsRef(cadet))
+            if (All.Count - Prisoners >= AdmiralLimit(empire) || !Cadets.ContainsRef(cadet))
                 return false;
             Fleet fleet = cadet.Fleet;
             Cadets.Remove(cadet);

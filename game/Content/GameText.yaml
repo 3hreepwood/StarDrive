@@ -23580,6 +23580,34 @@ AdmiralPerkTakenNotify:
  SPA: "El almirante {0} obtiene la habilidad {1}: {2}"
  UKR: "Адмірал {0} отримує вміння «{1}»: {2}"
  PTB: "O almirante {0} recebe a habilidade {1}: {2}"
+AdmiralCapturedNotify:
+ Id: 5425
+ ENG: "{0}: flagship {1} was captured. Admiral {2} is a prisoner of the {3}, released in {4} turns."
+ RUS: "{0}: флагман {1} захвачен. Адмирал {2} в плену ({3}), освобождение через {4} ход."
+ SPA: "{0}: la nave insignia {1} fue capturada. El almirante {2} es prisionero de los {3}, liberado en {4} turnos."
+ UKR: "{0}: флагман {1} захоплено. Адмірал {2} у полоні ({3}), звільнення через {4} ход."
+ PTB: "{0}: a nau capitânia {1} foi capturada. O almirante {2} é prisioneiro dos {3}, libertado em {4} turnos."
+AdmiralEscapedNotify:
+ Id: 5426
+ ENG: "Admiral {0} has escaped from the {1} and is back."
+ RUS: "Адмирал {0} бежал из плена ({1}) и вернулся."
+ SPA: "El almirante {0} ha escapado de los {1} y ha vuelto."
+ UKR: "Адмірал {0} утік з полону ({1}) і повернувся."
+ PTB: "O almirante {0} escapou dos {1} e voltou."
+AdmiralReleasedNotify:
+ Id: 5427
+ ENG: "Admiral {0} is free: the {1} who held them are gone."
+ RUS: "Адмирал {0} свободен: державших его ({1}) больше нет."
+ SPA: "El almirante {0} está libre: los {1} que lo retenían ya no existen."
+ UKR: "Адмірал {0} вільний: тих, хто його тримав ({1}), більше немає."
+ PTB: "O almirante {0} está livre: os {1} que o mantinham já não existem."
+OfficerStatusPrisoner:
+ Id: 5428
+ ENG: "Prisoner of the {0}, released in {1} turns"
+ RUS: "В плену ({0}), освобождение через {1} ход."
+ SPA: "Prisionero de los {0}, liberado en {1} turnos"
+ UKR: "У полоні ({0}), звільнення через {1} ход."
+ PTB: "Prisioneiro dos {0}, libertado em {1} turnos"
 PerkTargetLock:
  Id: 5430
  ENG: "Target Lock"

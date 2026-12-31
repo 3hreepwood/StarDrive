@@ -31,6 +31,7 @@ namespace Ship_Game.Officers
             if (!Serve(empire))
                 return;
             EmpireOfficers officers = Of(empire);
+            officers.FreePrisoners(empire);
             officers.TrainCadets(empire);
             officers.PromoteCadets(empire);
             officers.Assign(empire);
@@ -99,11 +100,18 @@ namespace Ship_Game.Officers
         }
 
         // the ship the fleet's admiral was aboard was destroyed, left a derelict or was captured: the admiral leaves the
-        // fleet, away for AdmiralLostTurns, and the next free admiral takes the fleet on the next sim step
+        // fleet, away for AdmiralLostTurns, and the next free admiral takes the fleet on the next sim step. Captured by a
+        // major empire, it is that empire's prisoner for PrisonerTurns instead; pirates, the Remnant and rebels hold none
         public static void FlagshipLost(Fleet fleet, Ship flagship)
         {
             if (fleet.Admiral is not { } admiral)
                 return;
+            Empire captor = flagship.Loyalty != fleet.Owner ? flagship.Loyalty : null;
+            if (captor != null && HoldsPrisoners(captor))
+            {
+                TakenPrisoner(fleet, flagship, admiral, captor);
+                return;
+            }
             int turns = GlobalStats.Defaults.AdmiralLostTurns;
             admiral.AwayUntil = fleet.Owner.Universe.StarDate + TurnsToStarDate(turns);
             GameText how = flagship.Loyalty != fleet.Owner ? GameText.FlagshipCaptured
@@ -112,6 +120,70 @@ namespace Ship_Game.Officers
             Notify(fleet.Owner, fleet, string.Format(Localizer.Token(GameText.AdmiralFlagshipLostNotify), fleet.Name, flagship.Name,
                                                      Localizer.Token(how), admiral.Name, turns), flagshipLost: true);
             Release(fleet, why: null, evenLocked: true);
+        }
+
+        // a major empire holds the admirals whose flagships it captures; pirates, the Remnant and rebels do not
+        public static bool HoldsPrisoners(Empire captor)
+            => !captor.IsFaction && !captor.data.IsFaction && !captor.WeArePirates && !captor.WeAreRemnants && !captor.data.IsRebelFaction;
+
+        // the admiral of a captured flagship: the captor's prisoner, away PrisonerTurns; it comes back, with its rank,
+        // experience and perks, when the time is up, when it escapes, or when the captor is gone
+        static void TakenPrisoner(Fleet fleet, Ship flagship, Officer admiral, Empire captor)
+        {
+            int turns = GlobalStats.Defaults.PrisonerTurns;
+            admiral.AwayUntil = fleet.Owner.Universe.StarDate + TurnsToStarDate(turns);
+            admiral.HeldBy = captor;
+            Note(fleet.Owner, $"{fleet.Name}: flagship {flagship.Name} captured -> {admiral.Name} prisoner of the {captor.data.Traits.Plural} {turns} turns, back at {admiral.AwayUntil:0.0}", admiral);
+            Notify(fleet.Owner, fleet, string.Format(Localizer.Token(GameText.AdmiralCapturedNotify), fleet.Name, flagship.Name, admiral.Name,
+                                                     captor.data.Traits.Plural, turns), flagshipLost: true);
+            Release(fleet, why: null, evenLocked: true);
+        }
+
+        // the admirals held prisoner come home early, once a turn: when the captor is defeated or has merged into
+        // another empire, or by an escape (PrisonerEscapeChance a turn). Their AwayUntil moves to now, so the admirals'
+        // return ("is back") brings them home on this step
+        void FreePrisoners(Empire empire)
+        {
+            float starDate = empire.Universe.StarDate;
+            foreach (Officer officer in All)
+            {
+                if (officer.HeldBy is not { } captor || IsAvailable(officer, starDate))
+                    continue;
+                GameText text;
+                string log;
+                if (captor.IsDefeated)
+                {
+                    text = GameText.AdmiralReleasedNotify;
+                    log = "free: its captors are gone";
+                }
+                else if (empire.Random.Float() < GlobalStats.Defaults.PrisonerEscapeChance)
+                {
+                    text = GameText.AdmiralEscapedNotify;
+                    log = "escaped";
+                }
+                else
+                {
+                    continue;
+                }
+                officer.AwayUntil = starDate;
+                officer.ReturnTold = true;
+                Note(empire, $"{officer.Name} {log} from the {captor.data.Traits.Plural}", officer);
+                Notify(empire, null, string.Format(Localizer.Token(text), officer.Name, captor.data.Traits.Plural));
+                Changed = true;
+            }
+        }
+
+        // the admirals held prisoner
+        public int Prisoners
+        {
+            get
+            {
+                int count = 0;
+                for (int i = 0; i < All.Count; ++i)
+                    if (All[i].HeldBy != null)
+                        ++count;
+                return count;
+            }
         }
 
         // a notification of one of the player's admirals; none of the AI's, and none in a universe with no screen to show it
@@ -502,8 +574,11 @@ namespace Ship_Game.Officers
                 if (officer.AwayUntil > 0f && IsAvailable(officer, starDate))
                 {
                     officer.AwayUntil = 0f; // back: told once
+                    officer.HeldBy = null; // a prisoner too: free
                     Note(empire, $"{officer.Name} is back", officer);
-                    Notify(empire, null, string.Format(Localizer.Token(GameText.AdmiralBackNotify), officer.Name));
+                    if (!officer.ReturnTold) // an escape or release told already
+                        Notify(empire, null, string.Format(Localizer.Token(GameText.AdmiralBackNotify), officer.Name));
+                    officer.ReturnTold = false;
                 }
                 else if (!IsAvailable(officer, starDate) && (NextReturn == 0f || officer.AwayUntil < NextReturn))
                 {

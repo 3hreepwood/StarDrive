@@ -77,6 +77,8 @@ Globals:
   AdmiralSwapRankGap: 1 # a free admiral takes a fleet from one at least this many ranks lower
   AdmiralSwapCooldownTurns: 10 # turns an admiral leads a fleet before a better one can take it over
   AdmiralLostTurns: 20 # turns an admiral is away after its flagship is destroyed or captured
+  PrisonerTurns: 50 # turns an admiral whose flagship a major empire captured is its prisoner (pirates, the Remnant and rebels take none)
+  PrisonerEscapeChance: 0.02 # the chance a turn that a prisoner escapes home
   AdmiralMoveImportanceMargin: 0.25 # an admiral leaves its fleet for one with none that is this much more important (0.25 = 25%)
   PerkAutoPickTurns: 10 # turns the player has to choose an admiral's perk at a new rank before one is chosen for them
   CadetTrainingTurns: 40 # the capital trains a cadet every this many turns, faster with Cadet Training Bonus techs and buildings

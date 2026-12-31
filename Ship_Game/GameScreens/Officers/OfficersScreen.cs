@@ -187,7 +187,7 @@ namespace Ship_Game
             EmpireOfficers officers = player.Officers;
             int turns = officers?.TurnsToNextCadet(player) ?? 0;
             string next = turns > 0 ? string.Format(Localizer.Token(GameText.OfficersInTurns), turns) : "-";
-            return string.Format(Localizer.Token(GameText.OfficersCount), officers?.All.Count ?? 0, EmpireOfficers.AdmiralLimit(player)) + "     "
+            return string.Format(Localizer.Token(GameText.OfficersCount), (officers?.All.Count ?? 0) - (officers?.Prisoners ?? 0), EmpireOfficers.AdmiralLimit(player)) + "     "
                  + string.Format(Localizer.Token(GameText.OfficersCadetsCount), officers?.CadetsInPool ?? 0, GlobalStats.Defaults.MaxCadetsInPool) + "     "
                  + string.Format(Localizer.Token(GameText.OfficersNextCadet), next) + "     "
                  + string.Format(Localizer.Token(GameText.OfficersTraining), TurnsPerCadet(player));
@@ -211,6 +211,8 @@ namespace Ship_Game
         internal static string StatusOf(Empire player, Officer admiral, float starDate, out bool away)
         {
             away = !EmpireOfficers.IsAvailable(admiral, starDate);
+            if (away && admiral.HeldBy != null)
+                return string.Format(Localizer.Token(GameText.OfficerStatusPrisoner), admiral.HeldBy.data.Traits.Plural, TurnsUntil(admiral.AwayUntil, starDate));
             if (away)
                 return string.Format(Localizer.Token(GameText.OfficerStatusAway), TurnsUntil(admiral.AwayUntil, starDate));
             if (EmpireOfficers.FleetOf(player, admiral) is { } fleet)

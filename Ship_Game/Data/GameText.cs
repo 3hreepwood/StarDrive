@@ -6476,6 +6476,14 @@ namespace Ship_Game
         AdmiralPerkChoiceNotify = 5423,
         /// <summary>Admiral {0} takes the perk {1}: {2}</summary>
         AdmiralPerkTakenNotify = 5424,
+        /// <summary>{0}: flagship {1} was captured. Admiral {2} is a prisoner of the {3}, released in {4} turns.</summary>
+        AdmiralCapturedNotify = 5425,
+        /// <summary>Admiral {0} has escaped from the {1} and is back.</summary>
+        AdmiralEscapedNotify = 5426,
+        /// <summary>Admiral {0} is free: the {1} who held them are gone.</summary>
+        AdmiralReleasedNotify = 5427,
+        /// <summary>Prisoner of the {0}, released in {1} turns</summary>
+        OfficerStatusPrisoner = 5428,
         /// <summary>Target Lock</summary>
         PerkTargetLock = 5430,
         /// <summary>The fleet's weapons aim better: 25% less aiming error.</summary>

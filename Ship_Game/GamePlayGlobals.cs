@@ -135,6 +135,10 @@ public class GamePlayGlobals
     [StarData] public int AdmiralSwapCooldownTurns = 10;
     // an admiral whose flagship is destroyed or captured is away this many turns before taking a fleet again
     [StarData] public int AdmiralLostTurns = 20;
+    // an admiral whose flagship a major empire captures is its prisoner this many turns, unless it escapes first (this
+    // chance a turn) or the captor is defeated or merged; pirates, the Remnant and rebels take no prisoners
+    [StarData] public int PrisonerTurns = 50;
+    [StarData] public float PrisonerEscapeChance = 0.02f;
     // an admiral leaves its fleet for one with no admiral when that fleet is at least this much more important (0.25 = 25%)
     [StarData] public float AdmiralMoveImportanceMargin = 0.25f;
     // turns the player has to choose an admiral's perk at a new rank before one is chosen for them
