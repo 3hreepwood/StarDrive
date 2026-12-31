@@ -6546,12 +6546,6 @@ namespace Ship_Game
         OfficersCount = 5463,
         /// <summary>Next cadet: {0}</summary>
         OfficersNextCadet = 5464,
-        /// <summary>Academy: {0}</summary>
-        OfficersAcademy = 5465,
-        /// <summary>built</summary>
-        OfficersAcademyBuilt = 5466,
-        /// <summary>not built</summary>
-        OfficersAcademyNotBuilt = 5467,
         /// <summary>All</summary>
         OfficersTabAll = 5468,
         /// <summary>Commanding</summary>

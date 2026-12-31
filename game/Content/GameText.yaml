@@ -23825,27 +23825,6 @@ OfficersNextCadet:
  SPA: "Próximo cadete: {0}"
  UKR: "Наступний кадет: {0}"
  PTB: "Próximo cadete: {0}"
-OfficersAcademy:
- Id: 5465
- ENG: "Academy: {0}"
- RUS: "Академия: {0}"
- SPA: "Academia: {0}"
- UKR: "Академія: {0}"
- PTB: "Academia: {0}"
-OfficersAcademyBuilt:
- Id: 5466
- ENG: "built"
- RUS: "построена"
- SPA: "construida"
- UKR: "збудована"
- PTB: "construída"
-OfficersAcademyNotBuilt:
- Id: 5467
- ENG: "not built"
- RUS: "не построена"
- SPA: "no construida"
- UKR: "не збудована"
- PTB: "não construída"
 OfficersTabAll:
  Id: 5468
  ENG: "All"
