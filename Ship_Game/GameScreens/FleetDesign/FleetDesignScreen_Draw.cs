@@ -379,19 +379,11 @@ namespace Ship_Game
                     return;
 
                 Vector2 cursor1 = new Vector2(SelectedStuffRect.X + 20, SelectedStuffRect.Y + 10);
-                if (OfficersMode) // the admiral, then the flagship and the cadets' flanks
-                {
-                    batch.DrawString(Fonts.Arial12Bold, AdmiralLine(f), cursor1, Color.LightGray);
-                    cursor1.Y += Fonts.Arial12Bold.LineSpacing + 2;
-                }
-                if (FlagshipLine(f) is { } flagshipLine) // under the Admirals rule, above the fleet's name
+                if (OfficersMode) // the admiral, flagship and cadets in their own Command box, right of this one
+                    DrawCommandBox(batch, elapsed, f);
+                else if (FlagshipLine(f) is { } flagshipLine) // under the Admirals rule, above the fleet's name
                 {
                     batch.DrawString(Fonts.Arial12Bold, flagshipLine, cursor1, Color.LightGray);
-                    cursor1.Y += Fonts.Arial12Bold.LineSpacing + 2;
-                }
-                if (OfficersMode)
-                {
-                    batch.DrawString(Fonts.Arial12Bold, CadetsLine(f), cursor1, Color.LightGray);
                     cursor1.Y += Fonts.Arial12Bold.LineSpacing + 2;
                 }
                 FleetNameEntry.Text = f.Name;

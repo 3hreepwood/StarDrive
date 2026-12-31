@@ -48,14 +48,18 @@ namespace Ship_Game
                 return true;
             }
 
-            // O opens the Officers screen under the Admirals rule, as its button does
-            if (OfficersButton.Visible && input.KeyPressed(SDGraphics.Input.Keys.O) && !GlobalStats.TakingInput)
+            // O opens the Officers screen under the Admirals rule, as a click on an officer's row does
+            if (OfficersToggle.Visible && input.KeyPressed(SDGraphics.Input.Keys.O) && !GlobalStats.TakingInput)
             {
                 OpenOfficers();
                 return true;
             }
 
             if (EmpireUI.HandleInput(input, caller:this))
+                return true;
+
+            // Officers mode: an officer's row pressed and let go without moving opens the Officers screen on it
+            if (OfficersMode && HandleOfficerRowClick(input))
                 return true;
 
             if (SelectedNodeList.Count != 1 && FleetNameEntry.HandleInput(input))

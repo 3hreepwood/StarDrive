@@ -18,10 +18,13 @@ namespace Ship_Game
         public readonly Officer Admiral; // or
         public readonly Cadet Cadet;
         readonly string Title, Status;
+        string ShownTitle, ShownStatus; // cut to the row's width with "...", made again only when the width changes
+        float ShownForWidth = -1f;
         readonly int Stars;
         readonly bool Away, PerkWaiting, Locked;
 
         public object Officer => (object)Admiral ?? Cadet;
+        internal string StatusText => Status;
 
         public FleetOfficerListItem(Officer admiral, string title, string status, bool away)
         {
@@ -56,9 +59,16 @@ namespace Ship_Game
                 batch.DrawString(Fonts.Arial12Bold, "!", new Vector2(portrait.Right - 7, portrait.Y - 2), Color.Gold);
 
             var cursor = new Vector2(portrait.Right + 6, Y + 3);
-            batch.DrawString(Fonts.Arial12Bold, Title, cursor, Color.White);
+            if (ShownForWidth != Width) // the room beside the lock icon
+            {
+                float room = Right - 26 - cursor.X - 4;
+                ShownTitle = FleetDesignScreen.Shorten(Fonts.Arial12Bold, Title, room);
+                ShownStatus = FleetDesignScreen.Shorten(Fonts.Arial12, Status, room);
+                ShownForWidth = Width;
+            }
+            batch.DrawString(Fonts.Arial12Bold, ShownTitle, cursor, Color.White);
             cursor.Y += Fonts.Arial12Bold.LineSpacing + 2;
-            batch.DrawString(Fonts.Arial12, Status, cursor, Away ? Color.Red : Color.Gray);
+            batch.DrawString(Fonts.Arial12, ShownStatus, cursor, Away ? Color.Red : Color.Gray);
             if (Locked)
                 batch.Draw(ResourceManager.Texture("NewUI/icon_lock"), new Rectangle((int)Right - 22, (int)Y + 12, 16, 15), Color.White);
         }

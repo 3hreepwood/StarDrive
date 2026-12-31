@@ -21,8 +21,16 @@ namespace Ship_Game
     public sealed partial class FleetDesignScreen
     {
         internal bool OfficersMode { get; private set; }
-        internal BlueButton OfficersScreenButton; // opens the Officers screen, while Officers is on
         internal SubmenuScrollList<FleetOfficerListItem> OfficerList;
+
+        // the officer row pressed, and where, to open the Officers screen on it when let go there without a drag
+        FleetOfficerListItem PressedRow;
+        Vector2 PressedAt;
+        const float ClickSlop = 6f;
+
+        // the Command box right of the bottom centre panel, while Officers is on and no ship is selected
+        RectF CommandBoxRect;
+        Selector CommandBox;
         Vector2 OfficersTitlePos;
 
         // the officer being dragged from the list or picked up from its marker on the map, null when none
@@ -44,16 +52,12 @@ namespace Ship_Game
         readonly Array<(RectF Rect, Cadet Cadet)> CadetMarkers = new();
         RectF FlagshipMarker;
 
-        void CreateOfficerControls(RectF leftRect, RectF shipDesignsRect, RectF titleRect)
+        void CreateOfficerControls(RectF hotkeysTitleRect, RectF shipDesignsRect, RectF titleRect)
         {
-            OfficersButton.Text = OfficersToggleText;
-            OfficersButton.Tooltip = GameText.FleetOfficersToggleTip;
-            OfficersButton.OnClick = (b) => SetOfficersMode(!OfficersMode);
-
-            OfficersScreenButton = Add(new BlueButton(new(OfficersButton.X, OfficersButton.Y + 40), GameText.OfficersButton));
-            OfficersScreenButton.Tooltip = GameText.OfficersButtonTip;
-            OfficersScreenButton.OnClick = (b) => OpenOfficers();
-            OfficersScreenButton.Visible = false;
+            // the Officers title box, the size of the Fleet Hotkeys one and right of it; only under the Admirals rule
+            var officersTitleRect = new RectF(hotkeysTitleRect.Right + 2, hotkeysTitleRect.Y, hotkeysTitleRect.W, hotkeysTitleRect.H);
+            OfficersToggle = Add(new OfficersTitleToggle(this, officersTitleRect));
+            OfficersToggle.Visible = Universe.UState.P.EnableOfficers;
 
             LocalizedText[] tabs = { GameText.FleetOfficersTabAdmirals, GameText.OfficersTabCadets };
             OfficerList = Add(new SubmenuScrollList<FleetOfficerListItem>(shipDesignsRect, tabs, FleetOfficerListItem.RowHeight));
@@ -62,21 +66,21 @@ namespace Ship_Game
             OfficerList.OnTabChange = _ => FillOfficerList();
             OfficerList.List.EnableItemHighlight = true;
             OfficerList.List.OnDragOut = OnOfficerListDrag;
+            OfficerList.List.OnClick = item => // a press; let go there without a drag, it opens the Officers screen
+            {
+                PressedRow = item;
+                PressedAt = Input.CursorPosition;
+            };
             OfficerList.Visible = false;
 
             string title = Localizer.Token(GameText.OfficersScreenTitle);
             OfficersTitlePos = new(titleRect.CenterX - Fonts.Laserian14.TextWidth(title) / 2f, titleRect.CenterY - Fonts.Laserian14.LineSpacing / 2);
         }
 
-        LocalizedText OfficersToggleText => string.Format(Localizer.Token(GameText.FleetOfficersToggle),
-                                                          Localizer.Token(OfficersMode ? GameText.SettingOn : GameText.SettingOff));
-
         // Officers on: the officers list in place of the ship list, ship designs not picked up; off: as before
         internal void SetOfficersMode(bool on)
         {
             OfficersMode = on && Universe.UState.P.EnableOfficers;
-            OfficersButton.Text = OfficersToggleText;
-            OfficersScreenButton.Visible = OfficersMode;
             OfficerList.Visible = OfficersMode;
             SubShips.Visible = !OfficersMode;
             ActiveShipDesign = null;
@@ -109,7 +113,7 @@ namespace Ship_Game
                 Array.Sort(all, (a, b) => a.Rank != b.Rank ? b.Rank.CompareTo(a.Rank) : string.CompareOrdinal(a.Name, b.Name));
                 foreach (Officer a in all)
                 {
-                    string status = OfficersScreen.StatusOf(Player, a, now, out bool away);
+                    string status = RowStatus(a, now, out bool away);
                     OfficerList.List.AddItem(new FleetOfficerListItem(a, $"{a.Name}, {EmpireOfficers.TemperamentName(a.Temperament)}",
                                                                       $"{OfficersScreen.RankName(a.Rank)} - {status}", away));
                 }
@@ -122,6 +126,88 @@ namespace Ship_Game
                     OfficerList.List.AddItem(new FleetOfficerListItem(c, $"{c.Name}, {EmpireOfficers.TemperamentName(c.Temperament)}",
                                                                       $"{EmpireOfficers.CadetRankName(c.Level)} - {OfficersScreen.StatusOf(c)}"));
             }
+        }
+
+        // an admiral's place for its row: its fleet's name (no ship count), else the pool, away or a prisoner
+        string RowStatus(Officer a, float now, out bool away)
+        {
+            string status = OfficersScreen.StatusOf(Player, a, now, out away);
+            return !away && EmpireOfficers.FleetOf(Player, a) is { } fleet ? fleet.Name : status;
+        }
+
+        // let go where pressed, with no drag between: the Officers screen on that row's officer
+        bool HandleOfficerRowClick(InputState input)
+        {
+            if (PressedRow == null)
+                return false;
+            if (input.LeftMouseDown)
+                return false; // still held: a drag, or not yet a click
+            FleetOfficerListItem row = PressedRow;
+            PressedRow = null;
+            return input.LeftMouseReleased && ClickRow(row, PressedAt, input.CursorPosition);
+        }
+
+        // a row pressed at one point and let go at another: a click when it barely moved and stayed on the row
+        internal bool ClickRow(FleetOfficerListItem row, Vector2 pressedAt, Vector2 releasedAt)
+        {
+            if (releasedAt.Distance(pressedAt) > ClickSlop || !row.Rect.HitTest(releasedAt))
+                return false;
+            Dragged = null;
+            OpenOfficersOn(row.Officer);
+            return true;
+        }
+
+        // text cut to fit the room, ending in "...", or as it is when it fits
+        internal static string Shorten(Graphics.Font font, string text, float room)
+        {
+            if (text == null || font.TextWidth(text) <= room)
+                return text;
+            const string ellipsis = "...";
+            int length = text.Length;
+            while (length > 1 && font.TextWidth(text.Substring(0, length) + ellipsis) > room)
+                --length;
+            return text.Substring(0, length).TrimEnd() + ellipsis;
+        }
+
+        // the Command box, with no ship selected: the admiral, the flagship, how many flanks have a cadet, and the
+        // cadets by flank as long as they fit; names too long end in "..."
+        void DrawCommandBox(SpriteBatch batch, DrawTimes elapsed, Fleet fleet)
+        {
+            if (CommandBox == null)
+            {
+                CommandBoxRect = new RectF(SelectedStuffRect.Right + 2, SelectedStuffRect.Y, FleetOverviewRect.W, SelectedStuffRect.H);
+                CommandBox = new Selector(CommandBoxRect, new Color(0, 0, 0, 180));
+            }
+            CommandBox.Draw(batch, elapsed);
+            var cursor = new Vector2(CommandBoxRect.X + 20, CommandBoxRect.Y + 10);
+            batch.DrawString(Fonts.Orbitron12, Localizer.Token(GameText.OfficerCommand), cursor, Colors.Cream);
+            cursor.Y += Fonts.Orbitron12.LineSpacing + 15;
+            float room = CommandBoxRect.W - 40;
+            Graphics.Font font = Fonts.Arial12Bold;
+            void Line(string text, Color color)
+            {
+                batch.DrawString(font, Shorten(font, text, room), cursor, color);
+                cursor.Y += font.LineSpacing + 2;
+            }
+            Line(AdmiralLine(fleet), Color.LightGray);
+            if (FlagshipLine(fleet) is { } flagship)
+                Line(flagship, Color.LightGray);
+            Line(CadetsLine(fleet), Color.LightGray);
+            if (Player.Officers is not { } officers)
+                return;
+            foreach (FleetFlank flank in EmpireOfficers.AllFlanks)
+            {
+                if (cursor.Y + font.LineSpacing > CommandBoxRect.Bottom - 8)
+                    return; // the rest do not fit
+                if (officers.CadetOf(fleet, flank) is { } cadet)
+                    Line($"   {FlankLabel(flank)}: {cadet.Name}, {EmpireOfficers.CadetRankName(cadet.Level)}", Color.Gray);
+            }
+        }
+
+        static string FlankLabel(FleetFlank flank)
+        {
+            string label = EmpireOfficers.FlankName(flank);
+            return label.Length > 0 ? char.ToUpperInvariant(label[0]) + label.Substring(1) : label;
         }
 
         void OnOfficerListDrag(FleetOfficerListItem item, DragEvent evt, bool outside)
@@ -345,9 +431,7 @@ namespace Ship_Game
                     batch.FillRectangle(box, new Color(190, 150, 60, 40).Premultiplied());
                 Color edge = f == lit ? (litAllowed ? Color.White : Color.Red) : new Color(118, 102, 67);
                 batch.DrawRectangle(box, edge);
-                string label = EmpireOfficers.FlankName(flank);
-                if (label.Length > 0)
-                    label = char.ToUpperInvariant(label[0]) + label.Substring(1);
+                string label = FlankLabel(flank);
                 batch.DrawString(Fonts.Arial10, label, new Vector2(box.X + 4, box.Y - Fonts.Arial10.LineSpacing - 1), edge);
             }
 
@@ -408,6 +492,47 @@ namespace Ship_Game
                     if (c.Ship == ship)
                         line += "     " + string.Format(Localizer.Token(GameText.FleetCadetLine), c.Name, EmpireOfficers.CadetRankName(c.Level));
             return line;
+        }
+    }
+
+    // the fleet screen's Officers title box, the size and frame of the Fleet Hotkeys one: a click turns Officers mode on or
+    // off, and it is lit while on; shown only under the Admirals rule
+    public sealed class OfficersTitleToggle : UIElementV2
+    {
+        readonly FleetDesignScreen Screen;
+        readonly Menu2 Frame;
+        readonly string Title = Localizer.Token(GameText.OfficersScreenTitle);
+
+        public OfficersTitleToggle(FleetDesignScreen screen, RectF rect) : base(rect)
+        {
+            Screen = screen;
+            Frame = new Menu2(new Rectangle((int)rect.X, (int)rect.Y, (int)rect.W, (int)rect.H));
+        }
+
+        internal void Toggle() => Screen.SetOfficersMode(!Screen.OfficersMode);
+
+        public override bool HandleInput(InputState input)
+        {
+            if (!Visible || !HitTest(input.CursorPosition))
+                return false;
+            ToolTip.CreateTooltip(GameText.FleetOfficersToggleTip);
+            if (!input.LeftMouseClick)
+                return false;
+            GameAudio.AcceptClick();
+            Toggle();
+            return true;
+        }
+
+        public override void Draw(SpriteBatch batch, DrawTimes elapsed)
+        {
+            if (!Visible)
+                return;
+            Frame.Draw(batch, elapsed);
+            bool on = Screen.OfficersMode;
+            if (on)
+                batch.FillRectangle(new RectF(X + 8, Y + 8, Width - 16, Height - 16), new Color(190, 150, 60, 50).Premultiplied());
+            Graphics.Font font = Fonts.Laserian14;
+            batch.DrawString(font, Title, new Vector2(CenterX - font.TextWidth(Title) / 2f, CenterY - font.LineSpacing / 2f), on ? Color.Gold : Colors.Cream);
         }
     }
 }

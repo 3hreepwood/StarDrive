@@ -48,7 +48,7 @@ public class FleetScreenOfficersTests : UIScaleTestBase
     public void TheOfficersToggleIsHiddenWithoutTheAdmiralsRule()
         => OnFleetScreen((u, screen, fleet) =>
         {
-            Assert.IsFalse(screen.OfficersButton.Visible);
+            Assert.IsFalse(screen.OfficersToggle.Visible, "no Officers title box");
             screen.SetOfficersMode(true);
             Assert.IsFalse(screen.OfficersMode, "and Officers mode cannot be on");
         }, officersOn: false);
@@ -60,17 +60,17 @@ public class FleetScreenOfficersTests : UIScaleTestBase
             var shipList = Get<SubmenuScrollList<FleetDesignShipListItem>>(screen, "SubShips");
             Officer admiral = u.UState.Player.Officers.Recruit(u.UState.Player);
             Assert.IsTrue(shipList.Visible && !screen.OfficerList.Visible, "off by default: the screen as it was");
-            StringAssert.Contains(screen.OfficersButton.Text.Text, Localizer.Token(GameText.SettingOff));
+            Assert.IsTrue(screen.OfficersToggle.Visible, "the Officers title box");
+            Assert.IsTrue(screen.OfficersToggle.X >= 250f && screen.OfficersToggle.Y < 60f, "at the top, right of Fleet Hotkeys");
 
-            screen.OfficersButton.OnClick(screen.OfficersButton);
+            screen.OfficersToggle.Toggle(); // a click on the title box
             Assert.IsTrue(screen.OfficersMode);
             Assert.IsTrue(screen.OfficerList.Visible && !shipList.Visible, "the officers list in the ship list's place");
-            StringAssert.Contains(screen.OfficersButton.Text.Text, Localizer.Token(GameText.SettingOn));
+
             Assert.AreSame(admiral, screen.OfficerList.List.AllEntries.Single().Admiral, "the Admirals tab lists the admirals");
 
-            screen.OfficersButton.OnClick(screen.OfficersButton);
+            screen.OfficersToggle.Toggle();
             Assert.IsTrue(shipList.Visible && !screen.OfficerList.Visible, "off again: the ship list is back");
-            Assert.IsFalse(screen.OfficersScreenButton.Visible);
         });
 
     [TestMethod]
@@ -151,6 +151,65 @@ public class FleetScreenOfficersTests : UIScaleTestBase
             Assert.IsFalse(screen.DropOn(admiral, node));
             u.InvokePendingSimThreadActions();
             Assert.IsNull(troops.Admiral, "nothing was ordered");
+        });
+
+    // the officers list laid out, so its rows have their places on the screen
+    static FleetOfficerListItem[] Rows(FleetDesignScreen screen)
+    {
+        screen.OfficerList.PerformLayout();
+        return screen.OfficerList.List.AllEntries.ToArray();
+    }
+
+    [TestMethod]
+    public void ARowClickedWithoutMovingOpensTheOfficersScreenOnThatOfficerAPressAndMoveDoesNot()
+        => OnFleetScreen((u, screen, fleet) =>
+        {
+            Empire player = u.UState.Player;
+            Officer admiral = player.Officers.Recruit(player);
+            screen.SetOfficersMode(true);
+            FleetOfficerListItem row = Rows(screen).Single();
+            Vector2 at = new Vector2(row.CenterX, row.CenterY);
+            Assert.IsFalse(screen.ClickRow(row, at, at + new Vector2(40f, 0f)), "pressed and moved: a drag, not a click");
+            OfficerControlTests.AddPendingScreens(Game.Manager);
+            Assert.IsNull(Game.Manager.FindScreen<OfficersScreen>());
+            Assert.IsTrue(screen.ClickRow(row, at, at + new Vector2(2f, 1f)), "let go where pressed: a click");
+            OfficerControlTests.AddPendingScreens(Game.Manager);
+            AssertEqual(admiral, Game.Manager.FindScreen<OfficersScreen>()?.Selected, "the Officers screen, on that admiral");
+        });
+
+    [TestMethod]
+    public void ACadetsRowOpensTheOfficersScreenOnTheCadetsTab()
+        => OnFleetScreen((u, screen, fleet) =>
+        {
+            Empire player = u.UState.Player;
+            Cadet cadet = player.Officers.NewCadet(player);
+            screen.SetOfficersMode(true);
+            screen.OfficerList.SelectedIndex = 1; // the Cadets tab
+            FleetOfficerListItem row = Rows(screen).Single();
+            Assert.IsTrue(screen.ClickRow(row, new Vector2(row.CenterX, row.CenterY), new Vector2(row.CenterX, row.CenterY)));
+            OfficerControlTests.AddPendingScreens(Game.Manager);
+            OfficersScreen officers = Game.Manager.FindScreen<OfficersScreen>();
+            AssertEqual(cadet, officers?.SelectedCadet, "with the cadet selected");
+            AssertEqual(OfficersScreen.CadetsTab, officers.TabIndex);
+        });
+
+    [TestMethod]
+    public void AnAdmiralsRowShowsItsFleetWithoutTheShipCountAndLongTextEndsInDots()
+        => OnFleetScreen((u, screen, fleet) =>
+        {
+            Empire player = u.UState.Player;
+            Officer admiral = player.Officers.Recruit(player);
+            EmpireOfficers.UpdateTurn(player);
+            Assert.AreSame(admiral, fleet.Admiral, "setup");
+            screen.SetOfficersMode(true);
+            string status = Rows(screen).Single().StatusText;
+            StringAssert.EndsWith(status, fleet.Name, "its fleet's name");
+            Assert.IsFalse(status.Contains(fleet.Ships.Count.ToString() + " "), $"no ship count: {status}");
+
+            string shortened = FleetDesignScreen.Shorten(Fonts.Arial12, new string('W', 200), 100f);
+            StringAssert.EndsWith(shortened, "...");
+            Assert.IsTrue(Fonts.Arial12.TextWidth(shortened) <= 100f, "it fits");
+            AssertEqual("Fits", FleetDesignScreen.Shorten(Fonts.Arial12, "Fits", 100f), "short text as it is");
         });
 
     [TestMethod]

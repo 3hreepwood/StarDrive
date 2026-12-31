@@ -52,7 +52,7 @@ namespace Ship_Game
         BlueButton SaveDesign;
         BlueButton LoadDesign;
         BlueButton AutoArrange;
-        internal BlueButton OfficersButton; // under the Admirals rule: the Officers: Off / On toggle
+        internal OfficersTitleToggle OfficersToggle; // under the Admirals rule: the Officers title box, a click turns Officers mode on or off
         internal BlueButton FlagshipButton; // under the Admirals rule, a selected warship: Make flagship / Back to automatic
         RectF SelectedStuffRect;
         RectF OperationsRect;
@@ -229,6 +229,10 @@ namespace Ship_Game
 
         internal void OpenOfficers() => ScreenManager.AddScreen(new OfficersScreen(Universe, opener: this));
 
+        // the Officers screen with this admiral or cadet selected, from a click on its row of the officers list
+        internal void OpenOfficersOn(object officer)
+            => ScreenManager.AddScreen(new OfficersScreen(Universe, opener: this, select: officer as Officers.Officer, selectCadet: officer as Officers.Cadet));
+
         public override void LoadContent()
         {
             Add(new CloseButton(ScreenWidth - 38, 97));
@@ -252,11 +256,6 @@ namespace Ship_Game
                 isSelected: (b) => SelectedFleet?.Key == b.FleetKey
             ));
 
-            // the Officers screen, below the fleet list; only under the Admirals rule
-            OfficersButton = Add(new BlueButton(new(leftRect.X + (leftRect.W - 180) / 2f, leftRect.Bottom + 10), GameText.OfficersButton));
-            OfficersButton.Tooltip = GameText.OfficersButtonTip;
-            OfficersButton.Visible = Universe.UState.P.EnableOfficers;
-            OfficersButton.OnClick = (b) => OpenOfficers();
 
             RectF shipRect = new(ScreenWidth - 282, 140, 280, 80);
             ShipDesigns = new Menu2(shipRect);
@@ -269,7 +268,7 @@ namespace Ship_Game
             SubShips.SetBackground(Colors.TransparentBlackFill);
             SubShips.SelectedIndex = 0;
             SubShips.OnTabChange = OnSubShipsTabChanged;
-            CreateOfficerControls(leftRect, shipDesignsRect, shipRect); // Officers mode: the toggle, its list in this place
+            CreateOfficerControls(titleRect, shipDesignsRect, shipRect); // Officers mode: its title box, its list in this place
 
             ShipSL = SubShips.List;
             ShipSL.OnClick = OnDesignShipItemClicked;

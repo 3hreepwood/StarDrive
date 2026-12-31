@@ -23643,13 +23643,6 @@ FleetMakeFlagshipTip:
  SPA: "Esta nave de guerra sigue siendo la insignia de la flota, con el almirante a bordo fuera de combate, aunque se una una mayor. Perdida, capturada o fuera de la flota, la insignia vuelve a elegirse automáticamente."
  UKR: "Цей бойовий корабель лишається флагманом флоту (адмірал переходить на борт поза боєм), навіть якщо до флоту приєднається більший. Якщо його втрачено, захоплено або він покинув флот, флагман знову обирається автоматично."
  PTB: "Esta nave de guerra continua capitânia da frota, com o almirante a bordo fora de combate, mesmo quando uma maior se junta. Perdida, capturada ou fora da frota, a capitânia volta a ser escolhida automaticamente."
-FleetOfficersToggle:
- Id: 5561
- ENG: "Officers: {0}"
- RUS: "Офицеры: {0}"
- SPA: "Oficiales: {0}"
- UKR: "Офіцери: {0}"
- PTB: "Oficiais: {0}"
 FleetOfficersTabAdmirals:
  Id: 5562
  ENG: "Admirals"
@@ -23944,20 +23937,6 @@ OfficersScreenTitle:
  SPA: "Oficiales"
  UKR: "Офіцери"
  PTB: "Oficiais"
-OfficersButton:
- Id: 5461
- ENG: "Officers screen..."
- RUS: "Экран офицеров..."
- SPA: "Pantalla de oficiales..."
- UKR: "Екран офіцерів..."
- PTB: "Tela de oficiais..."
-OfficersButtonTip:
- Id: 5462
- ENG: "Your admirals: their fleets, ranks, perks and service records. Hotkey: O"
- RUS: "Ваши адмиралы: их флоты, ранги, умения и послужные списки. Горячая клавиша: O"
- SPA: "Tus almirantes: sus flotas, rangos, habilidades y hojas de servicio. Tecla: O"
- UKR: "Ваші адмірали: їхні флоти, ранги, вміння та послужні списки. Гаряча клавіша: O"
- PTB: "Seus almirantes: suas frotas, patentes, habilidades e históricos de serviço. Atalho: O"
 OfficersCount:
  Id: 5463
  ENG: "Admirals: {0} / {1}"

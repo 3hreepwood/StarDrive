@@ -366,12 +366,10 @@ public class OfficersButtonTests : UIScaleTestBase
             UniverseScreen u = OpenUniverse();
             u.UState.P.EnableOfficers = officersOn;
             FleetDesignScreen fleets = Open(new FleetDesignScreen(u, u.EmpireUI));
-            AssertEqual(officersOn, fleets.OfficersButton.Visible);
+            AssertEqual(officersOn, fleets.OfficersToggle.Visible, "the Officers title box");
             if (!officersOn)
                 return;
-            fleets.OfficersButton.OnClick(fleets.OfficersButton); // Officers: On
-            Assert.IsTrue(fleets.OfficersScreenButton.Visible, "the Officers screen button shows while Officers is on");
-            fleets.OfficersScreenButton.OnClick(fleets.OfficersScreenButton);
+            fleets.OpenOfficers(); // as the O key does
             OfficerControlTests.AddPendingScreens(Game.Manager);
             Assert.IsNotNull(Game.Manager.FindScreen<OfficersScreen>(), "it opens the Officers screen");
         });

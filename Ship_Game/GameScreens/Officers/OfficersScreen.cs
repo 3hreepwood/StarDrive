@@ -29,6 +29,7 @@ namespace Ship_Game
         static readonly Color PanelBackground = new(23, 20, 14);
 
         internal Officer Selected { get; private set; }
+        readonly Cadet OpenOnCadet; // opened on a cadet, from its row on the fleet screen: the Cadets tab, with it selected
         internal Cadet SelectedCadet { get; private set; } // a cadet of the Cadets tab, instead of an admiral
         internal string ShownName => NameText; // "Jones, Bold"
         internal string ShownRank => RankText; // "Ensign, rank 2"
@@ -65,12 +66,13 @@ namespace Ship_Game
 
         static readonly PerkBranch[] Branches = { PerkBranch.Tactical, PerkBranch.Defensive, PerkBranch.Command };
 
-        public OfficersScreen(UniverseScreen universe, GameScreen opener, Officer select = null)
+        public OfficersScreen(UniverseScreen universe, GameScreen opener, Officer select = null, Cadet selectCadet = null)
             : base(universe, toPause: universe)
         {
             Universe = universe;
             Opener = opener;
             Selected = select;
+            OpenOnCadet = selectCadet;
             IsPopup = true;
             TransitionOnTime = 0.25f;
             TransitionOffTime = 0.25f;
@@ -148,6 +150,11 @@ namespace Ship_Game
             FleetPick.Visible = false;
 
             Refresh();
+            if (OpenOnCadet != null && CadetList.ContainsRef(OpenOnCadet))
+            {
+                ShowTab(CadetsTab);
+                SelectCadet(OpenOnCadet);
+            }
             base.LoadContent();
         }
 
