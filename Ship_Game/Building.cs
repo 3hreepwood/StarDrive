@@ -69,6 +69,12 @@ namespace Ship_Game
         [StarData] public float PlusFlatProductionAmount;
         [StarData] public float SensorRange;
         [StarData] public float ShipRepair; // Note that thee is a multiplier in globals.yamls for this
+        // Admirals rule: cadets trained, and their experience earned, this much faster (1 = twice as fast), as the
+        // techs' Cadet Training Bonus and Cadet Experience Bonus; a mod's own academy gets them by this field
+        [StarData] public float CadetTrainingBonus;
+        [StarData] public float CadetExperienceBonus;
+        // built only on the empire's capital, and works only while its planet is the capital
+        [StarData] public bool CapitalOnly;
         [StarData] public BuildingCategory Category;
         [StarData] public bool IsPlayerAdded;
         [StarData] public int InvadeInjurePoints;
@@ -160,6 +166,9 @@ namespace Ship_Game
             // Patching: because of some game data changes, these values need to be patched
             //           from latest building templates
             ShipRepair = template.ShipRepair;
+            CadetTrainingBonus = template.CadetTrainingBonus; // so a mod's change to its academy reaches saved games
+            CadetExperienceBonus = template.CadetExperienceBonus;
+            CapitalOnly = template.CapitalOnly;
             NameTranslationIndex = template.NameTranslationIndex;
             DescriptionIndex = template.DescriptionIndex;
             ShortDescriptionIndex = template.ShortDescriptionIndex;

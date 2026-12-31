@@ -300,6 +300,8 @@ public class OfficerTests : StarDriveTest
             second.Held = true; // held in the pool by the player
             second.AddRecord("1000.8  its service record");
             ships[0].VeteranCrewsGiven = true;
+            Player.Officers.NewCadet(Player).AddRecord("1000.9  a cadet in the pool");
+            typeof(EmpireOfficers).GetField("CadetProgress", BindingFlags.Instance | BindingFlags.NonPublic)!.SetValue(Player.Officers, 0.5f);
         }
 
         SavedGame save = Universe.Save("UnitTest.Officers", throwOnError: true);
@@ -322,6 +324,10 @@ public class OfficerTests : StarDriveTest
         CollectionAssert.AreEqual(new[] { "FocusedFire" }, after.Admiral.Perks.ToArray(), "its perks are saved");
         AssertEqual(1000.7f, player.Officers.All[1].PerkChoiceSince, "and the other's choice waiting");
         Assert.IsTrue(player.Officers.All[1].Held, "held in the pool by the player");
+        AssertEqual(1, player.Officers.Cadets.Count, "the cadets are saved");
+        CollectionAssert.AreEqual(new[] { "1000.9  a cadet in the pool" }, player.Officers.Cadets[0].RecordCopy(), "with its record");
+        AssertEqual(0.5f, (float)typeof(EmpireOfficers).GetField("CadetProgress", BindingFlags.Instance | BindingFlags.NonPublic)!.GetValue(player.Officers),
+                    "the training's progress is saved");
         CollectionAssert.AreEqual(new[] { "1000.8  its service record" }, player.Officers.All[1].RecordCopy(), "its service record is saved");
         Assert.IsTrue(after.Admiral.RecordCopy().Any(line => line.Contains($"takes {after.Name}")), "and the first admiral's");
         AssertEqual(1, after.Ships.Count(s => s.VeteranCrewsGiven), "a ship keeps that Veteran crews gave it its level");

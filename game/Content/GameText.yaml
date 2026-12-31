@@ -24553,6 +24553,13 @@ PerkFleetLogisticsDesc:
  SPA: "Las naves de la flota se mueven otro 10% más rápido a velocidad sublumínica."
  UKR: "Кораблі флоту рухаються на досвітловій швидкості ще на 10% швидше."
  PTB: "As naves da frota se movem mais 10% mais rápido em velocidade sub-luz."
+CadetTrainedNotify:
+ Id: 5571
+ ENG: "A new cadet, {0}, joins the cadet pool."
+ RUS: "Новый кадет {0} пополняет резерв кадетов."
+ SPA: "Un nuevo cadete, {0}, se une a la reserva de cadetes."
+ UKR: "Новий кадет {0} поповнює резерв кадетів."
+ PTB: "Um novo cadete, {0}, entra na reserva de cadetes."
 SolarArray:
  Id: 12005
  ENG: "Solar Array"

@@ -9,7 +9,7 @@ namespace Ship_Game.Officers
 {
     // an empire's officers, in its pool or leading its fleets; the same rules for the player and the AI
     [StarDataType]
-    public sealed class EmpireOfficers
+    public sealed partial class EmpireOfficers
     {
         [StarData] public readonly Array<Officer> All = new();
         [StarData] int NextId = 1;
@@ -24,11 +24,14 @@ namespace Ship_Game.Officers
         public static bool Serve(Empire empire)
             => empire.Universe.P.EnableOfficers && !empire.WeAreRemnants && !empire.data.IsRebelFaction && !empire.IsDefeated;
 
-        // once a turn: every free officer to the fleet that needs one most
+        // once a turn: the capital trains cadets, and every free officer goes to the fleet that needs one most
         public static void UpdateTurn(Empire empire)
         {
-            if (Serve(empire))
-                Of(empire).Assign(empire);
+            if (!Serve(empire))
+                return;
+            EmpireOfficers officers = Of(empire);
+            officers.TrainCadets(empire);
+            officers.Assign(empire);
         }
 
         // every sim step, on the sim thread: the officers are given out as soon as a fleet changes or an away admiral is
@@ -631,6 +634,11 @@ namespace Ship_Game.Officers
                 officer.Id = empire.Officers.NextId++;
                 empire.Officers.All.Add(officer);
             }
+            foreach (Cadet cadet in joining.Officers.Cadets)
+            {
+                cadet.Id = empire.Officers.NextId++;
+                empire.Officers.Cadets.Add(cadet);
+            }
             foreach (Fleet fleet in joining.ActiveFleets)
                 Release(fleet, "of an empire that joined another", evenLocked: true); // the joining empire is gone
             joining.Officers = null;
@@ -652,7 +660,7 @@ namespace Ship_Game.Officers
         {
             MarkovNameGenerator names = ResourceManager.GetNameGenerator(NameFile(empire));
             string name = names?.NextName ?? "";
-            for (int i = 0; i < 10 && name.NotEmpty() && All.Any(o => o.Name == name); ++i)
+            for (int i = 0; i < 10 && name.NotEmpty() && (All.Any(o => o.Name == name) || Cadets.Any(c => c.Name == name)); ++i)
                 name = names.NextName;
             return name.NotEmpty() ? name : $"{empire.data.Traits.Name} {NextId}";
         }

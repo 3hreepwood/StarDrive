@@ -1002,6 +1002,8 @@ namespace Ship_Game
                 case "Refining Ratio Bonus": data.RefiningRatioMultiplier += unlockedBonus.Bonus; break;
                 case "Ordnance Effectiveness":
                 case "Ordnance Effectiveness Bonus": data.OrdnanceEffectivenessBonus += unlockedBonus.Bonus; break;
+                case "Cadet Training Bonus": data.CadetTrainingBonus += unlockedBonus.Bonus; break; // Admirals rule
+                case "Cadet Experience Bonus": data.CadetExperienceBonus += unlockedBonus.Bonus; break;
                 case "Tachyons":
                 case "Sensor Range Bonus":
                     data.SensorModifier += unlockedBonus.Bonus;

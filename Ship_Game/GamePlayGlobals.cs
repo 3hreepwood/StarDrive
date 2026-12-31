@@ -154,6 +154,10 @@ public class GamePlayGlobals
     [StarData] public float AdmiralMoveImportanceMargin = 0.25f;
     // turns the player has to choose an admiral's perk at a new rank before one is chosen for them
     [StarData] public int PerkAutoPickTurns = 10;
+    // cadets: the capital trains one every CadetTrainingTurns turns, faster with the techs' and buildings' Cadet
+    // Training Bonus (a mod's academy building can add one), while fewer than MaxCadetsInPool wait in the cadet pool
+    [StarData] public int CadetTrainingTurns = 40;
+    [StarData] public int MaxCadetsInPool = 4;
 
     // visual modifiers
     [StarData] public float SpaceportScale = 0.5f;
