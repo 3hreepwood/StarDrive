@@ -63,6 +63,10 @@ namespace Ship_Game
         float ShownStarDate = -1f;
         string HeaderText = "";
         string NameText, RankText, XpText, FleetText, AboardText, BonusText, ChooseText;
+        string DescText; // the officer's description, wrapped, under its name and rank
+        object DescFor; // the officer and the numbers it was made from, so it is made again only when they change
+        (Temperament, int, int, int, int, int, int) DescKey;
+        internal string ShownDescription => DescText;
         float XpShare;
         int Stars; // the admiral's rank, or the cadet's level
         bool ShowsPerks; // an admiral's perks; a cadet has none
@@ -131,7 +135,7 @@ namespace Ship_Game
             Add(new DetailsText(this)); // under the buttons and the fleet list added after it
             PortraitRect = new RectF(Details.X + 15, Details.Y + 15, 100, 120);
             XpBarRect = new RectF(PortraitRect.Right + 15, PortraitRect.Y + 92, 300, 12);
-            CommandRect = new RectF(Details.X + 15, PortraitRect.Bottom + 15, Details.W - 30, 110);
+            CommandRect = new RectF(Details.X + 15, PortraitRect.Bottom + 27, Details.W - 30, 110); // below the description
             float buttonsY = Details.Bottom - 45; // the perks fill the room between the command and the buttons
             float perksH = Math.Min(52 + EmpireOfficers.MaxRank * 26 + 26 + ReachLineH, buttonsY - 10 - (CommandRect.Bottom + 10));
             PerksRect = new RectF(Details.X + 15, CommandRect.Bottom + 10, Details.W - 30, perksH);
@@ -318,6 +322,8 @@ namespace Ship_Game
 
         internal static string RankName(int rank) => EmpireOfficers.RankName(rank); // from the rank file
 
+        float DescriptionWidth => Details.Right - 15 - XpBarRect.X;
+
         void ShowDetails()
         {
             Officer a = Selected;
@@ -348,6 +354,13 @@ namespace Ship_Game
             float now = Universe.UState.StarDate;
             NameText = $"{a.Name}, {EmpireOfficers.TemperamentName(a.Temperament)}";
             Stars = a.Rank;
+            var key = OfficerDescription.Key(a);
+            if (DescFor != a || !DescKey.Equals(key))
+            {
+                DescFor = a;
+                DescKey = key;
+                DescText = Fonts.Arial12.ParseText(OfficerDescription.Of(a), DescriptionWidth);
+            }
             RankText = string.Format(Localizer.Token(GameText.OfficerRankLine), RankName(a.Rank), a.Rank);
             if (a.Rank >= EmpireOfficers.MaxRank)
             {
@@ -394,6 +407,11 @@ namespace Ship_Game
             ShowsPerks = false;
             NameText = $"{c.Name}, {EmpireOfficers.TemperamentName(c.Temperament)}";
             Stars = c.Level;
+            if (DescFor != c)
+            {
+                DescFor = c;
+                DescText = Fonts.Arial12.ParseText(OfficerDescription.Of(c), DescriptionWidth);
+            }
             RankText = string.Format(Localizer.Token(GameText.OfficerRankLine), EmpireOfficers.CadetRankName(c.Level), c.Level);
             if (EmpireOfficers.ReadyForPromotion(c))
             {
@@ -818,6 +836,8 @@ namespace Ship_Game
             batch.FillRectangle(new RectF(XpBarRect.X, XpBarRect.Y, XpBarRect.W * XpShare, XpBarRect.H), new Color(190, 150, 60));
             batch.DrawRectangle(XpBarRect, new Color(118, 102, 67));
             batch.DrawString(Fonts.Arial12, XpText, new Vector2(XpBarRect.Right + 10, XpBarRect.Y - 2), Color.LightGray);
+            if (DescText != null) // two sentences of who it is and what it did
+                batch.DrawString(Fonts.Arial12, DescText, new Vector2(XpBarRect.X, XpBarRect.Bottom + 8), new Color(200, 190, 160));
 
             var cursor = new Vector2(CommandRect.X, CommandRect.Y);
             batch.DrawString(Fonts.Arial14Bold, Localizer.Token(GameText.OfficerCommand), cursor, Colors.Cream);

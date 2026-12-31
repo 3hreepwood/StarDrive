@@ -31,6 +31,13 @@ namespace Ship_Game.Officers
         // its service record: its latest events, with their star dates, newest last; a save from before has none
         [StarData] public Array<string> Record = new();
 
+        // its career in numbers, for its description; saved by name, so a save from before starts them at 0
+        [StarData] public int FleetsLed;      // each time it took command of a fleet
+        [StarData] public int Battles;        // battles its fleet fought for a while and left
+        [StarData] public int ShipsDestroyed; // enemy ships its fleet's ships destroyed under it
+        [StarData] public int FlagshipsLost;  // flagships destroyed, captured or turned derelict under it
+        [StarData] public int TimesCaptured;  // times a major empire took it prisoner
+
         public const int MaxRecord = 15;
 
         // an event of the admiral's service, from the sim thread; the Officers screen reads a copy on the UI thread

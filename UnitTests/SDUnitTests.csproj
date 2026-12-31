@@ -150,6 +150,7 @@
     <Compile Include="Officers\OfficerPrisonerTests.cs" />
     <Compile Include="Officers\OfficerFlagshipTests.cs" />
     <Compile Include="Officers\FleetScreenOfficersTests.cs" />
+    <Compile Include="Officers\OfficerDescriptionTests.cs" />
     <Compile Include="Fleets\KeptFleetUpkeepTests.cs" />
     <Compile Include="Fleets\ResetFleetTests.cs" />
     <Compile Include="Graphics\BloomFilterTests.cs" />

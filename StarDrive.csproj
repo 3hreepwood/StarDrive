@@ -926,6 +926,7 @@
     <Compile Include="Ship_Game\Officers\EmpireOfficers.Cadets.cs" />
     <Compile Include="Ship_Game\Officers\EmpireOfficers.cs" />
     <Compile Include="Ship_Game\Officers\Officer.cs" />
+    <Compile Include="Ship_Game\Officers\OfficerDescription.cs" />
     <Compile Include="Ship_Game\FTLManager.cs" />
     <Compile Include="Ship_Game\Good.cs" />
     <Compile Include="Ship_Game\UI\Selector.cs" />

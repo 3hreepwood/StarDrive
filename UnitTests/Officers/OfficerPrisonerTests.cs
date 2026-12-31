@@ -64,6 +64,8 @@ public class OfficerPrisonerTests : StarDriveTest
         float before = UState.StarDate;
         (Fleet fleet, Officer admiral) = CaptureTheFlagship();
         Assert.AreSame(Enemy, admiral.HeldBy, "held by the captor");
+        AssertEqual(1, admiral.TimesCaptured, "its record: captured once");
+        AssertEqual(1, admiral.FlagshipsLost, "and a flagship lost");
         AssertEqual(0.001f, before + G.PrisonerTurns * 0.1f, admiral.AwayUntil, "for PrisonerTurns, not AdmiralLostTurns");
         Assert.IsFalse(EmpireOfficers.IsAvailable(admiral, UState.StarDate), "away");
         Assert.AreNotSame(admiral, fleet.Admiral, "it no longer leads the fleet");

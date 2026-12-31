@@ -106,6 +106,7 @@ namespace Ship_Game.Officers
         {
             if (fleet.Admiral is not { } admiral)
                 return;
+            ++admiral.FlagshipsLost; // its record
             Empire captor = flagship.Loyalty != fleet.Owner ? flagship.Loyalty : null;
             if (captor != null && HoldsPrisoners(captor))
             {
@@ -133,6 +134,7 @@ namespace Ship_Game.Officers
             int turns = GlobalStats.Defaults.PrisonerTurns;
             admiral.AwayUntil = fleet.Owner.Universe.StarDate + TurnsToStarDate(turns);
             admiral.HeldBy = captor;
+            ++admiral.TimesCaptured; // its record
             Note(fleet.Owner, $"{fleet.Name}: flagship {flagship.Name} captured -> {admiral.Name} prisoner of the {captor.data.Traits.Plural} {turns} turns, back at {admiral.AwayUntil:0.0}", admiral);
             Notify(fleet.Owner, fleet, string.Format(Localizer.Token(GameText.AdmiralCapturedNotify), fleet.Name, flagship.Name, admiral.Name,
                                                      captor.data.Traits.Plural, turns), flagshipLost: true);
@@ -337,6 +339,7 @@ namespace Ship_Game.Officers
             fleet.Admiral = admiral;
             fleet.AdmiralShip = null;
             admiral.AssignedAt = starDate;
+            ++admiral.FleetsLed; // its record
             admiral.Locked = false; // a lock is to one fleet
             string from = before != null ? $" from {before.Name} (to the pool)" : "";
             if (log)
@@ -529,6 +532,8 @@ namespace Ship_Game.Officers
         public static void FleetLeftBattle(Fleet fleet, bool defendedOurPlanet)
         {
             GamePlayGlobals g = GlobalStats.Defaults;
+            if (fleet.Admiral != null)
+                ++fleet.Admiral.Battles; // its record
             AddFleetXp(fleet, g.AdmiralBattleXp + (defendedOurPlanet ? g.AdmiralDefenceXp : 0f));
         }
 

@@ -3373,8 +3373,10 @@ namespace Ship_Game.Fleets
 
         // its admiral gains part of its ships' kill experience, and more when it leaves a battle it fought for a while;
         // its cadets the same from the ships of their flanks (flankXp by FleetFlank, fought: the flanks in combat now)
-        void UpdateOfficerXp(float killXp, bool inBattle, FixedSimTime timeStep, Span<float> flankXp, int fought)
+        void UpdateOfficerXp(float killXp, int kills, bool inBattle, FixedSimTime timeStep, Span<float> flankXp, int fought)
         {
+            if (kills > 0 && Admiral != null)
+                Admiral.ShipsDestroyed += kills; // its record
             if (killXp > 0f && Admiral != null)
                 Officers.EmpireOfficers.AddFleetXp(this, killXp * GlobalStats.Defaults.AdmiralKillXpShare);
             if (CadetFlanks != 0)
@@ -3432,6 +3434,7 @@ namespace Ship_Game.Fleets
             Ship warship = null; // with officers on, the largest warship leads the fleet
             bool preferWarships = Owner.Universe.P.EnableOfficers;
             float officerXp = 0f; // the experience its ships earned for kills since the last update
+            int officerKills = 0; // and the enemy ships they destroyed, for the admiral's record
             bool inBattle = false;
             Span<float> flankXp = stackalloc float[6]; // the same by flank, for its cadets
             int fought = 0; // the flanks in combat
@@ -3473,6 +3476,8 @@ namespace Ship_Game.Fleets
 
                 fleetTotals.AddTargetValue(ship);
                 officerXp += ship.OfficerXpEarned;
+                officerKills += ship.OfficerKillsEarned;
+                ship.OfficerKillsEarned = 0;
                 if (CadetFlanks != 0)
                 {
                     flankXp[(int)ship.OfficerFlank] += ship.OfficerXpEarned;
@@ -3516,7 +3521,7 @@ namespace Ship_Game.Fleets
                 SetCommandShip(commandShip);
 
             if (Admiral != null || CadetFlanks != 0)
-                UpdateOfficerXp(officerXp, inBattle, timeStep, flankXp, fought);
+                UpdateOfficerXp(officerXp, officerKills, inBattle, timeStep, flankXp, fought);
 
             // if the whole fleet is still catching up (e.g. freshly built), fall back to all ships
             if (totalWarpSurface == 0)

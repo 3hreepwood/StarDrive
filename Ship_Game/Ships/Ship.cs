@@ -67,6 +67,7 @@ namespace Ship_Game.Ships
         [StarData] public int Kills;
         [StarData] public float Experience;
         public float OfficerXpEarned; // the worth of its kills since its fleet last handed them to its officers
+        public int OfficerKillsEarned; // and how many, for its admiral's record
         // its fleet admiral's perk bonuses, null outside a fleet with one; set when the admiral, the fleet's ships, the
         // rank or the perks change (EmpireOfficers.ApplyBonus), read where the matching empire bonuses are read
         public Officers.OfficerBonus OfficerBonus;
@@ -1611,7 +1612,10 @@ namespace Ship_Game.Ships
             Experience += exp;
             ConvertExperienceToLevel();
             if (fleet != null)
+            {
                 OfficerXpEarned += worth;
+                ++OfficerKillsEarned;
+            }
 
             if (killed.Loyalty?.WeArePirates ?? false)
                 killed.Loyalty.Pirates.KillBaseReward(Loyalty, killed);

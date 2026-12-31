@@ -6530,6 +6530,32 @@ namespace Ship_Game
         OfficerPopupChooseTwo = 5607,
         /// <summary>Favoured by a {0} temperament</summary>
         OfficerPerkFavoured = 5608,
+        /// <summary>A bold commander</summary>
+        OfficerDescBold = 5609,
+        /// <summary>A cautious commander</summary>
+        OfficerDescCautious = 5610,
+        /// <summary>A methodical commander</summary>
+        OfficerDescMethodical = 5611,
+        /// <summary>A commander</summary>
+        OfficerDescCommander = 5612,
+        /// <summary>{0} who has not chosen a perk yet.</summary>
+        OfficerDescNoPerk = 5613,
+        /// <summary>{0} who favours {1} perks, such as {2}.</summary>
+        OfficerDescFavoursOne = 5614,
+        /// <summary>{0} who favours {1} perks, such as {2} and {3}.</summary>
+        OfficerDescFavoursTwo = 5615,
+        /// <summary>Fleets led: {0}; no battles fought yet.</summary>
+        OfficerDescNoRecord = 5616,
+        /// <summary>Fleets led: {0}, battles: {1}, enemy ships destroyed: {2}, flagships lost: {3}, times captured: {4}.</summary>
+        OfficerDescRecord = 5617,
+        /// <summary>A bold cadet, eager to see action.</summary>
+        CadetDescBold = 5618,
+        /// <summary>A cautious cadet who weighs every move.</summary>
+        CadetDescCautious = 5619,
+        /// <summary>A methodical cadet who follows the drills to the letter.</summary>
+        CadetDescMethodical = 5620,
+        /// <summary>A cadet in training.</summary>
+        CadetDescPlain = 5621,
         /// <summary>Target Lock</summary>
         PerkTargetLock = 5430,
         /// <summary>The fleet's weapons aim better: 25% less aiming error.</summary>

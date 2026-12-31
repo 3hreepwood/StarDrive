@@ -453,6 +453,30 @@ public class OfficerControlTests : StarDriveTest
     }
 
     [TestMethod]
+    public void TheScreenShowsTheDescriptionAndMakesItAgainOnlyWhenItsNumbersChange()
+    {
+        FleetOf(Player, 1, 2);
+        Officer admiral = Admirals(2)[0];
+        EmpireOfficers.UpdateTurn(Player);
+        OfficersScreen screen = OpenScreen(admiral);
+        try
+        {
+            string shown = screen.ShownDescription;
+            StringAssert.Contains(shown.Replace("\n", " "), Localizer.Token(GameText.OfficerCommand), "its branch (Command perks)");
+            screen.Refresh();
+            Assert.AreSame(shown, screen.ShownDescription, "nothing changed: the same text, not made again");
+            ++admiral.Battles;
+            screen.Refresh();
+            Assert.AreNotSame(shown, screen.ShownDescription, "a battle more: made again");
+            StringAssert.Contains(screen.ShownDescription.Replace("\n", " "), string.Format(Localizer.Token(GameText.OfficerDescRecord), admiral.FleetsLed, 1, 0, 0, 0));
+        }
+        finally
+        {
+            Game.Manager.RemoveScreen(screen);
+        }
+    }
+
+    [TestMethod]
     public void ARosterRowShowsTheBadgeWhileAChoiceWaits()
     {
         Officer admiral = Admirals(1)[0];

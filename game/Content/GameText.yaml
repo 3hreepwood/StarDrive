@@ -23769,6 +23769,97 @@ OfficerPerkFavoured:
  SPA: "Preferida por un temperamento {0}"
  UKR: "Бажане для вдачі «{0}»"
  PTB: "Preferida por um temperamento {0}"
+OfficerDescBold:
+ Id: 5609
+ ENG: "A bold commander"
+ RUS: "Смелый командир"
+ SPA: "Un comandante audaz"
+ UKR: "Сміливий командир"
+ PTB: "Um comandante ousado"
+OfficerDescCautious:
+ Id: 5610
+ ENG: "A cautious commander"
+ RUS: "Осторожный командир"
+ SPA: "Un comandante prudente"
+ UKR: "Обережний командир"
+ PTB: "Um comandante cauteloso"
+OfficerDescMethodical:
+ Id: 5611
+ ENG: "A methodical commander"
+ RUS: "Методичный командир"
+ SPA: "Un comandante metódico"
+ UKR: "Методичний командир"
+ PTB: "Um comandante metódico"
+OfficerDescCommander:
+ Id: 5612
+ ENG: "A commander"
+ RUS: "Командир"
+ SPA: "Un comandante"
+ UKR: "Командир"
+ PTB: "Um comandante"
+OfficerDescNoPerk:
+ Id: 5613
+ ENG: "{0} who has not chosen a perk yet."
+ RUS: "{0}, ещё не выбравший ни одного умения."
+ SPA: "{0} que aún no ha elegido ninguna habilidad."
+ UKR: "{0}, який ще не обрав жодного вміння."
+ PTB: "{0} que ainda não escolheu nenhuma habilidade."
+OfficerDescFavoursOne:
+ Id: 5614
+ ENG: "{0} who favours {1} perks, such as {2}."
+ RUS: "{0}, предпочитающий умения ветви «{1}», например «{2}»."
+ SPA: "{0} que prefiere las habilidades de {1}, como {2}."
+ UKR: "{0}, що віддає перевагу вмінням гілки «{1}», як-от «{2}»."
+ PTB: "{0} que prefere as habilidades de {1}, como {2}."
+OfficerDescFavoursTwo:
+ Id: 5615
+ ENG: "{0} who favours {1} perks, such as {2} and {3}."
+ RUS: "{0}, предпочитающий умения ветви «{1}», например «{2}» и «{3}»."
+ SPA: "{0} que prefiere las habilidades de {1}, como {2} y {3}."
+ UKR: "{0}, що віддає перевагу вмінням гілки «{1}», як-от «{2}» і «{3}»."
+ PTB: "{0} que prefere as habilidades de {1}, como {2} e {3}."
+OfficerDescNoRecord:
+ Id: 5616
+ ENG: "Fleets led: {0}; no battles fought yet."
+ RUS: "Флотов под командованием: {0}; сражений пока не было."
+ SPA: "Flotas dirigidas: {0}; aún no ha librado batallas."
+ UKR: "Флотів під командуванням: {0}; битв ще не було."
+ PTB: "Frotas comandadas: {0}; ainda não travou batalhas."
+OfficerDescRecord:
+ Id: 5617
+ ENG: "Fleets led: {0}, battles: {1}, enemy ships destroyed: {2}, flagships lost: {3}, times captured: {4}."
+ RUS: "Флотов под командованием: {0}, сражений: {1}, уничтожено вражеских кораблей: {2}, потеряно флагманов: {3}, раз в плену: {4}."
+ SPA: "Flotas dirigidas: {0}, batallas: {1}, naves enemigas destruidas: {2}, naves insignia perdidas: {3}, veces capturado: {4}."
+ UKR: "Флотів під командуванням: {0}, битв: {1}, знищено ворожих кораблів: {2}, втрачено флагманів: {3}, разів у полоні: {4}."
+ PTB: "Frotas comandadas: {0}, batalhas: {1}, naves inimigas destruídas: {2}, capitânias perdidas: {3}, vezes capturado: {4}."
+CadetDescBold:
+ Id: 5618
+ ENG: "A bold cadet, eager to see action."
+ RUS: "Смелый кадет, рвущийся в бой."
+ SPA: "Un cadete audaz, ansioso por entrar en combate."
+ UKR: "Сміливий кадет, що рветься в бій."
+ PTB: "Um cadete ousado, ansioso por entrar em combate."
+CadetDescCautious:
+ Id: 5619
+ ENG: "A cautious cadet who weighs every move."
+ RUS: "Осторожный кадет, взвешивающий каждый шаг."
+ SPA: "Un cadete prudente que sopesa cada movimiento."
+ UKR: "Обережний кадет, що зважує кожен крок."
+ PTB: "Um cadete cauteloso que pondera cada movimento."
+CadetDescMethodical:
+ Id: 5620
+ ENG: "A methodical cadet who follows the drills to the letter."
+ RUS: "Методичный кадет, точно следующий уставу."
+ SPA: "Un cadete metódico que sigue la instrucción al pie de la letra."
+ UKR: "Методичний кадет, що точно дотримується статуту."
+ PTB: "Um cadete metódico que segue o treino à risca."
+CadetDescPlain:
+ Id: 5621
+ ENG: "A cadet in training."
+ RUS: "Кадет на обучении."
+ SPA: "Un cadete en formación."
+ UKR: "Кадет на навчанні."
+ PTB: "Um cadete em formação."
 PerkTargetLock:
  Id: 5430
  ENG: "Target Lock"
