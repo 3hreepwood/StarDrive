@@ -54,7 +54,7 @@ public class OfficerPrisonerTests : StarDriveTest
         RunObjectsSim(TestSimStep); // the capture takes on the ship's update
         Assert.AreSame(Enemy, flagship.Loyalty, "setup: boarded");
         fleet.Update(FixedSimTime.Zero);
-        EmpireOfficers.UpdateStep(Player);
+        EmpireOfficers.UpdateStep(Player, 1f);
         return (fleet, admiral);
     }
 

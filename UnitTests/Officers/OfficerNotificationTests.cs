@@ -106,7 +106,7 @@ public class OfficerNotificationTests : StarDriveTest
         Officer admiral = Admirals(Player, 1)[0];
         EmpireOfficers.UpdateTurn(Player);
         Fleet big = FleetOf(Player, 2, 3);
-        EmpireOfficers.UpdateStep(Player);
+        EmpireOfficers.UpdateStep(Player, 1f);
         AssertTold("moves", admiral.Name, small.Name, big.Name);
     }
 
@@ -117,7 +117,7 @@ public class OfficerNotificationTests : StarDriveTest
         Officer[] a = Admirals(Player, 3, 1);
         EmpireOfficers.UpdateTurn(Player);
         Fleet first = FleetOf(Player, 2, 4);
-        EmpireOfficers.UpdateStep(Player);
+        EmpireOfficers.UpdateStep(Player, 1f);
         Turns(G.AdmiralSwapCooldownTurns);
         EmpireOfficers.UpdateTurn(Player);
         Assert.AreSame(a[0], first.Admiral, "setup: traded");
@@ -152,7 +152,7 @@ public class OfficerNotificationTests : StarDriveTest
 
         int before = Notifications.Length;
         Turns(G.AdmiralLostTurns);
-        EmpireOfficers.UpdateStep(Player);
+        EmpireOfficers.UpdateStep(Player, 1f);
         Assert.IsTrue(Notifications.Length > before);
         Assert.IsTrue(System.Array.Exists(Notifications, n => n.Message == string.Format(Localizer.Token(GameText.AdmiralBackNotify), admiral.Name)),
                       "the return is told");

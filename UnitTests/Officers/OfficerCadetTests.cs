@@ -208,7 +208,7 @@ public class OfficerCadetTests : StarDriveTest
         EmpireOfficers.AssignCadet(Player, cadet, fleet, Flanks(fleet)[1]);
         Ship ship = cadet.Ship;
         fleet.RemoveShip(ship, clearOrders: true);
-        EmpireOfficers.UpdateStep(Player);
+        EmpireOfficers.UpdateStep(Player, 1f);
         Assert.IsTrue(cadet.InPool, "back in the pool");
         Assert.IsTrue(Player.Officers.Cadets.ContainsRef(cadet));
         Assert.IsTrue(Notifications.Any(n => n.Message.Contains(cadet.Name) && n.Message.Contains(ship.Name)), "told");
@@ -222,7 +222,7 @@ public class OfficerCadetTests : StarDriveTest
         {
             lose(cadet.Ship);
             EmpireOfficers.FleetChanged(Player);
-            EmpireOfficers.UpdateStep(Player);
+            EmpireOfficers.UpdateStep(Player, 1f);
         }
         finally
         {
@@ -262,7 +262,7 @@ public class OfficerCadetTests : StarDriveTest
         EmpireOfficers.AssignCadet(Player, second, fleet, flanks[1]);
         second.Ship = fleet.ShipsOf(flanks[0]).First(s => s != first.Ship || fleet.ShipsOf(flanks[0]).Count == 1); // as a rearrange does
         EmpireOfficers.FleetChanged(Player);
-        EmpireOfficers.UpdateStep(Player);
+        EmpireOfficers.UpdateStep(Player, 1f);
         FleetFlank firstFlank = fleet.FlankOf(first.Ship), secondFlank = fleet.FlankOf(second.Ship);
         Assert.IsFalse(second.InPool, "a flank was free");
         Assert.AreNotEqual(firstFlank, secondFlank, "the second moved to another flank");
@@ -275,7 +275,7 @@ public class OfficerCadetTests : StarDriveTest
         extra.Ship = first.Ship;
         extra.Fleet = fleet;
         EmpireOfficers.FleetChanged(Player);
-        EmpireOfficers.UpdateStep(Player);
+        EmpireOfficers.UpdateStep(Player, 1f);
         Assert.IsTrue(extra.InPool || first.InPool, "one of the two in the full fleet returned to the pool");
         Assert.IsTrue(Notifications.Any(n => n.Message.Contains(fleet.Name) && (n.Message.Contains(extra.Name) || n.Message.Contains(first.Name))));
     }
@@ -472,12 +472,12 @@ public class OfficerCadetTests : StarDriveTest
         Ship[] lockedFlank = fleet.ShipsOf(flanks[1]).ToArray();
         unlocked.Ship = lockedFlank.First(s => s != locked.Ship || lockedFlank.Length == 1); // as a rearrange puts both in one flank
         EmpireOfficers.FleetChanged(Player);
-        EmpireOfficers.UpdateStep(Player);
+        EmpireOfficers.UpdateStep(Player, 1f);
         AssertEqual(flanks[1], fleet.FlankOf(locked.Ship), "the locked cadet keeps its flank");
         Assert.IsTrue(unlocked.InPool || fleet.FlankOf(unlocked.Ship) != flanks[1], "the other moves on");
 
         fleet.RemoveShip(locked.Ship, clearOrders: true);
-        EmpireOfficers.UpdateStep(Player);
+        EmpireOfficers.UpdateStep(Player, 1f);
         Assert.IsTrue(locked.InPool && !locked.Locked, "its ship gone from the fleet: back in the pool, the lock gone");
     }
 

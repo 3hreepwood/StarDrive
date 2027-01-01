@@ -41,14 +41,21 @@ namespace Ship_Game.Officers
             officers.GiveOutCadets(empire); // the player's too, but for those the player placed or holds
         }
 
-        // every sim step, on the sim thread: the officers are given out as soon as a fleet changes or an away admiral is
-        // back, not a turn later
-        public static void UpdateStep(Empire empire)
+        // every sim step, on the sim thread: the officers are given out again after a fleet changed, at most once every
+        // AssignIntervalSeconds of game time, and at once when a flagship is lost or an away admiral is back
+        public static void UpdateStep(Empire empire, float elapsedSeconds)
         {
-            if (Serve(empire) && Of(empire) is { } officers
-                && (officers.Changed || officers.NextReturn > 0f && empire.Universe.StarDate >= officers.NextReturn))
+            if (!Serve(empire) || Of(empire) is not { } officers)
+                return;
+            officers.AssignCooldown -= elapsedSeconds;
+            if (officers.Changed && (officers.AssignNow || officers.AssignCooldown <= 0f)
+                || officers.NextReturn > 0f && empire.Universe.StarDate >= officers.NextReturn)
                 officers.Assign(empire);
         }
+
+        const float AssignIntervalSeconds = 1f;
+        float AssignCooldown;
+        bool AssignNow;
 
         // a fleet of the empire gained a ship or let its officers go, so they are given out again
         public static void FleetChanged(Empire empire)
@@ -109,6 +116,8 @@ namespace Ship_Game.Officers
         {
             if (fleet.Admiral is not { } admiral)
                 return;
+            if (fleet.Owner.Officers != null)
+                fleet.Owner.Officers.AssignNow = true; // the fleet gets its next admiral on the next step
             ++admiral.FlagshipsLost; // its record
             RecordNemesis(fleet, admiral, flagship);
             Empire captor = flagship.Loyalty != fleet.Owner ? flagship.Loyalty : null;
@@ -617,6 +626,8 @@ namespace Ship_Game.Officers
         void Assign(Empire empire)
         {
             Changed = false;
+            AssignNow = false;
+            AssignCooldown = AssignIntervalSeconds;
             float starDate = empire.Universe.StarDate;
             NextReturn = 0f;
             foreach (Officer officer in All)

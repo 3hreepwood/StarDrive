@@ -211,10 +211,10 @@ public class OfficerPerkTests : StarDriveTest
         AssertEqual(EmpireOfficers.RankBonus(admiral), fleet.OfficerXpBonus, "the rank's experience bonus, for the whole fleet");
         AssertEqual(0.25f, ship.OfficerBonus.Experience, "and Academy mentor's +25% for the ships its perks reach");
 
-        EmpireOfficers.UpdateStep(Player); // the pick's own change handled
+        EmpireOfficers.UpdateStep(Player, 1f); // the pick's own change handled
         EmpireOfficers.AddFleetXp(fleet, EmpireOfficers.RankXp(2));
         AssertEqual(2, AdmiralPerks.NextChoiceRank(admiral), "rank 2 brings its choice");
-        EmpireOfficers.UpdateStep(Player);
+        EmpireOfficers.UpdateStep(Player, 1f);
         Assert.IsTrue(admiral.PerkChoiceSince > 0f, "and the player is asked on the next sim step, not a turn later");
         Assert.IsTrue(EmpireOfficers.PickPerk(Player, admiral, PerkBranch.Tactical));
         AssertEqual("FocusedFire", admiral.Perks[1]);
@@ -495,9 +495,9 @@ public class OfficerPerkTests : StarDriveTest
     {
         (Fleet fleet, _, Officer admiral) = Led(rank: 8);
         ChosenThrough(admiral, 7);
-        EmpireOfficers.UpdateStep(Player);
+        EmpireOfficers.UpdateStep(Player, 1f);
         EmpireOfficers.FleetChanged(Player);
-        EmpireOfficers.UpdateStep(Player);
+        EmpireOfficers.UpdateStep(Player, 1f);
         float asked = admiral.PerkChoiceSince;
         Assert.IsTrue(asked > 0f, "asked");
         EmpireOfficers.PickPerk(Player, admiral, PerkBranch.Command);
@@ -514,7 +514,7 @@ public class OfficerPerkTests : StarDriveTest
         admiral.Temperament = Temperament.Methodical;
         admiral.PerkChoiceSince = UState.StarDate - G.PerkAutoPickTurns * 0.1f - 0.1f;
         EmpireOfficers.FleetChanged(Player);
-        EmpireOfficers.UpdateStep(Player);
+        EmpireOfficers.UpdateStep(Player, 1f);
         AssertEqual(2, AdmiralPerks.TakenAt(admiral, 8), "both");
         Assert.IsTrue(AdmiralPerks.Has(admiral, AdmiralPerks.Of(8, PerkBranch.Command)), "a Methodical admiral's Command perk");
     }

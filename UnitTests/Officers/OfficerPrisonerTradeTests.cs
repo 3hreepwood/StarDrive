@@ -382,7 +382,7 @@ public class OfficerPrisonerTradeTests : StarDriveTest
         AssertReturned(ours, "returned");
         Assert.IsTrue(ours.Rank == 3 && ours.Experience == 321f && ours.Perks.Contains("FocusedFire") && ours.Traits.Count == 1,
                       "with its rank, experience, perks and traits");
-        EmpireOfficers.UpdateStep(Player);
+        EmpireOfficers.UpdateStep(Player, 1f);
         Assert.IsTrue(Player.Officers.All.ContainsRef(ours), "in its empire's pool");
     }
 

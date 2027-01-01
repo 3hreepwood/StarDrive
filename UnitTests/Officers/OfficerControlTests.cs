@@ -97,7 +97,7 @@ public class OfficerControlTests : StarDriveTest
         Assert.IsTrue(EmpireOfficers.AssignToFleet(Player, a[0], small));
         Assert.AreSame(a[0], small.Admiral);
         Assert.IsNull(big.Admiral, "it left the fleet it led");
-        EmpireOfficers.UpdateStep(Player);
+        EmpireOfficers.UpdateStep(Player, 1f);
         Assert.AreSame(a[1], big.Admiral, "which the admiral sent to the pool takes on the next sim step");
     }
 
@@ -147,13 +147,13 @@ public class OfficerControlTests : StarDriveTest
         Assert.IsNull(fleet.Admiral, "it leaves its fleet");
         Assert.IsTrue(admiral.Held);
 
-        EmpireOfficers.UpdateStep(Player);
+        EmpireOfficers.UpdateStep(Player, 1f);
         Turns(5);
         EmpireOfficers.UpdateTurn(Player);
         Assert.IsNull(fleet.Admiral, "and is not given a fleet, even the one with no admiral");
 
         Assert.IsTrue(EmpireOfficers.ReturnToDuty(Player, admiral));
-        EmpireOfficers.UpdateStep(Player);
+        EmpireOfficers.UpdateStep(Player, 1f);
         Assert.AreSame(admiral, fleet.Admiral, "back on duty, it gets a fleet as free admirals do");
         Assert.IsFalse(admiral.Held);
     }

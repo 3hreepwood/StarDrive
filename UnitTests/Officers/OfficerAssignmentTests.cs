@@ -44,6 +44,34 @@ public class OfficerAssignmentTests : StarDriveTest
     }
 
     [TestMethod]
+    public void AfterAFleetChangesTheAdmiralsAreGivenOutAtMostOnceASecond()
+    {
+        PlayerFleet(1, 1);
+        Admirals(1, 1);
+        EmpireOfficers.UpdateStep(Player, 1f); // given out: the next change waits a second
+        Fleet second = PlayerFleet(2, 1);
+        EmpireOfficers.UpdateStep(Player, 0.5f);
+        Assert.IsNull(second.Admiral, "half a second later: not yet");
+        EmpireOfficers.UpdateStep(Player, 0.6f);
+        Assert.IsNotNull(second.Admiral, "a second on: the free admiral takes it");
+    }
+
+    [TestMethod]
+    public void ALostFlagshipsFleetGetsTheNextAdmiralAtOnce()
+    {
+        Fleet fleet = PlayerFleet(1, 2);
+        Admirals(1, 1);
+        EmpireOfficers.UpdateStep(Player, 1f);
+        Officer first = fleet.Admiral;
+        Assert.IsNotNull(first, "setup");
+        fleet.CommandShip.InstantKill();
+        fleet.Update(FixedSimTime.Zero);
+        EmpireOfficers.UpdateStep(Player, 0f); // no time has passed
+        Assert.IsNotNull(fleet.Admiral, "the next admiral takes the fleet on the next step, not a second later");
+        Assert.AreNotSame(first, fleet.Admiral);
+    }
+
+    [TestMethod]
     public void AnAdmiralMovesAtOnceToAClearlyMoreImportantFleetWithoutOne()
     {
         Fleet small = PlayerFleet(1, 1);
@@ -52,7 +80,7 @@ public class OfficerAssignmentTests : StarDriveTest
         Assert.AreSame(admiral, small.Admiral, "setup");
 
         Fleet big = PlayerFleet(2, 3); // formed now: the admiral took the small fleet this very turn
-        EmpireOfficers.UpdateStep(Player);
+        EmpireOfficers.UpdateStep(Player, 1f);
         Assert.AreSame(admiral, big.Admiral, "it replaces nobody, so it does not wait for the swap cooldown");
         Assert.IsNull(small.Admiral);
     }
@@ -64,7 +92,7 @@ public class OfficerAssignmentTests : StarDriveTest
         Officer admiral = Admirals(1)[0];
         EmpireOfficers.UpdateTurn(Player);
         Fleet second = PlayerFleet(2, 6); // a fifth stronger: more important, but under AdmiralMoveImportanceMargin
-        EmpireOfficers.UpdateStep(Player);
+        EmpireOfficers.UpdateStep(Player, 1f);
         Assert.AreSame(admiral, first.Admiral, "it does not go back and forth between fleets of about the same strength");
         Assert.IsNull(second.Admiral);
     }
@@ -77,7 +105,7 @@ public class OfficerAssignmentTests : StarDriveTest
         EmpireOfficers.UpdateTurn(Player);
         EmpireOfficers.SetLocked(small, true);
         Fleet big = PlayerFleet(2, 3);
-        EmpireOfficers.UpdateStep(Player);
+        EmpireOfficers.UpdateStep(Player, 1f);
         Assert.AreSame(admiral, small.Admiral);
         Assert.IsNull(big.Admiral);
     }
@@ -91,7 +119,7 @@ public class OfficerAssignmentTests : StarDriveTest
         Assert.AreSame(a[0], second.Admiral, "setup: rank 3 takes the only fleet");
         Turns(5);
         Fleet first = PlayerFleet(2, 4); // more important, and the free rank 1 takes it, five turns later
-        EmpireOfficers.UpdateStep(Player);
+        EmpireOfficers.UpdateStep(Player, 1f);
         Assert.AreSame(a[1], first.Admiral, "setup: rank 1 leads the more important fleet");
 
         Turns(G.AdmiralSwapCooldownTurns - 5);
@@ -267,7 +295,7 @@ public class OfficerAssignmentTests : StarDriveTest
         Assert.IsNotNull(flagship, "setup: the fleet has a flagship");
         lose(flagship, fleet);
         fleet.Update(FixedSimTime.Zero);
-        EmpireOfficers.UpdateStep(Player); // the next sim step
+        EmpireOfficers.UpdateStep(Player, 1f); // the next sim step
         return (fleet, a[0], a[1]);
     }
 
@@ -317,14 +345,14 @@ public class OfficerAssignmentTests : StarDriveTest
         EmpireOfficers.UpdateTurn(Player);
         fleet.CommandShip.InstantKill();
         fleet.Update(FixedSimTime.Zero);
-        EmpireOfficers.UpdateStep(Player);
+        EmpireOfficers.UpdateStep(Player, 1f);
         Assert.IsNull(fleet.Admiral, "no admiral is free, so the fleet has none");
 
         Turns(G.AdmiralLostTurns - 1);
-        EmpireOfficers.UpdateStep(Player);
+        EmpireOfficers.UpdateStep(Player, 1f);
         Assert.IsNull(fleet.Admiral, "the admiral is still away");
         Turns(1);
-        EmpireOfficers.UpdateStep(Player);
+        EmpireOfficers.UpdateStep(Player, 1f);
         Assert.AreSame(only, fleet.Admiral, "back, it takes the fleet on that sim step, not a turn later");
     }
 
@@ -470,7 +498,7 @@ public class OfficerAssignmentTests : StarDriveTest
         Turns(7);
         first.Reset(fleeIfOutmatched: false);
         Fleet second = PlayerFleet(2, 2);
-        EmpireOfficers.UpdateStep(Player);
+        EmpireOfficers.UpdateStep(Player, 1f);
         Assert.AreSame(admiral, second.Admiral, "setup: the admiral takes the other fleet");
         AssertEqual(G.AdmiralSwapCooldownTurns, EmpireOfficers.SwapCooldownLeft(admiral, UState.StarDate), "the whole cooldown");
         StringAssert.Contains(Player.Officers.RecentEvents()[^1], $"{admiral.Name} takes {second.Name}");

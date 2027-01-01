@@ -158,9 +158,6 @@ public class OfficerTests : StarDriveTest
     }
 
     // the empire's fleet update, which runs every sim step
-    void SimStep(Empire empire) => typeof(Empire).GetMethod("UpdateFleets", BindingFlags.Instance | BindingFlags.NonPublic)!
-                                                .Invoke(empire, new object[] { TestSimStep });
-
     [TestMethod]
     public void AFleetMadeWithTheFleetKeysGetsItsAdmiralWithoutWaitingForATurn()
     {
@@ -172,8 +169,8 @@ public class OfficerTests : StarDriveTest
         var fleet = (Fleet)typeof(Ship_Game.UniverseScreen).GetMethod("CreateNewFleet", BindingFlags.Instance | BindingFlags.NonPublic,
                         null, new[] { typeof(int), typeof(System.Collections.Generic.IReadOnlyList<Ship>) }, null)!
                         .Invoke(Universe, new object[] { 1, ships });
-        SimStep(Player);
-        Assert.AreSame(Player.Officers.All[0], fleet.Admiral, "the next sim step gives it the admiral, so a save made at once keeps it");
+        EmpireOfficers.UpdateStep(Player, 1f); // within a second of game time
+        Assert.AreSame(Player.Officers.All[0], fleet.Admiral, "it gets the admiral within a second, not a turn later");
     }
 
     [TestMethod]
@@ -200,7 +197,7 @@ public class OfficerTests : StarDriveTest
         EmpireOfficers.UpdateTurn(Enemy);
         Enemy.SetAsDefeated();
         Assert.IsNull(Enemy.Officers, "setup: its officers are gone");
-        SimStep(Enemy);
+        EmpireOfficers.UpdateStep(Enemy, 1f);
         EmpireOfficers.UpdateTurn(Enemy);
         Assert.IsNull(Enemy.Officers, "and its fleets' update makes it no new one");
     }
@@ -370,7 +367,7 @@ public class OfficerTests : StarDriveTest
         CollectionAssert.AreEqual(new[] { "1000.8  its service record" }, player.Officers.All[1].RecordCopy(), "its service record is saved");
         Assert.IsTrue(after.Admiral.RecordCopy().Any(line => line.Contains($"takes {after.Name}")), "and the first admiral's");
         AssertEqual(1, after.Ships.Count(s => s.VeteranCrewsGiven), "a ship keeps that Veteran crews gave it its level");
-        SimStep(player);
+        EmpireOfficers.UpdateStep(player, 1f);
         AssertEqual(EmpireOfficers.RankBonus(after.Admiral), after.OfficerXpBonus, "its ships' experience bonus is worked out again on the first step");
         Assert.IsTrue(after.Ships.All(s => s.OfficerBonus is { Damage: 0.1f }), "and its ships take the perks' bonus again");
 
@@ -421,7 +418,7 @@ public class OfficerTests : StarDriveTest
         saved.Rank = EmpireOfficers.MaxRank + 2; // saved with a longer rank list
         saved.Experience = 100f;
         EmpireOfficers.FleetChanged(Player);
-        EmpireOfficers.UpdateStep(Player);
+        EmpireOfficers.UpdateStep(Player, 1f);
         AssertEqual(EmpireOfficers.MaxRank, holder.Rank);
         AssertEqual(EmpireOfficers.MaxRank - 1, saved.Rank, "the top rank is full: the highest rank with room");
     }
@@ -451,7 +448,7 @@ public class OfficerTests : StarDriveTest
         CreateAMinorFaction("Corsairs");
         Assert.IsTrue(Faction.IsFaction && Faction.WeArePirates, "setup: the pirates");
         EmpireOfficers.UpdateTurn(Faction);
-        EmpireOfficers.UpdateStep(Faction);
+        EmpireOfficers.UpdateStep(Faction, 1f);
         Assert.IsNull(Faction.Officers, "no admirals, no cadets, nothing saved for them");
         Assert.IsFalse(EmpireOfficers.Serve(Faction));
     }
