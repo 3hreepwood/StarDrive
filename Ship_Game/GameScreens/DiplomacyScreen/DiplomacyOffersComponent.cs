@@ -142,7 +142,7 @@ namespace Ship_Game.GameScreens.DiplomacyScreen
                     string turns = string.Format(Localizer.Token(GameText.TradePrisonerLine), EmpireOfficers.RankName(p.Rank),
                                                  EmpireOfficers.TurnsLeft(p, now));
                     held.AddSubItem(new ItemToOffer(p, $"{p.Name}, {EmpireOfficers.TemperamentName(p.Temperament)}", turns,
-                                                    OfficerPortraits.Of(Them, p.Name)));
+                                                    OfficerPortraits.Of(Them, p.Name, p.Race)));
                 }
             }
 

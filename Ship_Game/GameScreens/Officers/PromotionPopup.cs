@@ -40,7 +40,7 @@ namespace Ship_Game
             string title = Localizer.Token(GameText.PromotionPopupTitle);
             Label(new Vector2(rect.X + rect.Width / 2f - Fonts.Laserian14.TextWidth(title) / 2f, rect.Y + 24), title, Fonts.Laserian14, Colors.Cream);
             PortraitRect = new RectF(rect.X + 25, rect.Y + 70, 100, 120);
-            Face = OfficerPortraits.Of(Universe.Player, Admiral.Name);
+            Face = OfficerPortraits.Of(Universe.Player, Admiral.Name, Admiral.Race);
 
             float room = rect.Right - 25 - (PortraitRect.Right + 20);
             Lines.Add(string.Format(Localizer.Token(GameText.PromotionPopupLine), EmpireOfficers.CadetRankName(EmpireOfficers.CadetRankCount),

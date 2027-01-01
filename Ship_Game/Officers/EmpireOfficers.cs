@@ -798,11 +798,11 @@ namespace Ship_Game.Officers
 
         // a new admiral's or cadet's name: a real one from the race's officer names list (a name with a portrait first),
         // never one a living officer of the empire has; once the list is used up, one invented from the names file
-        string NewName(Empire empire)
-        {
-            string shipType = empire.data.Traits.ShipType;
-            return NewNameFrom(empire, ListNames(shipType), name => HasPortrait(shipType, name));
-        }
+        string NewName(Empire empire) => NewName(empire, empire.data.Traits.ShipType);
+
+        // a name from that race's list (an officer an event brings from another race), used by none of the empire's officers
+        string NewName(Empire empire, string shipType)
+            => NewNameFrom(empire, ListNames(shipType), name => HasPortrait(shipType, name));
 
         // the names of the race's officer names list, in order: separated by commas (as spy names are) or one a line;
         // none when the race has no list

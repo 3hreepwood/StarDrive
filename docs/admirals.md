@@ -40,3 +40,39 @@ Where the faces show, in pixels at 1920x1080 and UI scale 1:
 
 The ring around an admiral's flagship (the player's fleets only) shows "Adm. Name (rank N)" and one small star per rank,
 no portrait.
+
+## Officers as event rewards
+
+An exploration event's outcome (a file in `Exploration Events`) can bring an admiral or a cadet into the service of the
+empire that triggered it, the player or the AI alike, with a `<GrantOfficer>` block beside the outcome's other rewards:
+
+```xml
+<Outcome>
+  <Chance>100</Chance>
+  <TitleText>An Escape Pod</TitleText>
+  <DescriptionText>Inside the pod, barely alive, is {Officer}, a veteran captain lost for years.</DescriptionText>
+  <GrantOfficer>
+    <Type>Admiral</Type>          <!-- Admiral (the default) or Cadet -->
+    <Name>Garth</Name>            <!-- leave out for a name from the race's officer names list -->
+    <Rank>3</Rank>                <!-- its admiral rank, or its cadet rank for a cadet; left out: the first -->
+    <Temperament>Bold</Temperament> <!-- Bold, Cautious or Methodical; left out: drawn as usual -->
+    <Traits>                      <!-- perk ids of Officers/AdmiralPerks.xml it knows as traits (at TraitStrength, 25%) -->
+      <string>FocusedFire</string>
+      <string>HoldTheLine</string>
+    </Traits>
+    <Race>fed</Race>              <!-- another race's ShipType, for an officer of that race; left out: the empire's own -->
+  </GrantOfficer>
+</Outcome>
+```
+
+- Every part but the block itself is optional. An unknown perk id is left out; a rank above the last is the last, and a
+  rare top rank already at its cap (Officers/AdmiralRanks.xml) gives the highest rank with room.
+- An admiral joins the empire's pool with its rank's experience, and a cadet its cadet pool. An admiral joins even when
+  the empire is at its admiral limit: it waits in the pool, and the limit only holds back the empire's cadets'
+  promotions until there is room again. A cadet joins however many cadets are waiting.
+- `Race`: the officer's name comes from that race's officer names list, and its portrait from that race's folder
+  (`Textures/Officers/Portraits/<Race>/`), or that race's leader portrait; it keeps its race when a cadet is promoted.
+- `{Officer}` in the outcome's `DescriptionText` is replaced by the officer's name in the event window, which also says
+  "Adm. <name> has joined your service." (or "Cadet ..."). The player gets the same as a notification, and the
+  officer's service record starts with "Joined from <the outcome's title>".
+- Only with the Admirals rule on. With it off the block does nothing, and the rest of the outcome still happens.

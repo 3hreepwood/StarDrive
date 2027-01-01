@@ -105,7 +105,7 @@ public class FleetButton : UIPanel
         if (admiral != FaceFor)
         {
             FaceFor = admiral;
-            AdmiralFaceTex = Officers.OfficerPortraits.Of(Player, admiral.Name);
+            AdmiralFaceTex = Officers.OfficerPortraits.Of(Player, admiral.Name, admiral.Race);
         }
         return AdmiralFaceTex;
     }

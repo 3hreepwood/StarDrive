@@ -35,6 +35,12 @@ namespace Ship_Game
         public float ChangeBaseFertility;
         public float ChangeBaseMaxFertility;
         public float ChangeRichness;
+        // an admiral or cadet joins the empire that triggered the event, with the Admirals rule on (docs/admirals.md)
+        public Officers.OfficerGrant GrantOfficer;
+        // the name of the officer it granted, for the event window ({Officer} in DescriptionText); null when none joined.
+        // A field with a getter, as GrantedArtifact, so the XML reading of events passes over it
+        string GrantedOfficer;
+        public string GetGrantedOfficer() => GrantedOfficer;
 
         // Text to show on the confirmation button
         public string ConfirmText;
@@ -274,6 +280,7 @@ namespace Ship_Game
             }
 
             //Generic grants
+            GrantedOfficer = GrantOfficer != null ? Officers.EmpireOfficers.Grant(triggeredBy, GrantOfficer, LocalizedTitle) : null;
             FlatGrants(triggeredBy);
             TechGrants(triggeredBy);
             ShipGrants(p, triggeredBy);

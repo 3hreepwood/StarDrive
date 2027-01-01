@@ -15,9 +15,23 @@ namespace Ship_Game.Officers
              ? ResourceManager.TextureOrNull($"Officers/Portraits/{shipType}/{name}") : null;
 
         // the officer's face: its own picture, else its race's leader portrait (the one the diplomacy screen shows);
-        // null, for the empty box, when that is missing too
-        public static SubTexture Of(Empire empire, string name)
-            => OwnPicture(empire?.data?.Traits?.ShipType, name) ?? RacePortrait(empire);
+        // null, for the empty box, when that is missing too. race: the ShipType of an officer from another race (an event
+        // brought it), whose portraits folder and leader it has; null for the empire's own
+        public static SubTexture Of(Empire empire, string name, string race = null)
+        {
+            if (race.IsEmpty())
+                return OwnPicture(empire?.data?.Traits?.ShipType, name) ?? RacePortrait(empire);
+            return OwnPicture(race, name) ?? LeaderOf(race) ?? RacePortrait(empire);
+        }
+
+        // the leader portrait of the race with that ShipType, null when no race has it
+        static SubTexture LeaderOf(string shipType)
+        {
+            foreach (IEmpireData race in ResourceManager.MajorRaces)
+                if (race.ShipType == shipType && race.ArchetypeName.NotEmpty()) // ArchetypeName is its PortraitName
+                    return ResourceManager.TextureOrNull("Portraits/" + race.ArchetypeName);
+            return null;
+        }
 
         // the race's leader portrait, Portraits/<PortraitName> as EmpireData.PortraitTex, but null when it is missing
         public static SubTexture RacePortrait(Empire empire)

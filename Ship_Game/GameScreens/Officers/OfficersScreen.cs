@@ -393,7 +393,7 @@ namespace Ship_Game
 
             float now = Universe.UState.StarDate;
             NameText = NameLine(a);
-            Face = OfficerPortraits.Of(Player, a.Name);
+            Face = OfficerPortraits.Of(Player, a.Name, a.Race);
             Stars = a.Rank;
             var key = OfficerDescription.Key(a);
             if (DescFor != a || !DescKey.Equals(key))
@@ -448,7 +448,7 @@ namespace Ship_Game
         {
             ShowsPerks = false;
             NameText = $"{c.Name}, {EmpireOfficers.TemperamentName(c.Temperament)}";
-            Face = OfficerPortraits.Of(Player, c.Name);
+            Face = OfficerPortraits.Of(Player, c.Name, c.Race);
             Stars = c.Level;
             Trait[] traits = c.TraitsCopy();
             if (DescFor != c || DescTraits != traits.Length)

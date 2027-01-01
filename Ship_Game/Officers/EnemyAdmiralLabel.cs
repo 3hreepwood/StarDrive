@@ -28,7 +28,7 @@ namespace Ship_Game.Officers
                 ForVersion = version;
                 ForTheirVersion = theirs;
                 Text = EmpireOfficers.EnemyAdmiralText(player, ship);
-                Face = EmpireOfficers.KnownEnemyAdmiral(player, ship) is { } admiral ? OfficerPortraits.Of(ship.Loyalty, admiral.Name) : null;
+                Face = EmpireOfficers.KnownEnemyAdmiral(player, ship) is { } admiral ? OfficerPortraits.Of(ship.Loyalty, admiral.Name, admiral.Race) : null;
             }
             return Text;
         }

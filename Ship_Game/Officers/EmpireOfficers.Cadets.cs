@@ -156,7 +156,7 @@ namespace Ship_Game.Officers
                 return false;
             Fleet fleet = cadet.Fleet;
             Cadets.Remove(cadet);
-            var admiral = new Officer(cadet.Id, cadet.Name) { Temperament = cadet.Temperament };
+            var admiral = new Officer(cadet.Id, cadet.Name) { Temperament = cadet.Temperament, Race = cadet.Race };
             foreach (string line in cadet.RecordCopy())
                 admiral.AddRecord(line);
             admiral.Traits.AddRange(cadet.TraitsCopy()); // its traits work from now on

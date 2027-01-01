@@ -24063,6 +24063,20 @@ PrisonerHandedBackNotify:
  SPA: "Hemos devuelto al almirante {0} a los {1}."
  UKR: "Ми повернули адмірала {0}: {1} отримали його назад."
  PTB: "Devolvemos o almirante {0} aos {1}."
+AdmiralJoinedNotify:
+ Id: 5651
+ ENG: "Adm. {0} has joined your service."
+ RUS: "Адм. {0} поступил к вам на службу."
+ SPA: "El Alm. {0} se ha unido a su servicio."
+ UKR: "Адм. {0} вступив до вашої служби."
+ PTB: "O Alm. {0} juntou-se ao seu serviço."
+CadetJoinedNotify:
+ Id: 5652
+ ENG: "Cadet {0} has joined your service."
+ RUS: "Кадет {0} поступил к вам на службу."
+ SPA: "El cadete {0} se ha unido a su servicio."
+ UKR: "Кадет {0} вступив до вашої служби."
+ PTB: "O cadete {0} juntou-se ao seu serviço."
 PerkTargetLock:
  Id: 5430
  ENG: "Target Lock"

@@ -928,6 +928,7 @@
     <Compile Include="Ship_Game\Officers\EmpireOfficers.Nicknames.cs" />
     <Compile Include="Ship_Game\Officers\EmpireOfficers.Intel.cs" />
     <Compile Include="Ship_Game\Officers\EmpireOfficers.Prisoners.cs" />
+    <Compile Include="Ship_Game\Officers\EmpireOfficers.Grants.cs" />
     <Compile Include="Ship_Game\Officers\EnemyAdmiralLabel.cs" />
     <Compile Include="Ship_Game\Officers\OfficerPortraits.cs" />
     <Compile Include="Ship_Game\Officers\OfficerSettings.cs" />

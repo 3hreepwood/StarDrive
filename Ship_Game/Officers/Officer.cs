@@ -41,6 +41,8 @@ namespace Ship_Game.Officers
     {
         [StarData] public int Id;
         [StarData] public string Name;
+        // another race's ShipType for an officer an event brought from that race (its portraits folder); null: its empire's
+        [StarData] public string Race;
         [StarData] public int Rank = 1;
         [StarData] public float Experience;
         [StarData] public bool Locked; // the player locked it to the fleet it leads: never moved automatically

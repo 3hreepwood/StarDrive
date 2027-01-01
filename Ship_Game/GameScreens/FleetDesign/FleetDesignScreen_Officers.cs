@@ -116,7 +116,7 @@ namespace Ship_Game
                     string status = RowStatus(a, now, out bool away);
                     OfficerList.List.AddItem(new FleetOfficerListItem(a, OfficersScreen.NameLine(a),
                                                                       $"{OfficersScreen.RankName(a.Rank)} - {status}", away)
-                                                                      { Face = OfficerPortraits.Of(Player, a.Name) });
+                                                                      { Face = OfficerPortraits.Of(Player, a.Name, a.Race) });
                 }
             }
             else
@@ -126,7 +126,7 @@ namespace Ship_Game
                 foreach (Cadet c in all)
                     OfficerList.List.AddItem(new FleetOfficerListItem(c, $"{c.Name}, {EmpireOfficers.TemperamentName(c.Temperament)}",
                                                                       $"{EmpireOfficers.CadetRankName(c.Level)} - {OfficersScreen.StatusOf(c)}")
-                                                                      { Face = OfficerPortraits.Of(Player, c.Name) });
+                                                                      { Face = OfficerPortraits.Of(Player, c.Name, c.Race) });
             }
         }
 

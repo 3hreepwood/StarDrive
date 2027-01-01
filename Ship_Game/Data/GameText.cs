@@ -6614,6 +6614,10 @@ namespace Ship_Game
         PrisonerReturnedNotify = 5649,
         /// <summary>We have returned Admiral {0} to the {1}.</summary>
         PrisonerHandedBackNotify = 5650,
+        /// <summary>Adm. {0} has joined your service.</summary>
+        AdmiralJoinedNotify = 5651,
+        /// <summary>Cadet {0} has joined your service.</summary>
+        CadetJoinedNotify = 5652,
         /// <summary>Target Lock</summary>
         PerkTargetLock = 5430,
         /// <summary>The fleet's weapons aim better: 25% less aiming error.</summary>
