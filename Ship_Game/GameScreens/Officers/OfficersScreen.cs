@@ -701,6 +701,18 @@ namespace Ship_Game
         // the gold "!" badge of an officer whose perk choice waits, at the top right of its portrait
         internal static RectF BadgeOn(RectF portrait) => new(portrait.Right - 9, portrait.Y - 5, 14, 16);
 
+        // the officer's face in its frame, or the "Portrait" placeholder when its name has no picture
+        internal static void DrawPortrait(SpriteBatch batch, RectF box, Texture2D face)
+        {
+            if (!OfficerPortraits.Draw(batch, face, box))
+            {
+                string portrait = Localizer.Token(GameText.OfficerPortrait);
+                batch.DrawString(Fonts.Arial12, portrait, new Vector2(box.CenterX - Fonts.Arial12.TextWidth(portrait) / 2f,
+                                                                      box.CenterY - Fonts.Arial12.LineSpacing / 2f), Color.Gray);
+            }
+            batch.DrawRectangle(box, new Color(118, 102, 67));
+        }
+
         internal static void DrawPerkBadge(SpriteBatch batch, RectF badge)
         {
             batch.FillRectangle(badge, Color.Gold);
@@ -860,11 +872,7 @@ namespace Ship_Game
             if (RankText == null)
                 return;
 
-            // portraits come in stage 7
-            batch.DrawRectangle(PortraitRect, new Color(118, 102, 67));
-            string portrait = Localizer.Token(GameText.OfficerPortrait);
-            batch.DrawString(Fonts.Arial12, portrait, new Vector2(PortraitRect.CenterX - Fonts.Arial12.TextWidth(portrait) / 2f,
-                                                                  PortraitRect.CenterY - Fonts.Arial12.LineSpacing / 2f), Color.Gray);
+            DrawPortrait(batch, PortraitRect, OfficerPortraits.Of(Player, Selected?.Name ?? SelectedCadet?.Name));
             PortraitBadge = ShowsPerks && Selected != null && AdmiralPerks.NextChoiceRank(Selected) != 0 ? BadgeOn(PortraitRect) : default;
             if (PortraitBadge.W > 0f)
                 DrawPerkBadge(batch, PortraitBadge);

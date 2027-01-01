@@ -8,9 +8,10 @@ using Rectangle = SDGraphics.Rectangle;
 // ReSharper disable once CheckNamespace
 namespace Ship_Game
 {
-    // a row of the fleet screen's officers list (Officers on): a portrait box with the rank as stars (portraits come in
-    // stage 7) and a gold "!" when a perk choice waits, "Name, Temperament", the rank and status (red when away or a
-    // prisoner), and a lock when locked; its texts are made when the list is filled, only when the officers change
+    // a row of the fleet screen's officers list (Officers on): the officer's face (its head) with the rank as stars
+    // over its chin, or an empty box with the stars when the name has no picture, and a gold "!" when a perk choice
+    // waits; "Name, Temperament", the rank and status (red when away or a prisoner), and a lock when locked; its texts
+    // and face are found when the list is filled, only when the officers change
     public sealed class FleetOfficerListItem : ScrollListItem<FleetOfficerListItem>
     {
         public const int RowHeight = 40;
@@ -23,6 +24,7 @@ namespace Ship_Game
         readonly int Stars;
         readonly bool Away, Locked;
         public readonly bool PerkWaiting; // a perk choice waits: the gold "!" badge on the portrait opens the popup
+        internal Texture2D Face; // the officer's picture, found as the list is filled; null without one
 
         RectF Portrait => new(X + 2, Y + 4, 32, 32);
         public RectF BadgeRect => OfficersScreen.BadgeOn(Portrait);
@@ -55,10 +57,12 @@ namespace Ship_Game
             base.Draw(batch, elapsed);
             RectF portrait = Portrait;
             batch.FillRectangle(portrait, new Color(23, 20, 14));
+            bool face = OfficerPortraits.DrawHead(batch, Face, portrait);
             batch.DrawRectangle(portrait, new Color(118, 102, 67));
             SubTexture star = ResourceManager.Texture("UI/icon_star");
-            for (int i = 0; i < Stars && i < 10; ++i) // the rank as stars, two rows of five
-                batch.Draw(star, new Rectangle((int)portrait.X + 2 + 6 * (i % 5), (int)portrait.Y + 8 + 10 * (i / 5), 6, 6), Color.White);
+            int starsY = face ? (int)portrait.Bottom - 8 - 7 * ((System.Math.Min(Stars, 10) - 1) / 5) : (int)portrait.Y + 8;
+            for (int i = 0; i < Stars && i < 10; ++i) // the rank as stars, two rows of five; over the chin with a face
+                batch.Draw(star, new Rectangle((int)portrait.X + 2 + 6 * (i % 5), starsY + (face ? 7 : 10) * (i / 5), 6, 6), Color.White);
             if (PerkWaiting)
                 OfficersScreen.DrawPerkBadge(batch, BadgeRect);
 

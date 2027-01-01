@@ -115,7 +115,8 @@ namespace Ship_Game
                 {
                     string status = RowStatus(a, now, out bool away);
                     OfficerList.List.AddItem(new FleetOfficerListItem(a, OfficersScreen.NameLine(a),
-                                                                      $"{OfficersScreen.RankName(a.Rank)} - {status}", away));
+                                                                      $"{OfficersScreen.RankName(a.Rank)} - {status}", away)
+                                                                      { Face = OfficerPortraits.Of(Player, a.Name) });
                 }
             }
             else
@@ -124,7 +125,8 @@ namespace Ship_Game
                 Array.Sort(all, (a, b) => a.Level != b.Level ? b.Level.CompareTo(a.Level) : string.CompareOrdinal(a.Name, b.Name));
                 foreach (Cadet c in all)
                     OfficerList.List.AddItem(new FleetOfficerListItem(c, $"{c.Name}, {EmpireOfficers.TemperamentName(c.Temperament)}",
-                                                                      $"{EmpireOfficers.CadetRankName(c.Level)} - {OfficersScreen.StatusOf(c)}"));
+                                                                      $"{EmpireOfficers.CadetRankName(c.Level)} - {OfficersScreen.StatusOf(c)}")
+                                                                      { Face = OfficerPortraits.Of(Player, c.Name) });
             }
         }
 

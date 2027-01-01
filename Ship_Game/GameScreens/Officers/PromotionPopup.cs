@@ -10,8 +10,9 @@ using Rectangle = SDGraphics.Rectangle;
 namespace Ship_Game
 {
     // a small popup for a cadet of the player promoted to admiral, opened by a click on its notification, never by
-    // itself; the game waits while it is open. The portrait (a placeholder until stage 7), "<old rank> <name> is
-    // promoted to <new rank>", who it trained under, its traits and its temperament; OK, or View in Officers screen.
+    // itself; the game waits while it is open. The officer's face (a placeholder when the name has no picture),
+    // "<old rank> <name> is promoted to <new rank>", who it trained under, its traits and its temperament; OK, or View
+    // in Officers screen.
     // Its lines are made once as it opens
     public sealed class PromotionPopup : GameScreen
     {
@@ -81,10 +82,7 @@ namespace Ship_Game
             ScreenManager.FadeBackBufferToBlack(TransitionAlpha * 2 / 3);
             batch.SafeBegin();
             base.Draw(batch, elapsed);
-            batch.DrawRectangle(PortraitRect, new Color(118, 102, 67)); // portraits come in stage 7
-            string portrait = Localizer.Token(GameText.OfficerPortrait);
-            batch.DrawString(Fonts.Arial12, portrait, new Vector2(PortraitRect.CenterX - Fonts.Arial12.TextWidth(portrait) / 2f,
-                                                                  PortraitRect.CenterY - Fonts.Arial12.LineSpacing / 2f), Color.Gray);
+            OfficersScreen.DrawPortrait(batch, PortraitRect, OfficerPortraits.Of(Universe.Player, Admiral.Name));
             var cursor = new Vector2(PortraitRect.Right + 20, PortraitRect.Y);
             for (int i = 0; i < Lines.Count; ++i)
             {
