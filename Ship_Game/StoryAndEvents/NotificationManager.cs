@@ -1283,7 +1283,7 @@ namespace Ship_Game
         {
             GameAudio.AcceptClick();
             if (Screen.UState.P.EnableOfficers)
-                OfficersScreen.OpenPerkPopup(Screen, opener: null, admiral);
+                RankUpPopup.Open(Screen, opener: null, admiral);
         }
 
         // a click on a cadet's promotion opens the promotion popup on the new admiral

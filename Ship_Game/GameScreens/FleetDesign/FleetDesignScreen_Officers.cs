@@ -156,7 +156,7 @@ namespace Ship_Game
                 return false;
             Dragged = null;
             if (row.PerkWaiting && row.BadgeRect.HitTest(pressedAt)) // the gold badge: the rank-up popup
-                OfficersScreen.OpenPerkPopup(Universe, this, row.Admiral);
+                RankUpPopup.Open(Universe, this, row.Admiral);
             else
                 OpenOfficersOn(row.Officer);
             return true;

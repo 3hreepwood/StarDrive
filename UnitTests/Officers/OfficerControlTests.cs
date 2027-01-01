@@ -341,9 +341,9 @@ public class OfficerControlTests : StarDriveTest
             Game.Manager.RemoveScreen(screen);
         }
     }
-    OfficersScreen OpenPopup(Officer admiral)
+    RankUpPopup OpenPopup(Officer admiral)
     {
-        var screen = new OfficersScreen(Universe, opener: null, admiral, perkPopup: true);
+        var screen = new RankUpPopup(Universe, opener: null, admiral);
         Game.Manager.AddScreenAndLoadContent(screen);
         return screen;
     }
@@ -355,7 +355,7 @@ public class OfficerControlTests : StarDriveTest
         Officer admiral = Admirals(1)[0];
         admiral.Perks.Clear();
         EmpireOfficers.UpdateTurn(Player); // asked to choose
-        OfficersScreen screen = OpenPopup(admiral);
+        RankUpPopup screen = OpenPopup(admiral);
         try
         {
             Assert.IsTrue(screen.PerkPopup, "the popup");
@@ -394,7 +394,7 @@ public class OfficerControlTests : StarDriveTest
         Officer admiral = Admirals(1)[0];
         admiral.Perks.Clear();
         EmpireOfficers.UpdateTurn(Player);
-        OfficersScreen screen = OpenPopup(admiral);
+        RankUpPopup screen = OpenPopup(admiral);
         try
         {
             screen.PerkButtons[2].OnClick(screen.PerkButtons[2]);
@@ -418,7 +418,7 @@ public class OfficerControlTests : StarDriveTest
         admiral.Perks.Remove(AdmiralPerks.Of(6, PerkBranch.Command).Id); // both of rank 6 to choose
         AssertEqual(2, AdmiralPerks.PicksAt(6), "setup: two picks at rank 6");
         EmpireOfficers.UpdateTurn(Player);
-        OfficersScreen screen = OpenPopup(admiral);
+        RankUpPopup screen = OpenPopup(admiral);
         try
         {
             screen.PerkButtons[0].OnClick(screen.PerkButtons[0]);
