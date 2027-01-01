@@ -12,7 +12,7 @@ using Vector2 = SDGraphics.Vector2;
 namespace UnitTests.Officers;
 
 /// <summary>
-/// Officers' faces: Officers/Portraits/ShipType/Name.jpg or .png is the game's own texture, from the mod's or the game's
+/// Officers' faces: Textures/Officers/Portraits/ShipType/Name.jpg or .png is the game's own texture, from the mod's or the game's
 /// folder, read once and kept in the game's texture cache; a name without a picture gives none (the placeholder shows).
 /// The fleet screen's officer rows carry their faces, and with Officers on its Fleet Hotkeys buttons show the admirals'.
 /// </summary>
@@ -22,16 +22,17 @@ public class OfficerPortraitTests : UIScaleTestBase
     const string Race = "PortraitTestRace";
 
     // a picture for the name, made for the test from one of the game's own images, removed afterwards
-    static void WithPicture(string shipType, string name, System.Action test)
+    static void WithPicture(string shipType, string name, System.Action test, bool jpg = false)
     {
-        FileInfo picture = ResourceManager.ContentInfo($"Officers/Portraits/{shipType}/{name}.png");
+        FileInfo picture = ResourceManager.ContentInfo($"Textures/Officers/Portraits/{shipType}/{name}.{(jpg ? "jpg" : "png")}");
         Directory.CreateDirectory(picture.DirectoryName!);
-        File.Copy(ResourceManager.ContentInfo("3DParticles/bubble.png").FullName, picture.FullName, overwrite: true);
+        string source = jpg ? "Textures/Encounters/remn3.jpg" : "3DParticles/bubble.png";
+        File.Copy(ResourceManager.ContentInfo(source).FullName, picture.FullName, overwrite: true);
         try { test(); }
         finally
         {
             File.Delete(picture.FullName);
-            if (shipType == Race) // the test's own race: its folder and whatever a failed run left in it
+            if (shipType.StartsWith(Race)) // the test's own races: the folder and whatever a failed run left in it
                 Directory.Delete(picture.DirectoryName!, recursive: true);
             else if (Directory.GetFileSystemEntries(picture.DirectoryName!).Length == 0)
                 Directory.Delete(picture.DirectoryName!);
@@ -45,14 +46,22 @@ public class OfficerPortraitTests : UIScaleTestBase
             string path = $"Officers/Portraits/{Race}/Picard";
             SubTexture face = OfficerPortraits.OwnPicture(Race, "Picard");
             Assert.IsNotNull(face, "the .png of that race and name");
-            Assert.AreSame(face, ResourceManager.ContentTextureOrNull(path), "the game's texture cache's, as any texture");
+            Assert.AreSame(face, ResourceManager.TextureOrNull(path), "the game's Textures lookup's, as any texture");
             Assert.IsTrue(EmpireOfficers.HasPortrait(Race, "Picard"), "the names' check agrees");
-            File.Delete(ResourceManager.ContentInfo(path + ".png").FullName);
-            Assert.AreSame(face, ResourceManager.ContentTextureOrNull(path), "read once and kept, not read again");
+            File.Delete(ResourceManager.ContentInfo("Textures/" + path + ".png").FullName);
+            Assert.AreSame(face, ResourceManager.TextureOrNull(path), "read once and kept, not read again");
             Assert.IsNull(OfficerPortraits.OwnPicture(Race, "Riker"), "no picture for that name");
             Assert.IsNull(OfficerPortraits.OwnPicture("OtherRace", "Picard"), "nor for that name of another race");
             Assert.IsNull(OfficerPortraits.OwnPicture(null, "Picard"), "no race");
         });
+
+    [TestMethod]
+    public void AJpgPictureIsFoundAsAPngIs()
+        => WithPicture(Race + "Jpg", "Janeway", () =>
+        {
+            Assert.IsTrue(EmpireOfficers.HasPortrait(Race + "Jpg", "Janeway"), "the names' check finds the .jpg");
+            Assert.IsNotNull(OfficerPortraits.OwnPicture(Race + "Jpg", "Janeway"), "and its face loads");
+        }, jpg: true);
 
     [TestMethod]
     public void WithoutItsOwnPictureAnOfficerShowsItsRacesLeaderPortraitElseNone()

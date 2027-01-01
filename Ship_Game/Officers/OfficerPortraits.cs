@@ -4,15 +4,15 @@ using Color = Microsoft.Xna.Framework.Color;
 
 namespace Ship_Game.Officers
 {
-    // officers' faces: Officers/Portraits/<ShipType>/<Name>.jpg or .png, the mod's or the game's, loaded and kept by the
-    // game's texture cache as any other texture (ResourceManager.ContentTextureOrNull: the folder's atlas, read once).
+    // officers' faces: Textures/Officers/Portraits/<ShipType>/<Name>.jpg or .png, the mod's or the game's, textures as
+    // any other: ResourceManager.TextureOrNull packs the race's folder into an atlas, reads it once and keeps it.
     // Looking one up checks the files, so the screens look up a face when they build their texts, not each frame
     public static class OfficerPortraits
     {
         // the officer's own picture, null when its name has none
         public static SubTexture OwnPicture(string shipType, string name)
             => shipType.NotEmpty() && name.NotEmpty() && EmpireOfficers.HasPortrait(shipType, name)
-             ? ResourceManager.ContentTextureOrNull($"Officers/Portraits/{shipType}/{name}") : null;
+             ? ResourceManager.TextureOrNull($"Officers/Portraits/{shipType}/{name}") : null;
 
         // the officer's face: its own picture, else its race's leader portrait (the one the diplomacy screen shows);
         // null, for the empty box, when that is missing too

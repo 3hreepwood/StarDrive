@@ -858,19 +858,6 @@ namespace Ship_Game
             return loaded;
         }
 
-        // as TextureOrNull, for a texture in a content folder other than Textures, by its path such as
-        // "Officers/Portraits/fed/Picard": the mod's or the game's, from its folder's atlas, kept (or that there is none)
-        // in the same cache, under "Content/" so apart from the Textures names
-        public static SubTexture ContentTextureOrNull(string contentPath)
-        {
-            string key = "Content/" + contentPath;
-            if (Textures.TryGetValue(key, out SubTexture loaded))
-                return loaded;
-            loaded = RootContent.LoadSubTexture(contentPath);
-            Textures[key] = loaded; // save even if null
-            return loaded;
-        }
-
         // a module icon's sideways (_90) or rear (_180) art, null where it has none; the names are built once per icon
         public static SubTexture OrientedModuleTexture(string iconPath, bool rear)
         {
