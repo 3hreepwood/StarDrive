@@ -924,6 +924,7 @@
     <Compile Include="Ship_Game\Officers\AdmiralRanks.cs" />
     <Compile Include="Ship_Game\Officers\Cadets.cs" />
     <Compile Include="Ship_Game\Officers\EmpireOfficers.Cadets.cs" />
+    <Compile Include="Ship_Game\Officers\EmpireOfficers.Nicknames.cs" />
     <Compile Include="Ship_Game\Officers\EmpireOfficers.cs" />
     <Compile Include="Ship_Game\Officers\Officer.cs" />
     <Compile Include="Ship_Game\Officers\OfficerDescription.cs" />

@@ -135,6 +135,13 @@ public class GamePlayGlobals
     [StarData] public int AdmiralSwapCooldownTurns = 10;
     // an admiral whose flagship is destroyed or captured is away this many turns before taking a fleet again
     [StarData] public int AdmiralLostTurns = 20;
+    // a big win earns an admiral a nickname from the system: the enemy lost at least NicknameWinRatio times the
+    // strength we lost (an attack), or we won while the enemy had NicknameOutnumberedRatio times our strength, or won
+    // defending a system with our planet; a win is the enemy losing more than we did, and at least NicknameMinLoss of
+    // our strength at the battle's start, so a skirmish earns nothing
+    [StarData] public float NicknameWinRatio = 2f;
+    [StarData] public float NicknameOutnumberedRatio = 1.5f;
+    [StarData] public float NicknameMinLoss = 0.25f;
     // an admiral whose flagship a major empire captures is its prisoner this many turns, unless it escapes first (this
     // chance a turn) or the captor is defeated or merged; pirates, the Remnant and rebels take no prisoners
     [StarData] public int PrisonerTurns = 50;

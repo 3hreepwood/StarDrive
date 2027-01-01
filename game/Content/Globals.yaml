@@ -77,6 +77,9 @@ Globals:
   AdmiralSwapRankGap: 1 # a free admiral takes a fleet from one at least this many ranks lower
   AdmiralSwapCooldownTurns: 10 # turns an admiral leads a fleet before a better one can take it over
   AdmiralLostTurns: 20 # turns an admiral is away after its flagship is destroyed or captured
+  NicknameWinRatio: 2 # a nickname for a win where the enemy lost this many times the strength we lost
+  NicknameOutnumberedRatio: 1.5 # or for a win while the enemy had this many times our strength
+  NicknameMinLoss: 0.25 # a win counts only when the enemy lost at least this share of our strength at the start
   PrisonerTurns: 50 # turns an admiral whose flagship a major empire captured is its prisoner (pirates, the Remnant and rebels take none)
   PrisonerEscapeChance: 0.02 # the chance a turn that a prisoner escapes home
   TraitStrength: 0.25 # a cadet learns its admiral's perks as traits, working once promoted at this share of the perk

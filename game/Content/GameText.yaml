@@ -23909,6 +23909,62 @@ CadetsLearnedTraitNotify:
  SPA: "Los cadetes {0} aprendieron {1} del almirante {2} como rasgo; funcionará cuando asciendan."
  UKR: "Кадети {0} перейняли вміння «{1}» в адмірала {2}; воно запрацює після підвищення."
  PTB: "Os cadetes {0} aprenderam {1} com o almirante {2} como traço; funcionará após a promoção."
+NicknameLion:
+ Id: 5629
+ ENG: "the Lion of {0}"
+ RUS: "Лев {0}"
+ SPA: "el León de {0}"
+ UKR: "Лев {0}"
+ PTB: "o Leão de {0}"
+NicknameHammer:
+ Id: 5630
+ ENG: "the Hammer of {0}"
+ RUS: "Молот {0}"
+ SPA: "el Martillo de {0}"
+ UKR: "Молот {0}"
+ PTB: "o Martelo de {0}"
+NicknameBlade:
+ Id: 5631
+ ENG: "the Blade of {0}"
+ RUS: "Клинок {0}"
+ SPA: "la Espada de {0}"
+ UKR: "Клинок {0}"
+ PTB: "a Lâmina de {0}"
+NicknameShield:
+ Id: 5632
+ ENG: "the Shield of {0}"
+ RUS: "Щит {0}"
+ SPA: "el Escudo de {0}"
+ UKR: "Щит {0}"
+ PTB: "o Escudo de {0}"
+NicknameWall:
+ Id: 5633
+ ENG: "the Wall of {0}"
+ RUS: "Стена {0}"
+ SPA: "el Muro de {0}"
+ UKR: "Стіна {0}"
+ PTB: "a Muralha de {0}"
+NicknameBulwark:
+ Id: 5634
+ ENG: "the Bulwark of {0}"
+ RUS: "Оплот {0}"
+ SPA: "el Baluarte de {0}"
+ UKR: "Оплот {0}"
+ PTB: "o Baluarte de {0}"
+NicknameGhost:
+ Id: 5635
+ ENG: "the Ghost of {0}"
+ RUS: "Призрак {0}"
+ SPA: "el Fantasma de {0}"
+ UKR: "Привид {0}"
+ PTB: "o Fantasma de {0}"
+AdmiralNicknameNotify:
+ Id: 5636
+ ENG: "After the battle, the crews of {2} call Admiral {0} {1}."
+ RUS: "После битвы экипажи {2} называют адмирала {0} «{1}»."
+ SPA: "Tras la batalla, las tripulaciones de {2} llaman al almirante {0} {1}."
+ UKR: "Після битви екіпажі {2} називають адмірала {0} «{1}»."
+ PTB: "Após a batalha, as tripulações de {2} chamam o almirante {0} de {1}."
 PerkTargetLock:
  Id: 5430
  ENG: "Target Lock"

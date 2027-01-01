@@ -136,7 +136,7 @@ namespace Ship_Game.Officers
             admiral.HeldBy = captor;
             ++admiral.TimesCaptured; // its record
             Note(fleet.Owner, $"{fleet.Name}: flagship {flagship.Name} captured -> {admiral.Name} prisoner of the {captor.data.Traits.Plural} {turns} turns, back at {admiral.AwayUntil:0.0}", admiral);
-            Notify(fleet.Owner, fleet, string.Format(Localizer.Token(GameText.AdmiralCapturedNotify), fleet.Name, flagship.Name, admiral.Name,
+            Notify(fleet.Owner, fleet, string.Format(Localizer.Token(GameText.AdmiralCapturedNotify), fleet.Name, flagship.Name, admiral.FullName,
                                                      captor.data.Traits.Plural, turns), flagshipLost: true);
             Release(fleet, why: null, evenLocked: true);
         }
@@ -199,7 +199,7 @@ namespace Ship_Game.Officers
         public static void Boarded(Fleet fleet, Ship flagship)
         {
             Note(fleet.Owner, $"{fleet.Admiral.Name}: flagship of {fleet.Name} changed to {flagship.Name}", fleet.Admiral);
-            Notify(fleet.Owner, fleet, string.Format(Localizer.Token(GameText.AdmiralBoardsNotify), fleet.Admiral.Name, fleet.Name, flagship.Name));
+            Notify(fleet.Owner, fleet, string.Format(Localizer.Token(GameText.AdmiralBoardsNotify), fleet.Admiral.FullName, fleet.Name, flagship.Name));
         }
 
         // the turns before another admiral can take the fleet from this one, 0 when it can now
@@ -345,7 +345,7 @@ namespace Ship_Game.Officers
             if (log)
             {
                 Note(fleet.Owner, $"{admiral.Name} takes {fleet.Name}{from} (flagship {fleet.CommandShip?.Name ?? "none yet"})", admiral, before);
-                Notify(fleet.Owner, fleet, string.Format(Localizer.Token(GameText.AdmiralTakesFleetNotify), admiral.Name, admiral.Rank, fleet.Name));
+                Notify(fleet.Owner, fleet, string.Format(Localizer.Token(GameText.AdmiralTakesFleetNotify), admiral.FullName, admiral.Rank, fleet.Name));
             }
             if (fleet.CommandShip is { Active: true } flagship && flagship.Fleet == fleet && !flagship.IsDeadOrDying)
                 fleet.AdmiralShip = flagship; // aboard at once; a dying flagship is not boarded
@@ -469,7 +469,7 @@ namespace Ship_Game.Officers
                     int picks = AdmiralPerks.PicksAt(rank) - AdmiralPerks.TakenAt(admiral, rank);
                     Note(empire, $"{admiral.Name} can choose {picks} rank {rank} perk{(picks > 1 ? "s" : "")} (auto in {turns} turns)", admiral);
                     GameText text = picks > 1 ? GameText.AdmiralPerkChoiceTwoNotify : GameText.AdmiralPerkChoiceNotify;
-                    Notify(empire, fleet, string.Format(Localizer.Token(text), admiral.Name, rank, turns) + " " + Localizer.Token(GameText.OfficerPerksReach),
+                    Notify(empire, fleet, string.Format(Localizer.Token(text), admiral.FullName, rank, turns) + " " + Localizer.Token(GameText.OfficerPerksReach),
                            openOfficersOn: admiral); // a click opens the Officers screen on the admiral, to choose
                     return;
                 }
@@ -511,7 +511,7 @@ namespace Ship_Game.Officers
             if (AdmiralPerks.NextChoiceRank(admiral) != rank)
                 admiral.PerkChoiceSince = 0f; // the rank's choice is made; the second pick of a rank with two keeps its timer
             Note(empire, $"{admiral.Name} takes {perk.Id} ({perk.Branch}, rank {rank}){(auto ? ", picked for them" : "")}", admiral);
-            Notify(empire, fleet, string.Format(Localizer.Token(GameText.AdmiralPerkTakenNotify), admiral.Name, perk.Name, perk.Description));
+            Notify(empire, fleet, string.Format(Localizer.Token(GameText.AdmiralPerkTakenNotify), admiral.FullName, perk.Name, perk.Description));
             TeachCadets(empire, admiral, perk, fleet);
             return true;
         }
@@ -543,7 +543,7 @@ namespace Ship_Game.Officers
             {
                 RefreshBonus(fleet);
                 Note(fleet.Owner, $"{admiral.Name} of {fleet.Name} reaches rank {admiral.Rank}", admiral);
-                Notify(fleet.Owner, fleet, string.Format(Localizer.Token(GameText.AdmiralPromotedNotify), admiral.Name, fleet.Name, admiral.Rank),
+                Notify(fleet.Owner, fleet, string.Format(Localizer.Token(GameText.AdmiralPromotedNotify), admiral.FullName, fleet.Name, admiral.Rank),
                        openOfficersOn: admiral); // a click opens the rank-up popup on the admiral
                 FleetChanged(fleet.Owner); // the new rank's perk choice, on the next sim step
             }
@@ -706,7 +706,7 @@ namespace Ship_Game.Officers
                     if (from.Admiral is { Locked: false } admiral && target.OfficerImportance >= from.OfficerImportance * (1f + margin))
                     {
                         Note(target.Owner, $"{admiral.Name} leaves {from.Name} for the more important {target.Name}", admiral);
-                        Notify(target.Owner, target, string.Format(Localizer.Token(GameText.AdmiralMovesNotify), admiral.Name, from.Name, target.Name));
+                        Notify(target.Owner, target, string.Format(Localizer.Token(GameText.AdmiralMovesNotify), admiral.FullName, from.Name, target.Name));
                         Unseat(from);
                         Seat(target, admiral, starDate, log: false);
                         break;

@@ -161,6 +161,9 @@ namespace Ship_Game.Fleets
         // how long the fleet has been in its current battle; its admiral gains experience when it leaves one
         float BattleSeconds;
         const float BattleSecondsForXp = 10f;
+        // the battle measured once as it starts and once as it ends, for the admiral's nickname: our and the enemy's
+        // strength at the start, and the full strength of the enemy ships our ships destroyed in it
+        float BattleOurStart, BattleEnemyStart, BattleEnemyLost;
 
         public bool HasPatrolPlan => Patrol != null;
 
@@ -3384,6 +3387,8 @@ namespace Ship_Game.Fleets
 
             if (inBattle)
             {
+                if (BattleSeconds <= 0f)
+                    BattleStarted();
                 BattleSeconds += timeStep.FixedTime;
                 FlanksFought |= fought;
                 return;
@@ -3391,7 +3396,15 @@ namespace Ship_Game.Fleets
             if (BattleSeconds >= BattleSecondsForXp)
             {
                 if (Admiral != null)
-                    Officers.EmpireOfficers.FleetLeftBattle(this, BattleSystemHasOurPlanet());
+                {
+                    bool defended = BattleSystemHasOurPlanet();
+                    Officers.EmpireOfficers.FleetLeftBattle(this, defended);
+                    float ourNow = 0f;
+                    foreach (Ship s in Ships)
+                        ourNow += s?.GetStrength() ?? 0f;
+                    Officers.EmpireOfficers.JudgeBattle(this, new Officers.BattleResult(
+                        BattleOurStart, BattleEnemyStart, BattleEnemyLost, (BattleOurStart - ourNow).LowerBound(0f), defended, BattleSystem()));
+                }
                 if (CadetFlanks != 0)
                     Officers.EmpireOfficers.CadetFlanksLeftBattle(this, FlanksFought);
             }
@@ -3399,10 +3412,31 @@ namespace Ship_Game.Fleets
             FlanksFought = 0;
         }
 
+        SolarSystem BattleSystem() => CommandShip?.System ?? (Ships.Count > 0 ? Ships[0]?.System : null);
+
         bool BattleSystemHasOurPlanet()
         {
-            SolarSystem system = CommandShip?.System ?? (Ships.Count > 0 ? Ships[0]?.System : null);
+            SolarSystem system = BattleSystem();
             return system != null && system.PlanetList.Any(p => p.Owner == Owner);
+        }
+
+        // a battle begins: our strength and that of the enemies our ships see, once; the enemy's losses from here on
+        void BattleStarted()
+        {
+            BattleEnemyLost = 0f;
+            float ours = 0f, theirs = 0f;
+            var enemies = new HashSet<Ship>();
+            foreach (Ship ship in Ships)
+            {
+                if (ship == null)
+                    continue;
+                ours += ship.GetStrength();
+                foreach (Ship enemy in ship.AI.PotentialTargets)
+                    if (enemy != null && enemies.Add(enemy))
+                        theirs += enemy.GetStrength();
+            }
+            BattleOurStart = ours;
+            BattleEnemyStart = theirs;
         }
 
         public void Update(FixedSimTime timeStep)
@@ -3478,6 +3512,8 @@ namespace Ship_Game.Fleets
                 officerXp += ship.OfficerXpEarned;
                 officerKills += ship.OfficerKillsEarned;
                 ship.OfficerKillsEarned = 0;
+                BattleEnemyLost += ship.OfficerKillStrength;
+                ship.OfficerKillStrength = 0f;
                 if (CadetFlanks != 0)
                 {
                     flankXp[(int)ship.OfficerFlank] += ship.OfficerXpEarned;

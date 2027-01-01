@@ -326,6 +326,11 @@ namespace Ship_Game
 
         internal static string RankName(int rank) => EmpireOfficers.RankName(rank); // from the rank file
 
+        // "Jones, Bold", or with a nickname "Jones, the Lion of Vega (Bold)"
+        internal static string NameLine(Officer a)
+            => a.Nickname is { } nickname ? $"{a.Name}, {nickname} ({EmpireOfficers.TemperamentName(a.Temperament)})"
+                                          : $"{a.Name}, {EmpireOfficers.TemperamentName(a.Temperament)}";
+
         float DescriptionWidth => Details.Right - 15 - XpBarRect.X;
 
         // the Traits column, right of the command lines: each trait on a line, cut with "..." to fit
@@ -386,7 +391,7 @@ namespace Ship_Game
             }
 
             float now = Universe.UState.StarDate;
-            NameText = $"{a.Name}, {EmpireOfficers.TemperamentName(a.Temperament)}";
+            NameText = NameLine(a);
             Stars = a.Rank;
             var key = OfficerDescription.Key(a);
             if (DescFor != a || !DescKey.Equals(key))

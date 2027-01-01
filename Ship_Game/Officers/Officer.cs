@@ -70,6 +70,17 @@ namespace Ship_Game.Officers
         [StarData] public int FlagshipsLost;  // flagships destroyed, captured or turned derelict under it
         [StarData] public int TimesCaptured;  // times a major empire took it prisoner
 
+        // its nickname, earned by a big win: the title's text id (a pattern such as "the Lion of {0}") and the system it
+        // was won in, shown in the current language; the score is the enemy strength that win destroyed, and only a
+        // bigger win replaces it. Saved by name, none in a save from before
+        [StarData] public int NicknameText;
+        [StarData] public string NicknameSystem;
+        [StarData] public float NicknameScore;
+
+        public string Nickname => NicknameText != 0 && NicknameSystem.NotEmpty() ? string.Format(Localizer.Token(NicknameText), NicknameSystem) : null;
+        // "Jones, the Lion of Vega", or its name alone
+        public string FullName => Nickname is { } nickname ? $"{Name}, {nickname}" : Name;
+
         // the traits it learned as a cadet from the admirals it served under, oldest first; they work once it is an admiral
         [StarData] public Array<Trait> Traits = new();
 
@@ -107,17 +118,21 @@ namespace Ship_Game.Officers
 
         public override string ToString() => $"Admiral {Name} rank {Rank}";
 
-        // "Adm. Name (rank N)" under the ring of the ship it is aboard; made again only when the rank changes, not each frame
+        // "Adm. Name, nickname (rank N)" under the ring of the ship it is aboard; made again only when the rank or the
+        // nickname changes, not each frame
         string LabelText;
-        int LabelRank;
+        int LabelRank, LabelNickname;
+        string LabelSystem;
         public string Label
         {
             get
             {
-                if (LabelText == null || LabelRank != Rank)
+                if (LabelText == null || LabelRank != Rank || LabelNickname != NicknameText || LabelSystem != NicknameSystem)
                 {
                     LabelRank = Rank;
-                    LabelText = string.Format(Localizer.Token(GameText.AdmiralLabel), Name, Rank);
+                    LabelNickname = NicknameText;
+                    LabelSystem = NicknameSystem;
+                    LabelText = string.Format(Localizer.Token(GameText.AdmiralLabel), FullName, Rank);
                 }
                 return LabelText;
             }

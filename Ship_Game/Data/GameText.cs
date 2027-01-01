@@ -6570,6 +6570,22 @@ namespace Ship_Game
         CadetLearnedTraitNotify = 5627,
         /// <summary>Cadets {0} learned {1} from Admiral {2} as a trait; it works once they are promoted.</summary>
         CadetsLearnedTraitNotify = 5628,
+        /// <summary>the Lion of {0}</summary>
+        NicknameLion = 5629,
+        /// <summary>the Hammer of {0}</summary>
+        NicknameHammer = 5630,
+        /// <summary>the Blade of {0}</summary>
+        NicknameBlade = 5631,
+        /// <summary>the Shield of {0}</summary>
+        NicknameShield = 5632,
+        /// <summary>the Wall of {0}</summary>
+        NicknameWall = 5633,
+        /// <summary>the Bulwark of {0}</summary>
+        NicknameBulwark = 5634,
+        /// <summary>the Ghost of {0}</summary>
+        NicknameGhost = 5635,
+        /// <summary>After the battle, the crews of {2} call Admiral {0} {1}.</summary>
+        AdmiralNicknameNotify = 5636,
         /// <summary>Target Lock</summary>
         PerkTargetLock = 5430,
         /// <summary>The fleet's weapons aim better: 25% less aiming error.</summary>

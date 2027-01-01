@@ -114,7 +114,7 @@ namespace Ship_Game
                 foreach (Officer a in all)
                 {
                     string status = RowStatus(a, now, out bool away);
-                    OfficerList.List.AddItem(new FleetOfficerListItem(a, $"{a.Name}, {EmpireOfficers.TemperamentName(a.Temperament)}",
+                    OfficerList.List.AddItem(new FleetOfficerListItem(a, OfficersScreen.NameLine(a),
                                                                       $"{OfficersScreen.RankName(a.Rank)} - {status}", away));
                 }
             }
