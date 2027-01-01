@@ -182,6 +182,50 @@ public class OfficerPrisonerTradeTests : StarDriveTest
         AssertReturned(held, $"the admiral it held went back with {offer}");
     }
 
+    // the AI's treaty offer to another AI swaps the admiral it holds for its own the other holds
+    void AssertTheAIsOfferAsksForItsAdmiral(string offer, System.Func<bool> signed, params TreatyType[] before)
+    {
+        Officer ours = Prisoner(Enemy, ThirdMajor);
+        Officer theirs = Prisoner(ThirdMajor, Enemy); // what pays for the ask
+        Relationship enemyToThird = Enemy.GetRelations(ThirdMajor), thirdToEnemy = ThirdMajor.GetRelations(Enemy);
+        enemyToThird.AtWar = thirdToEnemy.AtWar = false;
+        enemyToThird.TurnsKnown = thirdToEnemy.TurnsKnown = 1000;
+        enemyToThird.turnsSinceLastContact = thirdToEnemy.turnsSinceLastContact = 1000;
+        enemyToThird.Trust = thirdToEnemy.Trust = 100;
+        enemyToThird.TrustUsed = thirdToEnemy.TrustUsed = 0;
+        foreach (TreatyType treaty in before)
+            Enemy.SignTreatyWith(ThirdMajor, treaty);
+
+        typeof(Relationship).GetMethod(offer, BindingFlags.Instance | BindingFlags.NonPublic)!.Invoke(enemyToThird, new object[] { Enemy });
+        Assert.IsTrue(signed(), $"setup: the AI's {offer} was accepted");
+        AssertReturned(ours, $"its admiral came back with {offer}");
+        AssertReturned(theirs, "and the one it held went home");
+    }
+
+    [TestMethod]
+    public void WithNothingToPayForItATreatyOfferDoesNotAskButPeaceAlwaysDoes()
+    {
+        Officer ours = Prisoner(Enemy, ThirdMajor);
+        var theyGive = new Offer();
+        EmpireOfficers.AskForPrisoners(theyGive, new Offer { NAPact = true }, Enemy, ThirdMajor, peace: false);
+        AssertEqual(0, theyGive.PrisonersOffered.Count, "a treaty offer is not burdened with an ask it does not pay for");
+        EmpireOfficers.AskForPrisoners(theyGive, new Offer { PeaceTreaty = true }, Enemy, ThirdMajor, peace: true);
+        CollectionAssert.AreEqual(new[] { ours }, theyGive.PrisonersOffered.ToArray(), "a peace offer asks for them");
+    }
+
+    [TestMethod]
+    public void AnAIPactOfferAsksBackItsOwnAdmirals()
+        => AssertTheAIsOfferAsksForItsAdmiral("OfferNonAggression", () => Enemy.IsNAPactWith(ThirdMajor));
+
+    [TestMethod]
+    public void AnAITradeTreatyOfferAsksBackItsOwnAdmirals()
+        => AssertTheAIsOfferAsksForItsAdmiral("OfferTrade", () => Enemy.IsTradeTreaty(ThirdMajor), TreatyType.NonAggression);
+
+    [TestMethod]
+    public void AnAIOpenBordersOfferAsksBackItsOwnAdmirals()
+        => AssertTheAIsOfferAsksForItsAdmiral("OfferOpenBorders", () => Enemy.IsOpenBordersTreaty(ThirdMajor),
+                                              TreatyType.NonAggression, TreatyType.Trade);
+
     [TestMethod]
     public void AnAIPactOfferCarriesThePrisonersItHoldsAsASweetener()
         => AssertTheAIsOfferCarriesItsPrisoner("OfferNonAggression", () => Enemy.IsNAPactWith(ThirdMajor));

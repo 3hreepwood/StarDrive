@@ -61,6 +61,24 @@ namespace Ship_Game.Officers
                 offer.PrisonersOffered.AddUniqueRef(prisoner);
         }
 
+        // the AI's own offer asks back its admirals the other empire holds (theyGive): always with peace, which sends them
+        // home anyway; with a treaty only as far as the prisoners it returns in the offer (weGive) pay for them, so asking
+        // never costs it the treaty
+        public static void AskForPrisoners(Offer theyGive, Offer weGive, Empire us, Empire them, bool peace)
+        {
+            if (!us.Universe.P.EnableOfficers)
+                return;
+            float budget = peace ? float.MaxValue : PrisonerValues(us, them, weGive.PrisonersOffered, toOwner: true).Sum();
+            foreach (Officer ours in PrisonersHeld(captor: them, owner: us))
+            {
+                float cost = PrisonerValue(ours, toOwner: false);
+                if (cost > budget)
+                    continue;
+                budget -= cost;
+                theyGive.PrisonersOffered.AddUniqueRef(ours);
+            }
+        }
+
         // a deal was accepted: the captor gives these prisoners back to their own empire, on the sim thread
         public static void HandOver(Empire captor, Empire owner, Array<Officer> offered)
         {
