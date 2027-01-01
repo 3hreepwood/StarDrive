@@ -1,4 +1,5 @@
 ﻿using System;
+using System.Collections.Generic;
 using Microsoft.Xna.Framework.Graphics;
 using Color = Microsoft.Xna.Framework.Color;
 using SDGraphics;
@@ -17,6 +18,7 @@ public class FleetButtonsList : UIList
     readonly UniverseScreen Us;
     readonly Empire Player;
     readonly Array<FleetButton> Buttons = new();
+    internal IReadOnlyList<FleetButton> FleetButtons => Buttons;
 
     public FleetButtonsList(RectF rect, GameScreen parent, UniverseScreen us,
                             Action<FleetButton> onClick,
@@ -30,6 +32,7 @@ public class FleetButtonsList : UIList
         IsFleetDesigner = parent is FleetDesignScreen;
 
         Vector2 buttonSize = new(52, 48);
+        Func<bool> showsAdmirals = parent is FleetDesignScreen fleetScreen ? () => fleetScreen.OfficersMode : null;
         for (int key = Empire.FirstFleetKey; key <= Empire.LastFleetKey; ++key)
         {
             FleetButton b = new(us, key, buttonSize)
@@ -37,7 +40,8 @@ public class FleetButtonsList : UIList
                 FleetDesigner = IsFleetDesigner,
                 OnClick = onClick,
                 OnHotKey = onHotKey,
-                IsSelected = isSelected
+                IsSelected = isSelected,
+                ShowsAdmirals = showsAdmirals,
             };
             b.Visible = ShowsFleet(b);
             Buttons.Add(b);
