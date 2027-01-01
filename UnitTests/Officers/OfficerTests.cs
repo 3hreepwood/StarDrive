@@ -317,7 +317,7 @@ public class OfficerTests : StarDriveTest
             held.Traits.Add(new Trait { PerkId = "FocusedFire", From = "Picard" }); // a trait it learned before
             held.AddRecord("1000.9  a cadet in the pool");
             held.Held = true;
-            typeof(EmpireOfficers).GetField("CadetProgress", BindingFlags.Instance | BindingFlags.NonPublic)!.SetValue(Player.Officers, 0.5f);
+            Player.Officers.CadetProgress = 0.5f;
         }
 
         SavedGame save = Universe.Save("UnitTest.Officers", throwOnError: true);
@@ -365,7 +365,7 @@ public class OfficerTests : StarDriveTest
         AssertEqual(Temperament.Cautious, cadet.Temperament);
         Assert.IsTrue(player.Officers.Cadets[1].InPool, "and the other in the pool");
         CollectionAssert.AreEqual(new[] { "1000.9  a cadet in the pool" }, player.Officers.Cadets[1].RecordCopy(), "with its record");
-        AssertEqual(0.5f, (float)typeof(EmpireOfficers).GetField("CadetProgress", BindingFlags.Instance | BindingFlags.NonPublic)!.GetValue(player.Officers),
+        AssertEqual(0.5f, player.Officers.CadetProgress,
                     "the training's progress is saved");
         CollectionAssert.AreEqual(new[] { "1000.8  its service record" }, player.Officers.All[1].RecordCopy(), "its service record is saved");
         Assert.IsTrue(after.Admiral.RecordCopy().Any(line => line.Contains($"takes {after.Name}")), "and the first admiral's");

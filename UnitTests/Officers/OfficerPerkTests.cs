@@ -458,21 +458,20 @@ public class OfficerPerkTests : StarDriveTest
     [TestMethod]
     public void TheTwoPickRanksAreCountedFromTheEndOfAModsRankFile()
     {
-        FieldInfo file = typeof(ResourceManager).GetField("AdmiralRankFile", BindingFlags.Static | BindingFlags.NonPublic)!;
-        object was = file.GetValue(null);
+        var was = ResourceManager.AdmiralRankFile;
         try
         {
-            file.SetValue(null, new AdmiralRankFile
+            ResourceManager.AdmiralRankFile = new AdmiralRankFile
             {
                 Ranks = new[] { new AdmiralRank { NameId = 5478 }, new AdmiralRank { NameId = 5479, Xp = 10f },
                                 new AdmiralRank { NameId = 5480, Xp = 20f }, new AdmiralRank { NameId = 5481, Xp = 30f } },
-            });
+            };
             CollectionAssert.AreEqual(new[] { 1, 2, 2, 2 }, new[] { 1, 2, 3, 4 }.Select(AdmiralPerks.PicksAt).ToArray(),
                                       "four ranks: two picks at ranks 2 to 4");
         }
         finally
         {
-            file.SetValue(null, was);
+            ResourceManager.AdmiralRankFile = was;
         }
     }
 

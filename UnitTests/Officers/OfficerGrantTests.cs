@@ -122,7 +122,7 @@ public class OfficerGrantTests : StarDriveTest
         Cadet cadet = Player.Officers.Cadets[^1];
         AssertEqual(theirs, cadet.Race);
         EmpireOfficers.AddCadetXp(Player, cadet, EmpireOfficers.PromotionXp);
-        typeof(EmpireOfficers).GetMethod("PromoteCadets", BindingFlags.Instance | BindingFlags.NonPublic)!.Invoke(Player.Officers, new object[] { Player });
+        Player.Officers.PromoteCadets(Player);
         Officer admiral = Player.Officers.All.FirstOrDefault(o => o.Name == "Saavik");
         Assert.IsNotNull(admiral, "setup: promoted");
         AssertEqual(theirs, admiral.Race, "still of its race as an admiral: its portraits stay");

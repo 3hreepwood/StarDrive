@@ -325,7 +325,7 @@ public class OfficerCadetTests : StarDriveTest
         Assert.IsTrue(Player.Officers.Cadets.ContainsRef(cadet), "no room: it waits as a cadet");
 
         Player.Officers.All.RemoveAt(0);
-        typeof(EmpireOfficers).GetMethod("PromoteCadets", BindingFlags.Instance | BindingFlags.NonPublic)!.Invoke(Player.Officers, new object[] { Player });
+        Player.Officers.PromoteCadets(Player);
         Assert.IsFalse(Player.Officers.Cadets.ContainsRef(cadet), "room: promoted (each turn)");
         Officer admiral = Player.Officers.All.First(o => o.Name == cadet.Name);
         AssertEqual(1, admiral.Rank, "a rank 1 admiral");
@@ -383,15 +383,14 @@ public class OfficerCadetTests : StarDriveTest
     [TestMethod]
     public void AModsOwnCadetRankListSetsTheRanksAndThePromotion()
     {
-        FieldInfo file = typeof(ResourceManager).GetField("CadetRankFile", BindingFlags.Static | BindingFlags.NonPublic)!;
-        object was = file.GetValue(null);
+        var was = ResourceManager.CadetRankFile;
         try
         {
-            file.SetValue(null, new CadetRankFile
+            ResourceManager.CadetRankFile = new CadetRankFile
             {
                 PromotionXp = 50f,
                 Ranks = new[] { new CadetRank { NameId = 5465, Xp = 0f }, new CadetRank { NameId = 5466, Xp = 20f } },
-            });
+            };
             AssertEqual(2, EmpireOfficers.CadetRankCount, "two ranks");
             Cadet cadet = Player.Officers.NewCadet(Player);
             EmpireOfficers.AddCadetXp(Player, cadet, 20f);
@@ -399,18 +398,18 @@ public class OfficerCadetTests : StarDriveTest
             EmpireOfficers.AddCadetXp(Player, cadet, 30f);
             Assert.IsFalse(Player.Officers.Cadets.ContainsRef(cadet), "an admiral at its PromotionXp");
 
-            file.SetValue(null, new CadetRankFile // a promotion below the last rank's experience: the last rank first
+            ResourceManager.CadetRankFile = new CadetRankFile // a promotion below the last rank's experience: the last rank first
             {
                 PromotionXp = 10f,
                 Ranks = new[] { new CadetRank { NameId = 5465, Xp = 0f }, new CadetRank { NameId = 5466, Xp = 20f } },
-            });
+            };
             Cadet early = Player.Officers.NewCadet(Player);
             EmpireOfficers.AddCadetXp(Player, early, 15f);
             Assert.IsTrue(Player.Officers.Cadets.ContainsRef(early), "not an admiral before its last cadet rank");
         }
         finally
         {
-            file.SetValue(null, was);
+            ResourceManager.CadetRankFile = was;
         }
     }
 

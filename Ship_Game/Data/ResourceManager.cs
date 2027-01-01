@@ -79,8 +79,8 @@ namespace Ship_Game
         static Officers.AdmiralPerkFile PerkFile;
         static Officers.OfficerSettings OfficerSettingsFile;
         static Officers.TemperamentFile TemperamentFile;
-        static Officers.CadetRankFile CadetRankFile;
-        static Officers.AdmiralRankFile AdmiralRankFile;
+        internal static Officers.CadetRankFile CadetRankFile;
+        internal static Officers.AdmiralRankFile AdmiralRankFile;
 
         /// <summary>
         /// Holds all metadata about Planets and how to Render them

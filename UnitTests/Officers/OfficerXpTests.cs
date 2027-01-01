@@ -143,15 +143,14 @@ public class OfficerXpTests : StarDriveTest
     [TestMethod]
     public void AModsOwnRankFileSetsTheRankCountTheExperienceAndTheCaps()
     {
-        FieldInfo file = typeof(ResourceManager).GetField("AdmiralRankFile", BindingFlags.Static | BindingFlags.NonPublic)!;
-        object was = file.GetValue(null);
+        var was = ResourceManager.AdmiralRankFile;
         try
         {
-            file.SetValue(null, new AdmiralRankFile
+            ResourceManager.AdmiralRankFile = new AdmiralRankFile
             {
                 Ranks = new[] { new AdmiralRank { NameId = 5478, Xp = 0f }, new AdmiralRank { NameId = 5479, Xp = 10f },
                                 new AdmiralRank { NameId = 5480, Xp = 20f, Cap = 1 } },
-            });
+            };
             AssertEqual(3, EmpireOfficers.MaxRank, "three ranks");
             AssertEqual("Rear Admiral", EmpireOfficers.RankName(3), "named by the file");
             (Fleet first, _, Officer admiral) = LedFleet(new Vector2(0f, 900_000f));
@@ -164,7 +163,7 @@ public class OfficerXpTests : StarDriveTest
         }
         finally
         {
-            file.SetValue(null, was);
+            ResourceManager.AdmiralRankFile = was;
         }
     }
 }

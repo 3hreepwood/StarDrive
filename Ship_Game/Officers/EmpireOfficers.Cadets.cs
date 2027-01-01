@@ -13,7 +13,7 @@ namespace Ship_Game.Officers
     {
         [StarData] public readonly Array<Cadet> Cadets = new();
         // the progress to the next cadet, 1 = one trained; a save from before cadets starts at 0
-        [StarData] float CadetProgress;
+        [StarData] internal float CadetProgress;
 
         // the cadet ranks of the file, Cadet to Captain in the base game; at least one
         static CadetRank[] Ranks => ResourceManager.CadetRanks.Ranks;
@@ -167,7 +167,7 @@ namespace Ship_Game.Officers
         }
 
         // the cadets past their last rank become admirals while the empire has room for more
-        void PromoteCadets(Empire empire)
+        internal void PromoteCadets(Empire empire)
         {
             for (int i = Cadets.Count - 1; i >= 0; --i)
                 if (ReadyForPromotion(Cadets[i]))
