@@ -24021,6 +24021,48 @@ NemesisMetNotify:
  SPA: "El almirante {0} y la flota {2} vuelven a encontrarse con su némesis, el almirante {1}."
  UKR: "Адмірал {0} і флот {2} знову зустрічають свого заклятого ворога, адмірала {1}."
  PTB: "O almirante {0} e a frota {2} reencontram seu nêmesis, o almirante {1}."
+TradePrisoners:
+ Id: 5645
+ ENG: "Prisoners"
+ RUS: "Пленные"
+ SPA: "Prisioneros"
+ UKR: "Полонені"
+ PTB: "Prisioneiros"
+TradePrisonerLine:
+ Id: 5646
+ ENG: "{0} - {1} turns left"
+ RUS: "{0} — осталось ходов: {1}"
+ SPA: "{0} - quedan {1} turnos"
+ UKR: "{0} — залишилось ходів: {1}"
+ PTB: "{0} - faltam {1} turnos"
+OfferWeReturnPrisoners:
+ Id: 5647
+ ENG: "We will return these admirals of yours: "
+ RUS: "Мы вернём вам этих адмиралов: "
+ SPA: "Le devolveremos a estos almirantes suyos: "
+ UKR: "Ми повернемо вам цих адміралів: "
+ PTB: "Devolveremos estes almirantes seus: "
+OfferYouReturnPrisoners:
+ Id: 5648
+ ENG: "You would return these admirals of ours: "
+ RUS: "Вы вернёте нам этих адмиралов: "
+ SPA: "Usted nos devolvería a estos almirantes nuestros: "
+ UKR: "Ви повернете нам цих адміралів: "
+ PTB: "Vocês nos devolveriam estes almirantes nossos: "
+PrisonerReturnedNotify:
+ Id: 5649
+ ENG: "Admiral {0} is back home, returned by the {1}."
+ RUS: "Адмирал {0} снова дома: {1} вернули пленного."
+ SPA: "El almirante {0} está de vuelta en casa, devuelto por los {1}."
+ UKR: "Адмірал {0} знову вдома: {1} повернули полоненого."
+ PTB: "O almirante {0} está de volta, devolvido pelos {1}."
+PrisonerHandedBackNotify:
+ Id: 5650
+ ENG: "We have returned Admiral {0} to the {1}."
+ RUS: "Мы вернули адмирала {0}: {1} получили его обратно."
+ SPA: "Hemos devuelto al almirante {0} a los {1}."
+ UKR: "Ми повернули адмірала {0}: {1} отримали його назад."
+ PTB: "Devolvemos o almirante {0} aos {1}."
 PerkTargetLock:
  Id: 5430
  ENG: "Target Lock"

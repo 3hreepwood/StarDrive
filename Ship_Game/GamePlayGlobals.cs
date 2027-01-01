@@ -153,6 +153,10 @@ public class GamePlayGlobals
     // chance a turn) or the captor is defeated or merged; pirates, the Remnant and rebels take no prisoners
     [StarData] public int PrisonerTurns = 50;
     [StarData] public float PrisonerEscapeChance = 0.02f;
+    [StarData] public float PrisonerTradeValue = 5f; // a prisoner's worth in a trade, small so they are easy to exchange
+    [StarData] public float PrisonerTradeValuePerRank = 2f; // and this much more per rank
+    [StarData] public float PrisonerOwnValueMultiplier = 1.5f; // getting one's own admiral back is worth this much more
+    [StarData] public float PrisonerGiftTrustCap = 3f; // the most trust a prisoner returned in a trade earns, as a gift
     // a cadet serving on a flank of a fleet learns each perk its admiral picks as a trait, which works once it is
     // promoted, at this share of the perk (0.25 = 25%); at most MaxTraits, a new one replacing the oldest
     [StarData] public float TraitStrength = 0.25f;

@@ -14,8 +14,15 @@ namespace Ship_Game.GameScreens.DiplomacyScreen
         public bool Selected;
         readonly Graphics.Font Font = Fonts.Arial12Bold;
         UILabel Text;
+        // a prisoner's row: its face, "Name, Temperament" and under it its rank and the turns left
+        public readonly Officers.Officer Prisoner;
+        readonly SubTexture Face;
+        readonly string SubLine;
+        const int FaceSide = 30;
 
-        public override int ItemHeight => Font.LineSpacing + 2;
+        public string Title => Words.Text;
+
+        public override int ItemHeight => Prisoner != null ? FaceSide + 4 : Font.LineSpacing + 2;
 
         public ItemToOffer(in LocalizedText words)
         {
@@ -33,6 +40,15 @@ namespace Ship_Game.GameScreens.DiplomacyScreen
             Initialize(words, isHeader);
         }
 
+        public ItemToOffer(Officers.Officer prisoner, string title, string subLine, SubTexture face)
+        {
+            Initialize(title, false);
+            Response = "Prisoner";
+            Prisoner = prisoner;
+            SubLine = subLine;
+            Face = face;
+        }
+
         void Initialize(in LocalizedText words, bool isHeader)
         {
             Words = words;
@@ -43,7 +59,7 @@ namespace Ship_Game.GameScreens.DiplomacyScreen
 
         public override void PerformLayout()
         {
-            Text.Rect = Rect;
+            Text.Rect = Prisoner != null ? new RectF(X + FaceSide + 8, Y + 1, Width - FaceSide - 8, Font.LineSpacing) : Rect;
             base.PerformLayout();
         }
 
@@ -67,6 +83,11 @@ namespace Ship_Game.GameScreens.DiplomacyScreen
                        : Hovered ? Color.LightYellow
                        : Color.White.Alpha(0.8f);
             Text.Draw(batch, elapsed);
+            if (Prisoner != null)
+            {
+                Officers.OfficerPortraits.DrawHead(batch, Face, new RectF(X + 2, Y + 2, FaceSide, FaceSide));
+                batch.DrawString(Fonts.Arial12, SubLine, new Vector2(X + FaceSide + 8, Y + Font.LineSpacing + 1), Text.Color);
+            }
         }
 
         Vector2 TipPos => X < (UI.UIScale.ScreenSize.X*0.25f)

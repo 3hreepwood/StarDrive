@@ -6602,6 +6602,18 @@ namespace Ship_Game
         EnemyAdmiralNemesis = 5643,
         /// <summary>Admiral {0} and the fleet {2} meet their nemesis, Admiral {1}, again.</summary>
         NemesisMetNotify = 5644,
+        /// <summary>Prisoners</summary>
+        TradePrisoners = 5645,
+        /// <summary>{0} - {1} turns left</summary>
+        TradePrisonerLine = 5646,
+        /// <summary>We will return these admirals of yours: </summary>
+        OfferWeReturnPrisoners = 5647,
+        /// <summary>You would return these admirals of ours: </summary>
+        OfferYouReturnPrisoners = 5648,
+        /// <summary>Admiral {0} is back home, returned by the {1}.</summary>
+        PrisonerReturnedNotify = 5649,
+        /// <summary>We have returned Admiral {0} to the {1}.</summary>
+        PrisonerHandedBackNotify = 5650,
         /// <summary>Target Lock</summary>
         PerkTargetLock = 5430,
         /// <summary>The fleet's weapons aim better: 25% less aiming error.</summary>

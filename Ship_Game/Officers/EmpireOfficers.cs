@@ -755,9 +755,11 @@ namespace Ship_Game.Officers
         static int BestFirst(Officer a, Officer b)
             => a.Rank != b.Rank ? b.Rank.CompareTo(a.Rank) : b.Experience.CompareTo(a.Experience);
 
-        // the officers of an empire that joins this one come into its pool
+        // the officers of an empire that joins this one (a surrender or a federation) come into its pool; the prisoners
+        // between the two go home first, with no trust for it
         public static void TakeIn(Empire empire, Empire joining)
         {
+            ReturnAll(empire, joining, "joined");
             if (joining.Officers == null || !Serve(empire))
                 return;
 

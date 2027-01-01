@@ -8,6 +8,7 @@ namespace Ship_Game
     {
         public Array<string> TechnologiesOffered = new();
         public Array<string> ArtifactsOffered = new();
+        public Array<Officers.Officer> PrisonersOffered = new(); // the other empire's admirals we hold, returned to it
         public Ref<bool> ValueToModify;
         public bool IsDemand;
         public bool PeaceTreaty;
@@ -349,11 +350,31 @@ namespace Ship_Game
         {
             switch (a)
             {
-                case Attitude.Pleading:   return DoPleadingText(a, TheirOffer);
-                case Attitude.Respectful: return DoRespectfulText(a, TheirOffer);
-                case Attitude.Threaten:   return DoThreateningText(a, TheirOffer);
+                case Attitude.Pleading:   return DoPleadingText(a, TheirOffer) + PrisonersText(TheirOffer);
+                case Attitude.Respectful: return DoRespectfulText(a, TheirOffer) + PrisonersText(TheirOffer);
+                case Attitude.Threaten:   return DoThreateningText(a, TheirOffer) + PrisonersText(TheirOffer);
             }
             return "";
+        }
+
+        // the admirals the deal returns, whatever the attitude: "We will return these admirals of yours: ..." and
+        // "You would return these admirals of ours: ..."
+        public string PrisonersText(Offer theirOffer)
+        {
+            var text = new StringBuilder();
+            if (PrisonersOffered.Count > 0)
+                text.Append("\n\n", Localizer.Token(GameText.OfferWeReturnPrisoners), PrisonerStringsToText().ToString());
+            if (theirOffer?.PrisonersOffered.Count > 0)
+                text.Append("\n\n", Localizer.Token(GameText.OfferYouReturnPrisoners), theirOffer.PrisonerStringsToText().ToString());
+            return text.ToString();
+        }
+
+        public StringBuilder PrisonerStringsToText()
+        {
+            var names = new Array<string>();
+            foreach (Officers.Officer prisoner in PrisonersOffered)
+                names.Add(prisoner.Name);
+            return StringBuilderCommaDelimitedList(names, i => names[i]);
         }
 
         public bool IsBlank()
@@ -362,7 +383,8 @@ namespace Ship_Game
                 && !OpenBorders && !TradeTreaty
                 && TechnologiesOffered.Count <= 0
                 && ColoniesOffered.Count <= 0
-                && ArtifactsOffered.Count <= 0;
+                && ArtifactsOffered.Count <= 0
+                && PrisonersOffered.Count <= 0;
         }
 
         public enum Attitude

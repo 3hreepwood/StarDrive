@@ -858,6 +858,9 @@ namespace Ship_Game.Gameplay
             };
 
             Offer offer2 = new Offer { TradeTreaty = true };
+            // the admirals of theirs we hold go with our offer as a sweetener: to the player in the offer it is shown,
+            // to an AI in the offer it weighs
+            Ship_Game.Officers.EmpireOfficers.AddPrisonersTo(them.isPlayer ? offer1 : offer2, us, them);
             if (them.isPlayer)
                 DiplomacyScreen.Show(us, "Offer Trade", offer2, offer1);
             else
@@ -888,6 +891,9 @@ namespace Ship_Game.Gameplay
             };
 
             Offer offer2 = new Offer { NAPact = true };
+            // the admirals of theirs we hold go with our offer as a sweetener: to the player in the offer it is shown,
+            // to an AI in the offer it weighs
+            Ship_Game.Officers.EmpireOfficers.AddPrisonersTo(them.isPlayer ? offer1 : offer2, us, them);
             if (them.isPlayer)
                 DiplomacyScreen.Show(us, "Offer NAPact", offer2, offer1);
             else
@@ -924,6 +930,9 @@ namespace Ship_Game.Gameplay
             };
 
             Offer ourOffer = new Offer { OpenBorders = true };
+            // the admirals of theirs we hold go with our offer as a sweetener: to the player in the offer it is shown,
+            // to an AI in the offer it weighs
+            Ship_Game.Officers.EmpireOfficers.AddPrisonersTo(them.isPlayer ? openBordersOffer : ourOffer, us, them);
             if (them.isPlayer)
                 DiplomacyScreen.Show(us, friendlyOpen ? "Offer Open Borders Friends" : "Offer Open Borders", ourOffer, openBordersOffer);
             else
@@ -1146,6 +1155,9 @@ namespace Ship_Game.Gameplay
 
             string dialogue = whichPeace;
             Offer ourOffer  = new Offer { PeaceTreaty = true };
+            // the admirals of theirs we hold go with our offer as a sweetener: to the player in the offer it is shown,
+            // to an AI in the offer it weighs
+            Ship_Game.Officers.EmpireOfficers.AddPrisonersTo(them.isPlayer ? offerPeace : ourOffer, us, them);
 
             if (them.isPlayer)
                 DiplomacyScreen.Show(us, dialogue, ourOffer, offerPeace);
@@ -1217,6 +1229,7 @@ namespace Ship_Game.Gameplay
             foreach (string techName in theirTechOffer)
                 theirOffer.TechnologiesOffered.Add(techName);
 
+            Ship_Game.Officers.EmpireOfficers.AddPrisonersTo(ourOffer, us, them); // the admirals of theirs we hold, a sweetener
             Offer.Attitude ourAttitude = us.IsAggressive || us.IsRuthless || us.IsXenophobic ? Offer.Attitude.Respectful : Offer.Attitude.Pleading;
             them.AI.AnalyzeOffer(ourOffer, theirOffer, us, ourAttitude, resetTurnsSinceLastContacted: false);
         }

@@ -86,6 +86,10 @@ Globals:
   AdmiralIntelPerksMoles: 3 # and for their perks
   PrisonerTurns: 50 # turns an admiral whose flagship a major empire captured is its prisoner (pirates, the Remnant and rebels take none)
   PrisonerEscapeChance: 0.02 # the chance a turn that a prisoner escapes home
+  PrisonerTradeValue: 5 # a prisoner's worth in a diplomacy trade, small so they are easy to exchange
+  PrisonerTradeValuePerRank: 2 # and this much more per rank
+  PrisonerOwnValueMultiplier: 1.5 # getting one's own admiral back is worth this much more than giving one up
+  PrisonerGiftTrustCap: 3 # the most trust a prisoner returned in a trade earns (other gifts earn more)
   TraitStrength: 0.25 # a cadet learns its admiral's perks as traits, working once promoted at this share of the perk
   MaxTraits: 5 # traits an officer keeps at most; a new one replaces the oldest
   AdmiralMoveImportanceMargin: 0.25 # an admiral leaves its fleet for one with none that is this much more important (0.25 = 25%)
