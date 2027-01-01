@@ -23993,6 +23993,34 @@ PromotionPopupView:
  SPA: "Ver en la pantalla de oficiales"
  UKR: "Відкрити на екрані офіцерів"
  PTB: "Ver na tela de oficiais"
+EnemyAdmiralUnknown:
+ Id: 5641
+ ENG: "unknown"
+ RUS: "неизвестен"
+ SPA: "desconocido"
+ UKR: "невідомий"
+ PTB: "desconhecido"
+EnemyAdmiralPerks:
+ Id: 5642
+ ENG: "perks: {0}"
+ RUS: "умения: {0}"
+ SPA: "habilidades: {0}"
+ UKR: "вміння: {0}"
+ PTB: "habilidades: {0}"
+EnemyAdmiralNemesis:
+ Id: 5643
+ ENG: "nemesis of your Adm. {0}"
+ RUS: "заклятый враг вашего адм. {0}"
+ SPA: "némesis de tu alm. {0}"
+ UKR: "заклятий ворог вашого адм. {0}"
+ PTB: "nêmesis do seu alm. {0}"
+NemesisMetNotify:
+ Id: 5644
+ ENG: "Admiral {0} and the fleet {2} meet their nemesis, Admiral {1}, again."
+ RUS: "Адмирал {0} и флот {2} снова встречают своего заклятого врага, адмирала {1}."
+ SPA: "El almirante {0} y la flota {2} vuelven a encontrarse con su némesis, el almirante {1}."
+ UKR: "Адмірал {0} і флот {2} знову зустрічають свого заклятого ворога, адмірала {1}."
+ PTB: "O almirante {0} e a frota {2} reencontram seu nêmesis, o almirante {1}."
 PerkTargetLock:
  Id: 5430
  ENG: "Target Lock"

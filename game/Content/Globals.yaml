@@ -80,6 +80,10 @@ Globals:
   NicknameWinRatio: 2 # a nickname for a win where the enemy lost this many times the strength we lost
   NicknameOutnumberedRatio: 1.5 # or for a win while the enemy had this many times our strength
   NicknameMinLoss: 0.25 # a win counts only when the enemy lost at least this share of our strength at the start
+  AdmiralIntelNameLevel: 2 # infiltration level at which an enemy fleet's admiral's name, rank and nickname show
+  AdmiralIntelPerksLevel: 4 # infiltration level at which its perks show too
+  AdmiralIntelNameMoles: 1 # with legacy agents: moles on the empire's planets for its admirals' names
+  AdmiralIntelPerksMoles: 3 # and for their perks
   PrisonerTurns: 50 # turns an admiral whose flagship a major empire captured is its prisoner (pirates, the Remnant and rebels take none)
   PrisonerEscapeChance: 0.02 # the chance a turn that a prisoner escapes home
   TraitStrength: 0.25 # a cadet learns its admiral's perks as traits, working once promoted at this share of the perk

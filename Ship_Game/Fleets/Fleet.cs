@@ -3437,6 +3437,7 @@ namespace Ship_Game.Fleets
             }
             BattleOurStart = ours;
             BattleEnemyStart = theirs;
+            Officers.EmpireOfficers.MetInBattle(this, enemies); // its admiral's nemesis among them: the player is told
         }
 
         public void Update(FixedSimTime timeStep)

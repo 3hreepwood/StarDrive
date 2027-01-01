@@ -107,6 +107,7 @@ namespace Ship_Game.Officers
             if (fleet.Admiral is not { } admiral)
                 return;
             ++admiral.FlagshipsLost; // its record
+            RecordNemesis(fleet, admiral, flagship);
             Empire captor = flagship.Loyalty != fleet.Owner ? flagship.Loyalty : null;
             if (captor != null && HoldsPrisoners(captor))
             {

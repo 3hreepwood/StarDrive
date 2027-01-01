@@ -300,6 +300,7 @@ public class OfficerTests : StarDriveTest
             second.FleetsLed = 3; second.Battles = 7; second.ShipsDestroyed = 21; second.FlagshipsLost = 2; second.TimesCaptured = 1; // its record
             second.Traits.Add(new Trait { PerkId = "ShieldsUp", From = "Kirk" }); // a trait learned as a cadet
             second.TrainedUnder = "Archer"; // the admiral it served under as a cadet
+            second.NemesisId = 77; second.NemesisName = "Kor"; second.NemesisEmpire = Enemy; // its nemesis
             second.NicknameText = (int)GameText.NicknameWall; second.NicknameSystem = "Vega"; second.NicknameScore = 321f; // its nickname
             Assert.IsTrue(fleet.ChooseFlagship(ships[1]), "setup: the second ship chosen as flagship");
             second.PerkChoiceSince = 1000.7f; // and asked to choose its perk
@@ -345,6 +346,7 @@ public class OfficerTests : StarDriveTest
         AssertEqual(string.Format(Localizer.Token(GameText.NicknameWall), "Vega"), second2.Nickname, "its nickname is saved");
         AssertEqual(321f, second2.NicknameScore, "with the win's score");
         AssertEqual("Archer", second2.TrainedUnder, "who it trained under is saved");
+        AssertEqual($"77 Kor {Enemy.Name}", $"{second2.NemesisId} {second2.NemesisName} {second2.NemesisEmpire?.Name}", "its nemesis is saved");
         AssertEqual("FocusedFire Picard", string.Join(" ", player.Officers.Cadets.SelectMany(c => c.Traits).Select(t => $"{t.PerkId} {t.From}")),
                     "and a cadet's");
         Assert.AreSame(player.Officers.All[0], after.Admiral, "the same officer as in the pool");

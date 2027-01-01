@@ -6594,6 +6594,14 @@ namespace Ship_Game
         PromotionPopupTemperament = 5639,
         /// <summary>View in Officers screen</summary>
         PromotionPopupView = 5640,
+        /// <summary>unknown</summary>
+        EnemyAdmiralUnknown = 5641,
+        /// <summary>perks: {0}</summary>
+        EnemyAdmiralPerks = 5642,
+        /// <summary>nemesis of your Adm. {0}</summary>
+        EnemyAdmiralNemesis = 5643,
+        /// <summary>Admiral {0} and the fleet {2} meet their nemesis, Admiral {1}, again.</summary>
+        NemesisMetNotify = 5644,
         /// <summary>Target Lock</summary>
         PerkTargetLock = 5430,
         /// <summary>The fleet's weapons aim better: 25% less aiming error.</summary>

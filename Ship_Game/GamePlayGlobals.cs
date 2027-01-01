@@ -142,6 +142,13 @@ public class GamePlayGlobals
     [StarData] public float NicknameWinRatio = 2f;
     [StarData] public float NicknameOutnumberedRatio = 1.5f;
     [StarData] public float NicknameMinLoss = 0.25f;
+    // what the player learns of an enemy fleet's admiral: with the infiltration espionage, its name, rank and nickname
+    // from infiltration level AdmiralIntelNameLevel on, its perks too from AdmiralIntelPerksLevel; with the legacy agents,
+    // from that many of the player's moles on the empire's planets. An ally's are always known
+    [StarData] public int AdmiralIntelNameLevel = 2;
+    [StarData] public int AdmiralIntelPerksLevel = 4;
+    [StarData] public int AdmiralIntelNameMoles = 1;
+    [StarData] public int AdmiralIntelPerksMoles = 3;
     // an admiral whose flagship a major empire captures is its prisoner this many turns, unless it escapes first (this
     // chance a turn) or the captor is defeated or merged; pirates, the Remnant and rebels take no prisoners
     [StarData] public int PrisonerTurns = 50;

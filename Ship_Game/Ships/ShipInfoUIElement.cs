@@ -22,6 +22,7 @@ namespace Ship_Game.Ships
         private readonly UniverseScreen Universe;
         Empire Player => Universe.Player;
         Ship Ship;
+        readonly Officers.EnemyAdmiralLabel EnemyAdmiral = new();
         CombatState LastStanceSeen;
         bool OrdersWhileWorking;
         private readonly Selector Sel;
@@ -211,6 +212,7 @@ namespace Ship_Game.Ships
                 longName += " - "+s.ShipData.ShipCategory;
 
             batch.DrawString(Fonts.Visitor10, longName, shipSuperName, Color.Orange);
+            EnemyAdmiral.Draw(batch, Player, s, new Vector2(Housing.X + 30, Housing.Y - 20)); // an enemy ship: its admiral as our spies know it
 
             var shipStatus = new Vector2(Sel.Rect.X + Sel.Rect.Width - 168, Housing.Y + 64).ToFloored();
             SalvageDerelict salvage = s.IsSalvagePlatform ? SalvageDerelict.OfPlatform(s) : null;
