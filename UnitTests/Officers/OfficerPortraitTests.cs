@@ -21,33 +21,26 @@ public class OfficerPortraitTests : UIScaleTestBase
 {
     const string Race = "PortraitTestRace";
 
-    // a picture for the name, made for the test from one of the game's own images, removed afterwards
-    static void WithPicture(string shipType, string name, System.Action test)
+    // a picture for the name in a temp mod, made from one of the game's own images; the test gets the picture's path
+    static void WithPicture(string shipType, string name, System.Action<string> test)
     {
-        FileInfo picture = ResourceManager.ContentInfo($"Textures/Officers/Portraits/{shipType}/{name}.png");
-        Directory.CreateDirectory(picture.DirectoryName!);
-        File.Copy(ResourceManager.ContentInfo("3DParticles/bubble.png").FullName, picture.FullName, overwrite: true);
-        try { test(); }
-        finally
-        {
-            File.Delete(picture.FullName);
-            if (shipType == Race) // the test's own race: its folder and whatever a failed run left in it
-                Directory.Delete(picture.DirectoryName!, recursive: true);
-            else if (Directory.GetFileSystemEntries(picture.DirectoryName!).Length == 0)
-                Directory.Delete(picture.DirectoryName!);
-        }
+        using var mod = new TempModFolder();
+        string picture = mod.PathOf($"Textures/Officers/Portraits/{shipType}/{name}.png");
+        File.Copy(ResourceManager.ContentInfo("3DParticles/bubble.png").FullName, picture, overwrite: true);
+        EmpireOfficers.ForgetNames(); // as the content reloading would
+        test(picture);
     }
 
     [TestMethod]
     public void APictureIsTheGamesOwnTextureReadOnceAndKeptANameWithoutOneGivesNone()
-        => WithPicture(Race, "Picard", () =>
+        => WithPicture(Race, "Picard", picture =>
         {
             string path = $"Officers/Portraits/{Race}/Picard";
             SubTexture face = OfficerPortraits.OwnPicture(Race, "Picard");
             Assert.IsNotNull(face, "the .png of that race and name");
             Assert.AreSame(face, ResourceManager.TextureOrNull(path), "the game's Textures lookup's, as any texture");
             Assert.IsTrue(EmpireOfficers.HasPortrait(Race, "Picard"), "the names' check agrees");
-            File.Delete(ResourceManager.ContentInfo("Textures/" + path + ".png").FullName);
+            File.Delete(picture);
             Assert.AreSame(face, ResourceManager.TextureOrNull(path), "read once and kept, not read again");
             Assert.IsNull(OfficerPortraits.OwnPicture(Race, "Riker"), "no picture for that name");
             Assert.IsNull(OfficerPortraits.OwnPicture("OtherRace", "Picard"), "nor for that name of another race");
@@ -118,7 +111,7 @@ public class OfficerPortraitTests : UIScaleTestBase
             u.UState.P.EnableOfficers = true;
             Empire player = u.UState.Player;
             player.Officers = new EmpireOfficers();
-            WithPicture(player.data.Traits.ShipType, "Picard", () =>
+            WithPicture(player.data.Traits.ShipType, "Picard", _ =>
             {
                 Officer picard = player.Officers.Recruit(player);
                 picard.Name = "Picard";

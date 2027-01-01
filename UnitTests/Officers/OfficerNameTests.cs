@@ -72,4 +72,26 @@ public class OfficerNameTests : StarDriveTest
         for (int i = 0; i < 20; ++i) // picked at random: each time the one no officer or cadet has
             AssertEqual("Janeway", officers.NewNameFrom(Player, List, _ => false), "a cadet's name is in use too");
     }
+
+    [TestMethod]
+    public void ARacesNamesAndPortraitsAreReadOnceUntilTheContentReloads()
+    {
+        using var mod = new TempModFolder();
+        string names = mod.PathOf("NameGenerators/officernames_NameTestRace.txt");
+        string picture = mod.PathOf("Textures/Officers/Portraits/NameTestRace/Kirk.png");
+        System.IO.File.WriteAllText(names, "Kirk,Spock");
+        System.IO.File.Copy(ResourceManager.ContentInfo("3DParticles/bubble.png").FullName, picture);
+        CollectionAssert.AreEqual(new[] { "Kirk", "Spock" }, EmpireOfficers.ListNames("NameTestRace"));
+        Assert.IsTrue(EmpireOfficers.HasPortrait("NameTestRace", "Kirk"));
+        Assert.IsFalse(EmpireOfficers.HasPortrait("NameTestRace", "Spock"));
+
+        System.IO.File.WriteAllText(names, "McCoy");
+        System.IO.File.Delete(picture);
+        CollectionAssert.AreEqual(new[] { "Kirk", "Spock" }, EmpireOfficers.ListNames("NameTestRace"), "kept: the file is not read again");
+        Assert.IsTrue(EmpireOfficers.HasPortrait("NameTestRace", "Kirk"), "nor the folder looked at again");
+
+        EmpireOfficers.ForgetNames(); // the content reloads
+        CollectionAssert.AreEqual(new[] { "McCoy" }, EmpireOfficers.ListNames("NameTestRace"), "read again after a reload");
+        Assert.IsFalse(EmpireOfficers.HasPortrait("NameTestRace", "Kirk"));
+    }
 }

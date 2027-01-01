@@ -423,6 +423,7 @@ namespace Ship_Game
             CadetRankFile = null; // and the cadet ranks
             AdmiralRankFile = null; // and the admiral ranks
             OfficerSettingsFile = null; // and the officers' settings
+            Officers.EmpireOfficers.ForgetNames(); // and their names and portraits
             AgentMissionData = new();
             EmpireHullBonuses.Clear();
 

@@ -807,14 +807,43 @@ namespace Ship_Game.Officers
         string NewName(Empire empire, string shipType)
             => NewNameFrom(empire, ListNames(shipType), name => HasPortrait(shipType, name));
 
+        // a race's officer names list and the names that have a portrait, read once and kept until the content reloads
+        sealed class RaceNames
+        {
+            public string[] List;
+            public HashSet<string> WithPortrait;
+        }
+        static readonly Map<string, RaceNames> NamesByRace = new();
+
+        static RaceNames NamesOf(string shipType)
+        {
+            lock (NamesByRace)
+            {
+                if (NamesByRace.TryGetValue(shipType ?? "", out RaceNames names))
+                    return names;
+                names = new RaceNames { List = Empty<string>.Array, WithPortrait = new() };
+                if (shipType.NotEmpty())
+                {
+                    if (ResourceManager.GetModOrVanillaFile($"NameGenerators/officernames_{shipType}.txt") is { } file)
+                        names.List = ParseNames(System.IO.File.ReadAllText(file.FullName));
+                    foreach (System.IO.FileInfo png in ResourceManager.GatherFilesUnified($"Textures/Officers/Portraits/{shipType}", "png", recursive: false))
+                        names.WithPortrait.Add(png.NameNoExt());
+                }
+                NamesByRace[shipType ?? ""] = names;
+                return names;
+            }
+        }
+
+        // the content reloaded (another mod, or none): the names and portraits are read again
+        public static void ForgetNames()
+        {
+            lock (NamesByRace)
+                NamesByRace.Clear();
+        }
+
         // the names of the race's officer names list, in order: separated by commas (as spy names are) or one a line;
         // none when the race has no list
-        public static string[] ListNames(string shipType)
-        {
-            if (ResourceManager.GetModOrVanillaFile($"NameGenerators/officernames_{shipType}.txt") is not { } file)
-                return Empty<string>.Array;
-            return ParseNames(System.IO.File.ReadAllText(file.FullName));
-        }
+        public static string[] ListNames(string shipType) => NamesOf(shipType).List;
 
         // a list's names, separated by commas or one a line, each once
         internal static string[] ParseNames(string text)
@@ -827,8 +856,7 @@ namespace Ship_Game.Officers
         }
 
         // the officer has a portrait: Textures/Officers/Portraits/<ShipType>/<Name>.png, the mod's or the game's
-        public static bool HasPortrait(string shipType, string name)
-            => ResourceManager.GetModOrVanillaFile($"Textures/Officers/Portraits/{shipType}/{name}.png") != null;
+        public static bool HasPortrait(string shipType, string name) => name != null && NamesOf(shipType).WithPortrait.Contains(name);
 
         // a name from the list no living officer of the empire has, one with a portrait first, at random among them;
         // with none left, one invented as before

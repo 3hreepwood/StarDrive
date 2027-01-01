@@ -97,19 +97,13 @@ public class OfficerGrantTests : StarDriveTest
     [TestMethod]
     public void AnOfficerOfAnotherRaceHasThatRacesNamesAndPortraits()
     {
-        FileInfo names = ResourceManager.ContentInfo("NameGenerators/officernames_GrantTestRace.txt");
-        Directory.CreateDirectory(names.DirectoryName!);
-        File.WriteAllText(names.FullName, "Kirk");
-        try
+        using (var mod = new TempModFolder())
         {
+            File.WriteAllText(mod.PathOf("NameGenerators/officernames_GrantTestRace.txt"), "Kirk");
             Rescue(new OfficerGrant { Race = "GrantTestRace" }).CheckOutComes(null, null, Player, null);
             Officer a = Player.Officers.All[^1];
             AssertEqual("Kirk", a.Name, "a name from that race's list");
             AssertEqual("GrantTestRace", a.Race, "its race is kept (saved)");
-        }
-        finally
-        {
-            File.Delete(names.FullName);
         }
 
         string theirs = Enemy.data.Traits.ShipType;
