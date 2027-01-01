@@ -791,8 +791,66 @@ namespace Ship_Game.Officers
             return "NameGenerators/spynames_Humans.txt";
         }
 
-        // a name from the race's names file; another officer of the empire never has it
+        // a new admiral's or cadet's name: a real one from the race's officer names list (a name with a portrait first),
+        // never one a living officer of the empire has; once the list is used up, one invented from the names file
         string NewName(Empire empire)
+        {
+            string shipType = empire.data.Traits.ShipType;
+            return NewNameFrom(empire, ListNames(shipType), name => HasPortrait(shipType, name));
+        }
+
+        // the names of the race's officer names list, in order: separated by commas (as spy names are) or one a line;
+        // none when the race has no list
+        public static string[] ListNames(string shipType)
+        {
+            if (ResourceManager.GetModOrVanillaFile($"NameGenerators/officernames_{shipType}.txt") is not { } file)
+                return Empty<string>.Array;
+            return ParseNames(System.IO.File.ReadAllText(file.FullName));
+        }
+
+        // a list's names, separated by commas or one a line, each once
+        internal static string[] ParseNames(string text)
+        {
+            var names = new Array<string>();
+            foreach (string name in text.Split(new[] { ',', '\n', '\r' }, System.StringSplitOptions.RemoveEmptyEntries))
+                if (name.Trim() is { Length: > 0 } trimmed && !names.Contains(trimmed))
+                    names.Add(trimmed);
+            return names.ToArray();
+        }
+
+        // the officer has a portrait: Officers/Portraits/<ShipType>/<Name>.jpg or .png, the mod's or the game's
+        public static bool HasPortrait(string shipType, string name)
+            => ResourceManager.GetModOrVanillaFile($"Officers/Portraits/{shipType}/{name}.jpg") != null
+            || ResourceManager.GetModOrVanillaFile($"Officers/Portraits/{shipType}/{name}.png") != null;
+
+        // a name from the list no living officer of the empire has, one with a portrait first, at random among them;
+        // with none left, one invented as before
+        internal string NewNameFrom(Empire empire, string[] list, System.Func<string, bool> hasPortrait)
+        {
+            if (PickListName(list, hasPortrait, name => All.Any(o => o.Name == name) || Cadets.Any(c => c.Name == name), empire.Random) is { } picked)
+                return picked;
+            return InventedName(empire);
+        }
+
+        // the list's unused names with a portrait, else its unused ones; null when every name is used
+        internal static string PickListName(string[] list, System.Func<string, bool> hasPortrait, System.Func<string, bool> used, Utils.RandomBase random)
+        {
+            var free = new Array<string>();
+            foreach (string name in list)
+                if (!used(name))
+                    free.Add(name);
+            if (free.IsEmpty)
+                return null;
+            var withPortrait = new Array<string>();
+            foreach (string name in free)
+                if (hasPortrait(name))
+                    withPortrait.Add(name);
+            Array<string> from = withPortrait.NotEmpty ? withPortrait : free;
+            return from[random.InRange(from.Count)];
+        }
+
+        // a name invented from the race's names file, as before the lists; another officer of the empire never has it
+        string InventedName(Empire empire)
         {
             MarkovNameGenerator names = ResourceManager.GetNameGenerator(NameFile(empire));
             string name = names?.NextName ?? "";
