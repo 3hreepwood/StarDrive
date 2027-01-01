@@ -181,4 +181,41 @@ public class OfficerPrisonerTests : StarDriveTest
                               string.Format(Localizer.Token(GameText.OfficersCount), Player.Officers.All.Count - 1, EmpireOfficers.AdmiralLimit(Player)),
                               "the header counts the admirals not held");
     }
+
+    [TestMethod]
+    public void TheTimersAreTheOfficerSettings()
+    {
+        int lostTurns = G.AdmiralLostTurns, prisonerTurns = G.PrisonerTurns;
+        try
+        {
+            G.AdmiralLostTurns = 7;
+            G.PrisonerTurns = 13;
+            float before = UState.StarDate;
+            (_, Officer held) = CaptureTheFlagship();
+            AssertEqual(0.001f, before + 1.3f, held.AwayUntil, "a prisoner for the settings' PrisonerTurns");
+
+            Enemy.IsFaction = true; // pirates, the Remnant and rebels: the injured time
+            before = UState.StarDate;
+            (_, Officer hurt) = CaptureTheFlagship();
+            AssertEqual(0.001f, before + 0.7f, hurt.AwayUntil, "away for the settings' AdmiralLostTurns");
+        }
+        finally
+        {
+            Enemy.IsFaction = false;
+            G.AdmiralLostTurns = lostTurns;
+            G.PrisonerTurns = prisonerTurns;
+        }
+    }
+
+    [TestMethod]
+    public void InPlaytimeAnInjuredAdmiralIsAwayAboutFiveMinutesAPrisonerAboutTwenty()
+    {
+        float secondsPerTurn = GlobalStats.Defaults.TurnTimer; // a turn's seconds at normal speed
+        AssertEqual(5f, secondsPerTurn, "setup: the game's turn is 5 seconds, 12 turns a minute");
+        AssertEqual(5f, G.AdmiralLostTurns * secondsPerTurn / 60f, "injured: about 5 minutes");
+        AssertEqual(20f, G.PrisonerTurns * secondsPerTurn / 60f, "captured: about 20 minutes");
+        float serveItAll = (float)System.Math.Pow(1 - G.PrisonerEscapeChance, G.PrisonerTurns);
+        AssertGreaterThan(serveItAll, 0.75f, "most prisoners stay the whole time: the escape chance is small");
+        Assert.IsTrue(G.PrisonerEscapeChance > 0f, "but some escape");
+    }
 }

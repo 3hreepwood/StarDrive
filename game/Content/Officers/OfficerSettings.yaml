@@ -20,10 +20,10 @@ OfficerSettings:
   AdmiralSwapCooldownTurns: 10 # turns an admiral leads a fleet before a better one can take it over
   AdmiralMoveImportanceMargin: 0.25 # an admiral leaves its fleet for one with no admiral that is this much more important (0.25 = 25%)
 
-  # LOST FLAGSHIPS AND PRISONERS
-  AdmiralLostTurns: 20 # turns an admiral is away after its flagship is destroyed, left a derelict, or captured by pirates, the Remnant or rebels
-  PrisonerTurns: 50 # turns an admiral is held when a major empire captures its flagship, before it is released
-  PrisonerEscapeChance: 0.02 # the chance each turn that a prisoner escapes home early
+  # LOST FLAGSHIPS AND PRISONERS (12 turns are about a minute of play at normal speed)
+  AdmiralLostTurns: 60 # about 5 minutes: turns an admiral is away, injured, after its flagship is destroyed, left tumbling or a derelict, or captured by pirates, the Remnant or rebels
+  PrisonerTurns: 240 # about 20 minutes: turns an admiral is held when a major empire captures its flagship, before it is released
+  PrisonerEscapeChance: 0.001 # the chance each turn that a prisoner escapes early: at 0.001 about 4 in 5 serve the whole 20 minutes
 
   # TRADING PRISONERS IN DIPLOMACY: worth little, so they are easy to exchange
   PrisonerTradeValue: 5 # a prisoner's worth in a trade

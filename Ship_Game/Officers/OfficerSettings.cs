@@ -29,9 +29,9 @@ namespace Ship_Game.Officers
         [StarData] public float AdmiralMoveImportanceMargin = 0.25f;
 
         // lost flagships and prisoners
-        [StarData] public int AdmiralLostTurns = 20;
-        [StarData] public int PrisonerTurns = 50;
-        [StarData] public float PrisonerEscapeChance = 0.02f;
+        [StarData] public int AdmiralLostTurns = 60; // about 5 minutes of play at 1x (12 turns a minute)
+        [StarData] public int PrisonerTurns = 240; // about 20 minutes
+        [StarData] public float PrisonerEscapeChance = 0.001f; // about 4 in 5 serve the whole time
 
         // trading prisoners in diplomacy
         [StarData] public float PrisonerTradeValue = 5f;
