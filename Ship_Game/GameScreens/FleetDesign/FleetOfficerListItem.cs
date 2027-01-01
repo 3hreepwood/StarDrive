@@ -24,7 +24,7 @@ namespace Ship_Game
         readonly int Stars;
         readonly bool Away, Locked;
         public readonly bool PerkWaiting; // a perk choice waits: the gold "!" badge on the portrait opens the popup
-        internal Texture2D Face; // the officer's picture, found as the list is filled; null without one
+        internal SubTexture Face; // the officer's picture, found as the list is filled; null without one
 
         RectF Portrait => new(X + 2, Y + 4, 32, 32);
         public RectF BadgeRect => OfficersScreen.BadgeOn(Portrait);

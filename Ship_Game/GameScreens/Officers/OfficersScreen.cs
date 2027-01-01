@@ -63,6 +63,7 @@ namespace Ship_Game
         float ShownStarDate = -1f;
         string HeaderText = "";
         string NameText, RankText, XpText, FleetText, AboardText, BonusText, ChooseText;
+        internal SubTexture Face; // the selected officer's face, found as its details are made; null without one
         string DescText; // the officer's description, wrapped, under its name and rank
         string TraitsTitle; // "Traits", or for a cadet "Traits (active once promoted)"
         string[] TraitLines = Empty<string>.Array; // each trait at its strength and the admiral it was learned from
@@ -392,6 +393,7 @@ namespace Ship_Game
 
             float now = Universe.UState.StarDate;
             NameText = NameLine(a);
+            Face = OfficerPortraits.Of(Player, a.Name);
             Stars = a.Rank;
             var key = OfficerDescription.Key(a);
             if (DescFor != a || !DescKey.Equals(key))
@@ -446,6 +448,7 @@ namespace Ship_Game
         {
             ShowsPerks = false;
             NameText = $"{c.Name}, {EmpireOfficers.TemperamentName(c.Temperament)}";
+            Face = OfficerPortraits.Of(Player, c.Name);
             Stars = c.Level;
             Trait[] traits = c.TraitsCopy();
             if (DescFor != c || DescTraits != traits.Length)
@@ -702,7 +705,7 @@ namespace Ship_Game
         internal static RectF BadgeOn(RectF portrait) => new(portrait.Right - 9, portrait.Y - 5, 14, 16);
 
         // the officer's face in its frame, or the "Portrait" placeholder when its name has no picture
-        internal static void DrawPortrait(SpriteBatch batch, RectF box, Texture2D face)
+        internal static void DrawPortrait(SpriteBatch batch, RectF box, SubTexture face)
         {
             if (!OfficerPortraits.Draw(batch, face, box))
             {
@@ -872,7 +875,7 @@ namespace Ship_Game
             if (RankText == null)
                 return;
 
-            DrawPortrait(batch, PortraitRect, OfficerPortraits.Of(Player, Selected?.Name ?? SelectedCadet?.Name));
+            DrawPortrait(batch, PortraitRect, Face);
             PortraitBadge = ShowsPerks && Selected != null && AdmiralPerks.NextChoiceRank(Selected) != 0 ? BadgeOn(PortraitRect) : default;
             if (PortraitBadge.W > 0f)
                 DrawPerkBadge(batch, PortraitBadge);

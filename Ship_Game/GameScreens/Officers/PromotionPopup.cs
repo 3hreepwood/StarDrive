@@ -22,6 +22,7 @@ namespace Ship_Game
         internal BlueButton OkButton, ViewButton;
         Menu2 Window;
         RectF PortraitRect;
+        internal SubTexture Face; // the admiral's face, found as the popup opens
 
         public PromotionPopup(UniverseScreen universe, Officer admiral) : base(universe, toPause: universe)
         {
@@ -39,6 +40,7 @@ namespace Ship_Game
             string title = Localizer.Token(GameText.PromotionPopupTitle);
             Label(new Vector2(rect.X + rect.Width / 2f - Fonts.Laserian14.TextWidth(title) / 2f, rect.Y + 24), title, Fonts.Laserian14, Colors.Cream);
             PortraitRect = new RectF(rect.X + 25, rect.Y + 70, 100, 120);
+            Face = OfficerPortraits.Of(Universe.Player, Admiral.Name);
 
             float room = rect.Right - 25 - (PortraitRect.Right + 20);
             Lines.Add(string.Format(Localizer.Token(GameText.PromotionPopupLine), EmpireOfficers.CadetRankName(EmpireOfficers.CadetRankCount),
@@ -82,7 +84,7 @@ namespace Ship_Game
             ScreenManager.FadeBackBufferToBlack(TransitionAlpha * 2 / 3);
             batch.SafeBegin();
             base.Draw(batch, elapsed);
-            OfficersScreen.DrawPortrait(batch, PortraitRect, OfficerPortraits.Of(Universe.Player, Admiral.Name));
+            OfficersScreen.DrawPortrait(batch, PortraitRect, Face);
             var cursor = new Vector2(PortraitRect.Right + 20, PortraitRect.Y);
             for (int i = 0; i < Lines.Count; ++i)
             {
