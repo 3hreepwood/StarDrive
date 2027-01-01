@@ -386,6 +386,18 @@ public class OfficerTests : StarDriveTest
     }
 
     [TestMethod]
+    public void PiratesAndMinorFactionsHaveNoOfficers()
+    {
+        OfficersOn();
+        CreateAMinorFaction("Corsairs");
+        Assert.IsTrue(Faction.IsFaction && Faction.WeArePirates, "setup: the pirates");
+        EmpireOfficers.UpdateTurn(Faction);
+        EmpireOfficers.UpdateStep(Faction);
+        Assert.IsNull(Faction.Officers, "no admirals, no cadets, nothing saved for them");
+        Assert.IsFalse(EmpireOfficers.Serve(Faction));
+    }
+
+    [TestMethod]
     public void AnEmpireThatJoinsAnotherHandsOnItsOfficers()
     {
         OfficersOn();

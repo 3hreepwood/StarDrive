@@ -20,9 +20,11 @@ namespace Ship_Game.Officers
         // the star date the first away admiral is back, 0 when none is away; worked out when the admirals are given out
         float NextReturn;
 
-        // officers lead an empire's fleets under the rule, except the Remnant's, rebels' and a defeated empire's
+        // officers lead the fleets of the major empires under the rule: not pirates', minor factions', the Remnant's,
+        // rebels' or a defeated empire's
         public static bool Serve(Empire empire)
-            => empire.Universe.P.EnableOfficers && !empire.WeAreRemnants && !empire.data.IsRebelFaction && !empire.IsDefeated;
+            => empire.Universe.P.EnableOfficers && !empire.IsFaction && !empire.WeAreRemnants && !empire.data.IsRebelFaction
+               && !empire.IsDefeated;
 
         // once a turn: the capital trains cadets, cadets past their last rank become admirals, the cadets of the pool are placed,
         // and every free officer goes to the fleet that needs one most
