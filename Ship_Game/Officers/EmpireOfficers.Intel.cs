@@ -19,7 +19,7 @@ namespace Ship_Game.Officers
         {
             if (them == null || them == player || player.IsAlliedWith(them))
                 return AdmiralIntel.Perks;
-            GamePlayGlobals g = GlobalStats.Defaults;
+            OfficerSettings g = ResourceManager.OfficerSettings;
             if (player.NewEspionageEnabled)
             {
                 int level = player.GetEspionage(them)?.Level ?? 0;

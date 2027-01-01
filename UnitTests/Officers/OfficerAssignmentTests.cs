@@ -32,7 +32,7 @@ public class OfficerAssignmentTests : StarDriveTest
         UState.P.EnableOfficers = true;
     }
 
-    GamePlayGlobals G => GlobalStats.Defaults;
+    OfficerSettings G => ResourceManager.OfficerSettings;
 
     Fleet PlayerFleet(int key, int ships)
     {

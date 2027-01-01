@@ -114,7 +114,7 @@ namespace Ship_Game.Officers
                 TakenPrisoner(fleet, flagship, admiral, captor);
                 return;
             }
-            int turns = GlobalStats.Defaults.AdmiralLostTurns;
+            int turns = ResourceManager.OfficerSettings.AdmiralLostTurns;
             admiral.AwayUntil = fleet.Owner.Universe.StarDate + TurnsToStarDate(turns);
             GameText how = flagship.Loyalty != fleet.Owner ? GameText.FlagshipCaptured
                          : flagship.RolledADerelict ? GameText.FlagshipBecameDerelict : GameText.FlagshipDestroyed;
@@ -132,7 +132,7 @@ namespace Ship_Game.Officers
         // experience and perks, when the time is up, when it escapes, or when the captor is gone
         static void TakenPrisoner(Fleet fleet, Ship flagship, Officer admiral, Empire captor)
         {
-            int turns = GlobalStats.Defaults.PrisonerTurns;
+            int turns = ResourceManager.OfficerSettings.PrisonerTurns;
             admiral.AwayUntil = fleet.Owner.Universe.StarDate + TurnsToStarDate(turns);
             admiral.HeldBy = captor;
             ++admiral.TimesCaptured; // its record
@@ -159,7 +159,7 @@ namespace Ship_Game.Officers
                     text = GameText.AdmiralReleasedNotify;
                     log = "free: its captors are gone";
                 }
-                else if (empire.Random.Float() < GlobalStats.Defaults.PrisonerEscapeChance)
+                else if (empire.Random.Float() < ResourceManager.OfficerSettings.PrisonerEscapeChance)
                 {
                     text = GameText.AdmiralEscapedNotify;
                     log = "escaped";
@@ -211,7 +211,7 @@ namespace Ship_Game.Officers
         // the turns before another admiral can take the fleet from this one, 0 when it can now
         public static int SwapCooldownLeft(Officer admiral, float starDate)
         {
-            float left = admiral.AssignedAt + TurnsToStarDate(GlobalStats.Defaults.AdmiralSwapCooldownTurns) - starDate;
+            float left = admiral.AssignedAt + TurnsToStarDate(ResourceManager.OfficerSettings.AdmiralSwapCooldownTurns) - starDate;
             return Math.Max(0, (int)Math.Round(left * 10f));
         }
 
@@ -380,7 +380,7 @@ namespace Ship_Game.Officers
         public static int RankCap(int rank) => rank >= 1 && rank <= AdmiralRankList.Length && AdmiralRankList[rank - 1].Cap > 0 ? AdmiralRankList[rank - 1].Cap : int.MaxValue;
 
         // how much faster the ships of a fleet earn experience for an admiral of this rank leading it
-        public static float RankBonus(Officer admiral) => admiral == null ? 0f : admiral.Rank * GlobalStats.Defaults.AdmiralXpBonusPerRank;
+        public static float RankBonus(Officer admiral) => admiral == null ? 0f : admiral.Rank * ResourceManager.OfficerSettings.AdmiralXpBonusPerRank;
 
         // the fleet's experience bonus for its admiral's rank (all its ships), and the perks' bonuses for the ships of
         // the flanks they reach: the flagship's flank and each flank with a cadet, a ship in no flank yet counting as the
@@ -468,7 +468,7 @@ namespace Ship_Game.Officers
                         break;
                     continue;
                 }
-                int turns = GlobalStats.Defaults.PerkAutoPickTurns;
+                int turns = ResourceManager.OfficerSettings.PerkAutoPickTurns;
                 if (admiral.PerkChoiceSince <= 0f)
                 {
                     admiral.PerkChoiceSince = starDate;
@@ -558,7 +558,7 @@ namespace Ship_Game.Officers
         // the fleet left a battle it fought for a while, more for one in a system with one of our planets
         public static void FleetLeftBattle(Fleet fleet, bool defendedOurPlanet)
         {
-            GamePlayGlobals g = GlobalStats.Defaults;
+            OfficerSettings g = ResourceManager.OfficerSettings;
             if (fleet.Admiral != null)
                 ++fleet.Admiral.Battles; // its record
             AddFleetXp(fleet, g.AdmiralBattleXp + (defendedOurPlanet ? g.AdmiralDefenceXp : 0f));
@@ -671,7 +671,7 @@ namespace Ship_Game.Officers
                 }
             }
 
-            GamePlayGlobals g = GlobalStats.Defaults;
+            OfficerSettings g = ResourceManager.OfficerSettings;
             int gap = Math.Max(1, g.AdmiralSwapRankGap); // each swap raises the seated ranks, so this ends
             float cooldown = TurnsToStarDate(g.AdmiralSwapCooldownTurns);
             for (bool swapped = true; swapped && free.NotEmpty;)

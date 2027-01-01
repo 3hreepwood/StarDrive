@@ -115,7 +115,7 @@ namespace Ship_Game.Officers
             Trait[] traits = admiral.TraitsCopy();
             if (admiral.Perks.Count == 0 && traits.Length == 0)
                 return null;
-            float strength = GlobalStats.Defaults.TraitStrength;
+            float strength = ResourceManager.OfficerSettings.TraitStrength;
 
             float tacticalMultiplier = 1f;
             foreach (string id in admiral.Perks)

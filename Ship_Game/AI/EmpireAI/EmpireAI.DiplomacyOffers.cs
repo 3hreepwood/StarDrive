@@ -438,7 +438,7 @@ namespace Ship_Game.AI
             foreach (float prisoner in prisonersTheyReturn)
             {
                 (float trust, float angerRelief) = GiftRelations(prisoner * (1 + them.data.Traits.DiplomacyMod));
-                trustToDecide += trust.UpperBound(GlobalStats.Defaults.PrisonerGiftTrustCap);
+                trustToDecide += trust.UpperBound(ResourceManager.OfficerSettings.PrisonerGiftTrustCap);
                 angerReliefToDecide += angerRelief;
             }
             trustToDecide = trustToDecide.UpperBound(giftValue);
@@ -629,7 +629,7 @@ namespace Ship_Game.AI
             float prisoners = prisonerValue.Clamped(0, giftValue.LowerBound(0));
             (float whole, float angerRelief) = GiftRelations(giftValue);
             float trust = GiftRelations(giftValue - prisoners).Trust
-                        + GiftRelations(prisoners).Trust.UpperBound(GlobalStats.Defaults.PrisonerGiftTrustCap);
+                        + GiftRelations(prisoners).Trust.UpperBound(ResourceManager.OfficerSettings.PrisonerGiftTrustCap);
             return (trust.UpperBound(whole), angerRelief);
         }
 

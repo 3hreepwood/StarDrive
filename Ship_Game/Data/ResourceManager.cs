@@ -77,6 +77,7 @@ namespace Ship_Game
         static RacialTraits RacialTraits;
         static DiplomaticTraits DiplomacyTraits;
         static Officers.AdmiralPerkFile PerkFile;
+        static Officers.OfficerSettings OfficerSettingsFile;
         static Officers.TemperamentFile TemperamentFile;
         static Officers.CadetRankFile CadetRankFile;
         static Officers.AdmiralRankFile AdmiralRankFile;
@@ -421,6 +422,7 @@ namespace Ship_Game
             TemperamentFile = null; // and the officers' temperament weights
             CadetRankFile = null; // and the cadet ranks
             AdmiralRankFile = null; // and the admiral ranks
+            OfficerSettingsFile = null; // and the officers' settings
             AgentMissionData = new();
             EmpireHullBonuses.Clear();
 
@@ -1031,6 +1033,11 @@ namespace Ship_Game
         // the cadet ranks: Content/Officers/CadetRanks.xml, the mod's if it has one
         public static Officers.CadetRankFile CadetRanks
             => CadetRankFile ??= TryDeserialize<Officers.CadetRankFile>(Officers.CadetRankFile.File) ?? new Officers.CadetRankFile();
+
+        // the officers' settings: Content/Officers/OfficerSettings.yaml, with the mod's copy over it (only what it lists)
+        public static Officers.OfficerSettings OfficerSettings
+            => OfficerSettingsFile ??= Officers.OfficerSettings.Load(ContentInfo(Officers.OfficerSettings.File),
+                                                                     GlobalStats.HasMod ? ModInfo(Officers.OfficerSettings.File) : null);
 
         // the admiral ranks: Content/Officers/AdmiralRanks.xml, the mod's if it has one
         public static Officers.AdmiralRankFile AdmiralRanks

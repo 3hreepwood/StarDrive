@@ -34,7 +34,7 @@ namespace Ship_Game.Officers
         // own admiral back is worth PrisonerOwnValueMultiplier times that
         public static float PrisonerValue(Officer prisoner, bool toOwner)
         {
-            GamePlayGlobals g = GlobalStats.Defaults;
+            OfficerSettings g = ResourceManager.OfficerSettings;
             float value = g.PrisonerTradeValue + g.PrisonerTradeValuePerRank * prisoner.Rank;
             return toOwner ? value * g.PrisonerOwnValueMultiplier : value;
         }

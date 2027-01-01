@@ -31,7 +31,7 @@ public class OfficerXpTests : StarDriveTest
         UState.P.EnableOfficers = true;
     }
 
-    GamePlayGlobals G => GlobalStats.Defaults;
+    OfficerSettings G => ResourceManager.OfficerSettings;
 
     // a fleet of one warship, led by the empire's first admiral
     (Fleet Fleet, Ship Ship, Officer Admiral) LedFleet(Vector2 at)

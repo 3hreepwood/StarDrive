@@ -37,7 +37,7 @@ public class OfficerTraitTests : StarDriveTest
         Enemy.Officers = new EmpireOfficers();
     }
 
-    GamePlayGlobals G => GlobalStats.Defaults;
+    OfficerSettings G => ResourceManager.OfficerSettings;
 
     Notification[] Notifications => ((Array<Notification>)typeof(NotificationManager)
         .GetField("NotificationList", BindingFlags.Instance | BindingFlags.NonPublic)!.GetValue(Universe.NotificationManager)).ToArray();

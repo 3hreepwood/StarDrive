@@ -41,7 +41,7 @@ public class OfficerCadetTests : StarDriveTest
         Enemy.Officers = new EmpireOfficers();
     }
 
-    GamePlayGlobals G => GlobalStats.Defaults;
+    OfficerSettings G => ResourceManager.OfficerSettings;
     void Turns(int turns) => UState.StarDate += turns * 0.1f;
 
     Notification[] Notifications => ((Array<Notification>)typeof(NotificationManager)

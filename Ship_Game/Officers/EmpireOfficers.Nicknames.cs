@@ -30,7 +30,7 @@ namespace Ship_Game.Officers
         // starting strength; outnumbered, or defending our system, it is big; else the enemy lost NicknameWinRatio times
         public static WinKind BigWin(in BattleResult r)
         {
-            GamePlayGlobals g = GlobalStats.Defaults;
+            OfficerSettings g = ResourceManager.OfficerSettings;
             bool won = r.EnemyLost > r.OurLost && r.EnemyLost >= g.NicknameMinLoss * r.OurStart && r.EnemyLost > 0f;
             if (!won)
                 return WinKind.None;

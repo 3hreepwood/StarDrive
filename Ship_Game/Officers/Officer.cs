@@ -26,7 +26,7 @@ namespace Ship_Game.Officers
                 for (int i = 0; i < traits.Count; ++i)
                     if (traits[i].PerkId == perkId)
                         return false;
-                int max = System.Math.Max(1, GlobalStats.Defaults.MaxTraits);
+                int max = System.Math.Max(1, ResourceManager.OfficerSettings.MaxTraits);
                 while (traits.Count >= max)
                     traits.RemoveAt(0);
                 traits.Add(new Trait { PerkId = perkId, From = from });

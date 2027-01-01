@@ -36,7 +36,7 @@ public class OfficerPerkTests : StarDriveTest
         UState.P.EnableOfficers = true;
     }
 
-    GamePlayGlobals G => GlobalStats.Defaults;
+    OfficerSettings G => ResourceManager.OfficerSettings;
 
     void Turns(int turns) => UState.StarDate += turns * 0.1f;
 

@@ -32,7 +32,7 @@ public class OfficerNotificationTests : StarDriveTest
         Universe.NotificationManager = new NotificationManager(Universe.ScreenManager, Universe);
     }
 
-    GamePlayGlobals G => GlobalStats.Defaults;
+    OfficerSettings G => ResourceManager.OfficerSettings;
 
     Notification[] Notifications => ((Array<Notification>)typeof(NotificationManager)
         .GetField("NotificationList", BindingFlags.Instance | BindingFlags.NonPublic)!.GetValue(Universe.NotificationManager)).ToArray();

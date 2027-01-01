@@ -101,8 +101,8 @@ public class OfficersDebug : DebugPage
         if (rank == 0 || !e.isPlayer)
             return;
         int left = officer.PerkChoiceSince > 0f
-            ? Math.Max(0, (int)Math.Round((officer.PerkChoiceSince + GlobalStats.Defaults.PerkAutoPickTurns * 0.1f - now) * 10f))
-            : GlobalStats.Defaults.PerkAutoPickTurns;
+            ? Math.Max(0, (int)Math.Round((officer.PerkChoiceSince + ResourceManager.OfficerSettings.PerkAutoPickTurns * 0.1f - now) * 10f))
+            : ResourceManager.OfficerSettings.PerkAutoPickTurns;
         bool selected = led != null && Screen.SelectedFleet == led;
         Line($"   CHOOSE rank {rank} perk (auto in {left} turns){(selected ? ":" : ", select its fleet")}");
         if (selected)

@@ -27,7 +27,7 @@ namespace Ship_Game.Officers
 
         public static bool ReadyForPromotion(Cadet cadet) => cadet.Level >= CadetRankCount && cadet.Experience >= PromotionXp;
 
-        static GamePlayGlobals G => GlobalStats.Defaults;
+        static OfficerSettings G => ResourceManager.OfficerSettings;
 
         // the cadets waiting in the pool
         public int CadetsInPool

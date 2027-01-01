@@ -230,7 +230,7 @@ namespace Ship_Game
             int turns = officers?.TurnsToNextCadet(player) ?? 0;
             string next = turns > 0 ? string.Format(Localizer.Token(GameText.OfficersInTurns), turns) : "-";
             return string.Format(Localizer.Token(GameText.OfficersCount), (officers?.All.Count ?? 0) - (officers?.Prisoners ?? 0), EmpireOfficers.AdmiralLimit(player)) + "     "
-                 + string.Format(Localizer.Token(GameText.OfficersCadetsCount), officers?.CadetsInPool ?? 0, GlobalStats.Defaults.MaxCadetsInPool) + "     "
+                 + string.Format(Localizer.Token(GameText.OfficersCadetsCount), officers?.CadetsInPool ?? 0, ResourceManager.OfficerSettings.MaxCadetsInPool) + "     "
                  + string.Format(Localizer.Token(GameText.OfficersNextCadet), next) + "     "
                  + string.Format(Localizer.Token(GameText.OfficersTraining), TurnsPerCadet(player));
         }
@@ -361,7 +361,7 @@ namespace Ship_Game
                 string effect = perk.TraitEffect == "Ship Experience Bonus" ? Localizer.Token(GameText.OfficerBonusXp) : perk.TraitEffect;
                 return string.Format(Localizer.Token(GameText.OfficerTraitLineAs), perk.Name, (int)Math.Round(perk.TraitAmount * 100f), effect, trait.From);
             }
-            return string.Format(Localizer.Token(GameText.OfficerTraitLine), perk.Name, (int)Math.Round(GlobalStats.Defaults.TraitStrength * 100f), trait.From);
+            return string.Format(Localizer.Token(GameText.OfficerTraitLine), perk.Name, (int)Math.Round(ResourceManager.OfficerSettings.TraitStrength * 100f), trait.From);
         }
 
         void ShowDetails()
@@ -582,8 +582,8 @@ namespace Ship_Game
             if (pending != 0)
             {
                 int turnsLeft = a.PerkChoiceSince > 0f
-                    ? TurnsUntil(a.PerkChoiceSince + GlobalStats.Defaults.PerkAutoPickTurns * 0.1f, now)
-                    : GlobalStats.Defaults.PerkAutoPickTurns;
+                    ? TurnsUntil(a.PerkChoiceSince + ResourceManager.OfficerSettings.PerkAutoPickTurns * 0.1f, now)
+                    : ResourceManager.OfficerSettings.PerkAutoPickTurns;
                 int left = AdmiralPerks.PicksAt(pending) - AdmiralPerks.TakenAt(a, pending);
                 PicksLeft = left;
                 AutoPickTurnsLeft = turnsLeft;

@@ -149,6 +149,7 @@
     <Compile Include="Officers\OfficerCadetTests.cs" />
     <Compile Include="Officers\OfficerPrisonerTests.cs" />
     <Compile Include="Officers\OfficerPrisonerTradeTests.cs" />
+    <Compile Include="Officers\OfficerSettingsTests.cs" />
     <Compile Include="Officers\OfficerFlagshipTests.cs" />
     <Compile Include="Officers\FleetScreenOfficersTests.cs" />
     <Compile Include="Officers\OfficerDescriptionTests.cs" />

@@ -34,7 +34,7 @@ public class OfficerControlTests : StarDriveTest
         Universe.NotificationManager = new NotificationManager(Universe.ScreenManager, Universe);
     }
 
-    GamePlayGlobals G => GlobalStats.Defaults;
+    OfficerSettings G => ResourceManager.OfficerSettings;
 
     Fleet FleetOf(Empire owner, int key, int ships)
     {

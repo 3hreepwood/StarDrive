@@ -69,36 +69,7 @@ Globals:
   AIUsesPlayerDesigns: true
   EnableRandomizedAIFleetSizes: false # Allows Ai to slightly alter fleet sizes within range specified in FleetBuildRatios.yaml
   EnableOfficers: false # the default of the Admirals rule in a new game: named admirals lead the empires' fleets
-  AdmiralKillXpShare: 0.5 # the share of the experience a fleet's ships earn for kills that its admiral gains
-  AdmiralBattleXp: 10 # the experience a fleet's admiral gains when it leaves a battle of at least 10 seconds
-  AdmiralDefenceXp: 15 # and more when that battle was in a system with one of the empire's planets
-  # the admiral ranks, the experience for each and the caps on the rare top ranks are in Officers/AdmiralRanks.xml
-  AdmiralXpBonusPerRank: 0.1 # ships in an admiral's fleet earn experience this much faster per rank
-  AdmiralSwapRankGap: 1 # a free admiral takes a fleet from one at least this many ranks lower
-  AdmiralSwapCooldownTurns: 10 # turns an admiral leads a fleet before a better one can take it over
-  AdmiralLostTurns: 20 # turns an admiral is away after its flagship is destroyed or captured
-  NicknameWinRatio: 2 # a nickname for a win where the enemy lost this many times the strength we lost
-  NicknameOutnumberedRatio: 1.5 # or for a win while the enemy had this many times our strength
-  NicknameMinLoss: 0.25 # a win counts only when the enemy lost at least this share of our strength at the start
-  AdmiralIntelNameLevel: 2 # infiltration level at which an enemy fleet's admiral's name, rank and nickname show
-  AdmiralIntelPerksLevel: 4 # infiltration level at which its perks show too
-  AdmiralIntelNameMoles: 1 # with legacy agents: moles on the empire's planets for its admirals' names
-  AdmiralIntelPerksMoles: 3 # and for their perks
-  PrisonerTurns: 50 # turns an admiral whose flagship a major empire captured is its prisoner (pirates, the Remnant and rebels take none)
-  PrisonerEscapeChance: 0.02 # the chance a turn that a prisoner escapes home
-  PrisonerTradeValue: 5 # a prisoner's worth in a diplomacy trade, small so they are easy to exchange
-  PrisonerTradeValuePerRank: 2 # and this much more per rank
-  PrisonerOwnValueMultiplier: 1.5 # getting one's own admiral back is worth this much more than giving one up
-  PrisonerGiftTrustCap: 3 # the most trust a prisoner returned in a trade earns (other gifts earn more)
-  TraitStrength: 0.25 # a cadet learns its admiral's perks as traits, working once promoted at this share of the perk
-  MaxTraits: 5 # traits an officer keeps at most; a new one replaces the oldest
-  AdmiralMoveImportanceMargin: 0.25 # an admiral leaves its fleet for one with none that is this much more important (0.25 = 25%)
-  PerkAutoPickTurns: 10 # turns the player has to choose an admiral's perk at a new rank before one is chosen for them
-  CadetTrainingTurns: 40 # the capital trains a cadet every this many turns, faster with Cadet Training Bonus techs and buildings
-  MaxCadetsInPool: 4 # training waits while this many cadets are in the cadet pool
-  CadetKillXpShare: 0.5 # the share of the kill experience of its flank's ships a cadet gains
-  CadetBattleXp: 10 # and the experience when its flank leaves a battle of at least 10 seconds
-  CadetLossChance: 0.5 # the chance a cadet is lost with its ship (destroyed, captured, derelict); otherwise back to the pool
+  # the admirals' and cadets' settings are in Officers/OfficerSettings.yaml
 
   # visuals modifiers
   SpaceportScale: 0.5

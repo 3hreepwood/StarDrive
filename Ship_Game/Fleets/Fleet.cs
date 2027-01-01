@@ -3381,7 +3381,7 @@ namespace Ship_Game.Fleets
             if (kills > 0 && Admiral != null)
                 Admiral.ShipsDestroyed += kills; // its record
             if (killXp > 0f && Admiral != null)
-                Officers.EmpireOfficers.AddFleetXp(this, killXp * GlobalStats.Defaults.AdmiralKillXpShare);
+                Officers.EmpireOfficers.AddFleetXp(this, killXp * ResourceManager.OfficerSettings.AdmiralKillXpShare);
             if (CadetFlanks != 0)
                 Officers.EmpireOfficers.AddCadetKillXp(this, flankXp);
 

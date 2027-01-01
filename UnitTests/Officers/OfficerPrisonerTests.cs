@@ -32,7 +32,7 @@ public class OfficerPrisonerTests : StarDriveTest
         Universe.NotificationManager = new NotificationManager(Universe.ScreenManager, Universe);
     }
 
-    GamePlayGlobals G => GlobalStats.Defaults;
+    OfficerSettings G => ResourceManager.OfficerSettings;
     void Turns(int turns) => UState.StarDate += turns * 0.1f;
 
     Notification[] Notifications => ((Array<Notification>)typeof(NotificationManager)

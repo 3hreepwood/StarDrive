@@ -36,7 +36,7 @@ public class OfficerPrisonerTradeTests : StarDriveTest
         ThirdMajor.Officers = new EmpireOfficers();
     }
 
-    GamePlayGlobals G => GlobalStats.Defaults;
+    OfficerSettings G => ResourceManager.OfficerSettings;
 
     // an admiral of the owner the captor holds, for a few more turns
     Officer Prisoner(Empire owner, Empire captor, int rank = 1)

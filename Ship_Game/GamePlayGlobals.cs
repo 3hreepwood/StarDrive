@@ -121,61 +121,7 @@ public class GamePlayGlobals
     [StarData] public bool UseUpkeepByHullSize;
     [StarData] public bool EnableRandomizedAIFleetSizes;
     [StarData] public bool EnableOfficers; // the default of the Admirals rule in a new game
-    // admirals: the share of the experience a fleet's ships earn for kills that its admiral gains, the experience the
-    // admiral gains when the fleet leaves a battle, and more when that battle was in a system with one of our planets
-    [StarData] public float AdmiralKillXpShare = 0.5f;
-    [StarData] public float AdmiralBattleXp = 10f;
-    [StarData] public float AdmiralDefenceXp = 15f;
-    // the admiral ranks, the experience for each and the caps on the rare top ranks are in Content/Officers/AdmiralRanks.xml
-    // how much faster ships in an admiral's fleet earn experience per admiral rank (+10% at rank 1 to +80% at rank 8)
-    [StarData] public float AdmiralXpBonusPerRank = 0.1f;
-    // a free admiral takes a fleet from one at least this many ranks lower (at least 1)
-    [StarData] public int AdmiralSwapRankGap = 1;
-    // an admiral leads a fleet at least this many turns before a better one can take it over
-    [StarData] public int AdmiralSwapCooldownTurns = 10;
-    // an admiral whose flagship is destroyed or captured is away this many turns before taking a fleet again
-    [StarData] public int AdmiralLostTurns = 20;
-    // a big win earns an admiral a nickname from the system: the enemy lost at least NicknameWinRatio times the
-    // strength we lost (an attack), or we won while the enemy had NicknameOutnumberedRatio times our strength, or won
-    // defending a system with our planet; a win is the enemy losing more than we did, and at least NicknameMinLoss of
-    // our strength at the battle's start, so a skirmish earns nothing
-    [StarData] public float NicknameWinRatio = 2f;
-    [StarData] public float NicknameOutnumberedRatio = 1.5f;
-    [StarData] public float NicknameMinLoss = 0.25f;
-    // what the player learns of an enemy fleet's admiral: with the infiltration espionage, its name, rank and nickname
-    // from infiltration level AdmiralIntelNameLevel on, its perks too from AdmiralIntelPerksLevel; with the legacy agents,
-    // from that many of the player's moles on the empire's planets. An ally's are always known
-    [StarData] public int AdmiralIntelNameLevel = 2;
-    [StarData] public int AdmiralIntelPerksLevel = 4;
-    [StarData] public int AdmiralIntelNameMoles = 1;
-    [StarData] public int AdmiralIntelPerksMoles = 3;
-    // an admiral whose flagship a major empire captures is its prisoner this many turns, unless it escapes first (this
-    // chance a turn) or the captor is defeated or merged; pirates, the Remnant and rebels take no prisoners
-    [StarData] public int PrisonerTurns = 50;
-    [StarData] public float PrisonerEscapeChance = 0.02f;
-    [StarData] public float PrisonerTradeValue = 5f; // a prisoner's worth in a trade, small so they are easy to exchange
-    [StarData] public float PrisonerTradeValuePerRank = 2f; // and this much more per rank
-    [StarData] public float PrisonerOwnValueMultiplier = 1.5f; // getting one's own admiral back is worth this much more
-    [StarData] public float PrisonerGiftTrustCap = 3f; // the most trust a prisoner returned in a trade earns, as a gift
-    // a cadet serving on a flank of a fleet learns each perk its admiral picks as a trait, which works once it is
-    // promoted, at this share of the perk (0.25 = 25%); at most MaxTraits, a new one replacing the oldest
-    [StarData] public float TraitStrength = 0.25f;
-    [StarData] public int MaxTraits = 5;
-    // an admiral leaves its fleet for one with no admiral when that fleet is at least this much more important (0.25 = 25%)
-    [StarData] public float AdmiralMoveImportanceMargin = 0.25f;
-    // turns the player has to choose an admiral's perk at a new rank before one is chosen for them
-    [StarData] public int PerkAutoPickTurns = 10;
-    // cadets: the capital trains one every CadetTrainingTurns turns, faster with the techs' and buildings' Cadet
-    // Training Bonus (a mod's academy building can add one), while fewer than MaxCadetsInPool wait in the cadet pool
-    [StarData] public int CadetTrainingTurns = 40;
-    [StarData] public int MaxCadetsInPool = 4;
-    // the cadet ranks and the experience for each, and for becoming an admiral, are in Content/Officers/CadetRanks.xml
-    // a cadet gains this share of the kill experience of the ships of its flank, and this when its flank leaves a
-    // battle it fought for a while
-    [StarData] public float CadetKillXpShare = 0.5f;
-    [StarData] public float CadetBattleXp = 10f;
-    // the chance a cadet is lost when its ship is destroyed, captured or left a derelict; otherwise it returns to the pool
-    [StarData] public float CadetLossChance = 0.5f;
+    // the admirals' and cadets' settings are in Content/Officers/OfficerSettings.yaml (Officers.OfficerSettings)
 
     // visual modifiers
     [StarData] public float SpaceportScale = 0.5f;
