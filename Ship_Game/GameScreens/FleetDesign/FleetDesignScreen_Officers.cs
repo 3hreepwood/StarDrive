@@ -385,7 +385,8 @@ namespace Ship_Game
             for (int i = 0; i < HasFlankBox.Length; ++i)
                 HasFlankBox[i] = false;
 
-            Ship flagship = fleet.Admiral != null ? fleet.AdmiralShip ?? fleet.CommandShip : null;
+            Officer admiral = fleet.Admiral; // read once: the sim thread changes it
+            Ship flagship = admiral != null ? fleet.AdmiralShip ?? fleet.CommandShip : null;
             Vector2 flagshipPos = default;
             float flagshipR = 0f;
             foreach (FleetDataNode node in fleet.DataNodes)
@@ -444,7 +445,7 @@ namespace Ship_Game
             {
                 FlagshipMarker = new RectF(flagshipPos.X - 8, flagshipPos.Y - flagshipR - 18, 16, 15);
                 batch.Draw(ResourceManager.Texture("UI/icon_star"), FlagshipMarker, Color.Gold);
-                string name = fleet.Admiral.Label;
+                string name = admiral.Label;
                 batch.DrawString(Fonts.Arial10, name, new Vector2(flagshipPos.X - Fonts.Arial10.TextWidth(name) / 2f, flagshipPos.Y + flagshipR + 2), Color.Gold);
             }
 

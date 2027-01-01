@@ -653,8 +653,9 @@ namespace Ship_Game
             {
                 if (!EmpireOfficers.Qualifies(fleet))
                     continue;
+                Officer seated = fleet.Admiral; // read once: the sim thread changes it
                 string text = string.Format(Localizer.Token(GameText.OfficerStatusFleet), fleet.Name, fleet.Ships.Count)
-                            + (fleet.Admiral != null ? $" - {fleet.Admiral.Name}" : "");
+                            + (seated != null ? $" - {seated.Name}" : "");
                 FleetPick.AddItem(new OfficerFleetPickItem(fleet, text));
             }
         }
