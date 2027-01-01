@@ -59,6 +59,34 @@ public class OfficerSettingsTests : StarDriveTest
         Assert.AreNotEqual(7, new OfficerSettings().AdmiralLostTurns, "reading a mod's file leaves later settings objects alone");
     }
 
+    // each step of experience about 1.5-1.7 times the step before
+    static void AssertSteadyCurve(float[] xp, string what)
+    {
+        for (int i = 2; i < xp.Length; ++i)
+        {
+            float step = xp[i] - xp[i - 1], before = xp[i - 1] - xp[i - 2];
+            float ratio = step / before;
+            Assert.IsTrue(ratio >= 1.45f && ratio <= 1.75f, $"{what}: step {i} is {ratio:0.00} times the one before, not about 1.5-1.7");
+        }
+    }
+
+    [TestMethod]
+    public void TheAdmiralAndCadetRanksRiseOnASteadyCurve()
+    {
+        float[] admiral = Enumerable.Range(1, EmpireOfficers.MaxRank).Select(EmpireOfficers.RankXp).ToArray();
+        AssertEqual(8, admiral.Length, "eight admiral ranks");
+        AssertSteadyCurve(admiral, "admiral ranks");
+        // a fighting admiral earns about 0.9 a turn (AI-only games), 12 turns a minute at normal speed
+        float turnsTo(int rank) => EmpireOfficers.RankXp(rank) / 0.9f;
+        Assert.IsTrue(turnsTo(2) <= 120, $"rank 2 early: {turnsTo(2)} turns of fighting");
+        Assert.IsTrue(turnsTo(5) >= 400 && turnsTo(5) <= 1000, $"rank 5 in mid game: {turnsTo(5)} turns");
+        Assert.IsTrue(turnsTo(8) >= 2000, $"rank 8 only late: {turnsTo(8)} turns");
+
+        float[] cadet = Enumerable.Range(1, EmpireOfficers.CadetRankCount).Select(EmpireOfficers.CadetLevelXp)
+                                  .Append(EmpireOfficers.PromotionXp).ToArray();
+        AssertSteadyCurve(cadet, "cadet ranks and the promotion");
+    }
+
     [TestMethod]
     public void GlobalsKeepsOnlyTheAdmiralsRule()
     {
