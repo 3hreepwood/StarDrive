@@ -579,6 +579,28 @@ namespace Ship_Game.Officers
             return promoted;
         }
 
+        // more admirals at a capped rank than it allows (an empire joined, or a shorter rank list): the least experienced
+        // step down, a rank at a time, to the highest rank with room; their experience and perks are kept
+        void KeepRankCaps(Empire empire)
+        {
+            for (int rank = MaxRank; rank > 1; --rank)
+            {
+                int cap = RankCap(rank);
+                if (cap == int.MaxValue)
+                    continue;
+                var holders = new Array<Officer>(All.Filter(o => o.Rank == rank));
+                if (holders.Count <= cap)
+                    continue;
+                holders.Sort(BestFirst);
+                for (int i = cap; i < holders.Count; ++i)
+                {
+                    holders[i].Rank = rank - 1;
+                    Note(empire, $"{holders[i].Name} steps down to rank {rank - 1}: rank {rank} is full", holders[i]);
+                }
+                Changed = true;
+            }
+        }
+
         // a rank with a cap in the rank file (the rare top ranks) is held by at most that many of the empire's admirals
         bool RoomAtRank(int rank)
         {
@@ -601,13 +623,11 @@ namespace Ship_Game.Officers
             {
                 if (officer.Temperament == Temperament.None)
                     officer.Temperament = Temperaments.Draw(empire); // a save from before temperaments
-                if (officer.Rank > MaxRank)
+                if (officer.Rank > MaxRank) // the rank list is shorter than when it was saved: the top rank, perks and experience kept
                 {
-                    // a save from before a shorter rank list (as the 10 ranks of old): the new top rank, its perks and
-                    // experience kept
-                    Note(empire, $"{officer.Name}: rank {officer.Rank} is now the top rank {MaxRank}", officer);
                     officer.Rank = MaxRank;
-                    Changed = true; // its fleet's bonus is worked out again
+                    Changed = true;
+                    KeepRankCaps(empire);
                 }
                 if (officer.AwayUntil > 0f && IsAvailable(officer, starDate))
                 {
@@ -772,9 +792,19 @@ namespace Ship_Game.Officers
             empire.Officers ??= new();
             foreach (Officer officer in joining.Officers.All)
             {
+                int oldId = officer.Id;
                 officer.Id = empire.Officers.NextId++;
                 empire.Officers.All.Add(officer);
+                foreach (Empire e in empire.Universe.Empires) // other admirals' nemesis links follow it to its new empire and id
+                    if (e.Officers != null)
+                        foreach (Officer o in e.Officers.All)
+                            if (o.NemesisEmpire == joining && o.NemesisId == oldId)
+                            {
+                                o.NemesisEmpire = empire;
+                                o.NemesisId = officer.Id;
+                            }
             }
+            empire.Officers.KeepRankCaps(empire);
             foreach (Cadet cadet in joining.Officers.Cadets)
             {
                 cadet.Id = empire.Officers.NextId++;

@@ -386,6 +386,65 @@ public class OfficerTests : StarDriveTest
     }
 
     [TestMethod]
+    public void AfterAMergeTheCappedRanksKeepTheirCapsTheLeastExperiencedSteppingDown()
+    {
+        OfficersOn();
+        EmpireOfficers.UpdateTurn(Player);
+        EmpireOfficers.UpdateTurn(Enemy);
+        int top = EmpireOfficers.MaxRank;
+        Assert.AreEqual(1, EmpireOfficers.RankCap(top), "setup: one holder of the top rank");
+        Officer ours = Player.Officers.All[0], theirs = Enemy.Officers.All[0];
+        ours.Rank = top;
+        ours.Experience = 5000f;
+        theirs.Rank = top;
+        theirs.Experience = 4000f;
+        theirs.Perks.Add("FocusedFire");
+
+        Player.AbsorbEmpire(Enemy);
+        AssertEqual(top, ours.Rank, "the more experienced keeps the top rank");
+        AssertEqual(top - 1, theirs.Rank, "the other steps down to the highest rank with room");
+        AssertEqual(4000f, theirs.Experience, "its experience kept");
+        CollectionAssert.Contains(theirs.Perks.ToArray(), "FocusedFire", "and its perks");
+        for (int rank = 2; rank <= top; ++rank)
+            Assert.IsTrue(Player.Officers.All.Count(o => o.Rank == rank) <= EmpireOfficers.RankCap(rank), $"rank {rank} within its cap");
+    }
+
+    [TestMethod]
+    public void AnAdmiralAboveTheTopRankIsTheTopRankOnlyWithRoom()
+    {
+        OfficersOn();
+        EmpireOfficers.UpdateTurn(Player);
+        Officer holder = Player.Officers.All[0];
+        holder.Rank = EmpireOfficers.MaxRank;
+        holder.Experience = 9000f;
+        Officer saved = Player.Officers.Recruit(Player);
+        saved.Rank = EmpireOfficers.MaxRank + 2; // saved with a longer rank list
+        saved.Experience = 100f;
+        EmpireOfficers.FleetChanged(Player);
+        EmpireOfficers.UpdateStep(Player);
+        AssertEqual(EmpireOfficers.MaxRank, holder.Rank);
+        AssertEqual(EmpireOfficers.MaxRank - 1, saved.Rank, "the top rank is full: the highest rank with room");
+    }
+
+    [TestMethod]
+    public void AMergeKeepsTheNemesisLinksToTheJoiningEmpiresAdmirals()
+    {
+        OfficersOn();
+        CreateThirdMajorEmpire();
+        EmpireOfficers.UpdateTurn(Player);
+        EmpireOfficers.UpdateTurn(Enemy);
+        EmpireOfficers.UpdateTurn(ThirdMajor);
+        Officer theirs = Enemy.Officers.All[0], watcher = ThirdMajor.Officers.All[0];
+        watcher.NemesisId = theirs.Id;
+        watcher.NemesisEmpire = Enemy;
+        watcher.NemesisName = theirs.Name;
+
+        Player.AbsorbEmpire(Enemy);
+        Assert.AreSame(Player, watcher.NemesisEmpire, "the nemesis now serves the empire it joined");
+        AssertEqual(theirs.Id, watcher.NemesisId, "under its new id");
+    }
+
+    [TestMethod]
     public void PiratesAndMinorFactionsHaveNoOfficers()
     {
         OfficersOn();
