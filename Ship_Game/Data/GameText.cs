@@ -6528,8 +6528,8 @@ namespace Ship_Game
         OfficerPopupChoose = 5606,
         /// <summary>Choose {1} rank {0} perks</summary>
         OfficerPopupChooseTwo = 5607,
-        /// <summary>Favoured by a {0} temperament</summary>
-        OfficerPerkFavoured = 5608,
+        /// <summary>Favored by a {0} temperament</summary>
+        OfficerPerkFavored = 5608,
         /// <summary>A bold commander</summary>
         OfficerDescBold = 5609,
         /// <summary>A cautious commander</summary>
@@ -6540,10 +6540,10 @@ namespace Ship_Game
         OfficerDescCommander = 5612,
         /// <summary>{0} who has not chosen a perk yet.</summary>
         OfficerDescNoPerk = 5613,
-        /// <summary>{0} who favours {1} perks, such as {2}.</summary>
-        OfficerDescFavoursOne = 5614,
-        /// <summary>{0} who favours {1} perks, such as {2} and {3}.</summary>
-        OfficerDescFavoursTwo = 5615,
+        /// <summary>{0} who favors {1} perks, such as {2}.</summary>
+        OfficerDescFavorsOne = 5614,
+        /// <summary>{0} who favors {1} perks, such as {2} and {3}.</summary>
+        OfficerDescFavorsTwo = 5615,
         /// <summary>Fleets led: {0}; no battles fought yet.</summary>
         OfficerDescNoRecord = 5616,
         /// <summary>Fleets led: {0}, battles: {1}, enemy ships destroyed: {2}, flagships lost: {3}, times captured: {4}.</summary>
@@ -6782,7 +6782,7 @@ namespace Ship_Game
         OfficerBonusShields = 5516,
         /// <summary>shield recharge</summary>
         OfficerBonusRecharge = 5517,
-        /// <summary>armour</summary>
+        /// <summary>armor</summary>
         OfficerBonusHull = 5518,
         /// <summary>ship experience</summary>
         OfficerBonusXp = 5519,
@@ -6814,7 +6814,7 @@ namespace Ship_Game
         OfficerBonusOrdnance = 5535,
         /// <summary>ordnance resupply</summary>
         OfficerBonusResupply = 5536,
-        /// <summary>boarding defence</summary>
+        /// <summary>boarding defense</summary>
         OfficerBonusBoarding = 5537,
         /// <summary>hangar speed</summary>
         OfficerBonusHangar = 5538,
@@ -6834,10 +6834,10 @@ namespace Ship_Game
         PerkSupplyLines = 5545,
         /// <summary>The fleet's ships make their own ordnance 25% faster.</summary>
         PerkSupplyLinesDesc = 5546,
-        /// <summary>Evasive Manoeuvres</summary>
-        PerkEvasiveManoeuvres = 5547,
+        /// <summary>Evasive Maneuvers</summary>
+        PerkEvasiveManeuvers = 5547,
         /// <summary>The fleet's ships turn 25% faster.</summary>
-        PerkEvasiveManoeuvresDesc = 5548,
+        PerkEvasiveManeuversDesc = 5548,
         /// <summary>Repel Boarders</summary>
         PerkRepelBoarders = 5549,
         /// <summary>The defenders of the fleet's ships hit boarders 50% harder.</summary>
@@ -6882,7 +6882,7 @@ namespace Ship_Game
         TemperamentCautious = 5579,
         /// <summary>Methodical</summary>
         TemperamentMethodical = 5580,
-        /// <summary>centre</summary>
+        /// <summary>center</summary>
         FlankCenter = 5581,
         /// <summary>left</summary>
         FlankLeft = 5582,

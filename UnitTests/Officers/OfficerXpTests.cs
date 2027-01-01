@@ -108,7 +108,7 @@ public class OfficerXpTests : StarDriveTest
         fleet.Update(new FixedSimTime(11f));
         ship.InCombat = false;
         fleet.Update(FixedSimTime.Zero);
-        AssertEqual(G.AdmiralBattleXp + G.AdmiralDefenceXp, admiral.Experience);
+        AssertEqual(G.AdmiralBattleXp + G.AdmiralDefenseXp, admiral.Experience);
     }
 
     [TestMethod]

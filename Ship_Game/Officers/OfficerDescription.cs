@@ -50,8 +50,8 @@ namespace Ship_Game.Officers
                     names.Add(perk.Name);
             string branch = BranchName((PerkBranch)best);
             return names.Count > 1
-                ? string.Format(Localizer.Token(GameText.OfficerDescFavoursTwo), commander, branch, names[0], names[1])
-                : string.Format(Localizer.Token(GameText.OfficerDescFavoursOne), commander, branch, names[0]);
+                ? string.Format(Localizer.Token(GameText.OfficerDescFavorsTwo), commander, branch, names[0], names[1])
+                : string.Format(Localizer.Token(GameText.OfficerDescFavorsOne), commander, branch, names[0]);
         }
 
         static string RecordSentence(Officer a)

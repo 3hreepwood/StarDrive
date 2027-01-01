@@ -373,22 +373,22 @@ public class OfficerPerkTests : StarDriveTest
     }
 
     [TestMethod]
-    public void ReinforcedHullsLetArmourTakeLessDamage()
+    public void ReinforcedHullsLetArmorTakeLessDamage()
     {
         Ship shooter = SpawnShip(Warship, Enemy, new Vector2(-20_000f, 0f));
         float Lost(Ship s)
         {
             PropertyInfo power = typeof(ShipModule).GetProperty(nameof(ShipModule.ShieldPower))!;
             foreach (ShipModule shield in s.GetShields())
-                power.SetValue(shield, 0f); // the shot reaches the armour
-            ShipModule armour = s.Modules.Find(m => m.ShieldPowerMax <= 0f && m.Active && m.ActualMaxHealth > 50f);
-            armour.SetHealth(armour.ActualMaxHealth, "test");
+                power.SetValue(shield, 0f); // the shot reaches the armor
+            ShipModule armor = s.Modules.Find(m => m.ShieldPowerMax <= 0f && m.Active && m.ActualMaxHealth > 50f);
+            armor.SetHealth(armor.ActualMaxHealth, "test");
             var shot = Projectile.Create(shooter.Weapons[0], shooter, shooter.Position, Vectors.Up, null, playSound: false);
-            armour.Damage(shot, 20f, out _);
-            return armour.ActualMaxHealth - armour.Health;
+            armor.Damage(shot, 20f, out _);
+            return armor.ActualMaxHealth - armor.Health;
         }
         (float without, float with) = Measure("ReinforcedHulls", Lost);
-        Assert.IsTrue(without > 0f, "setup: the armour takes damage");
+        Assert.IsTrue(without > 0f, "setup: the armor takes damage");
         AssertEqual(0.05f, without / 1.15f, with);
     }
 
@@ -452,7 +452,7 @@ public class OfficerPerkTests : StarDriveTest
         Assert.IsTrue(EmpireOfficers.PickPerk(Player, admiral, PerkBranch.Command));
         AssertEqual(0, AdmiralPerks.NextChoiceRank(admiral), "two chosen: rank 6 is done");
         Assert.IsFalse(EmpireOfficers.PickPerk(Player, admiral, PerkBranch.Defensive), "and no third");
-        AssertEqual(0.001f, 0.25f, fleet.OfficerBonus.TurnRate, "Evasive manoeuvres, rank 6's Tactical perk");
+        AssertEqual(0.001f, 0.25f, fleet.OfficerBonus.TurnRate, "Evasive maneuvers, rank 6's Tactical perk");
     }
 
     [TestMethod]
@@ -536,7 +536,7 @@ public class OfficerPerkTests : StarDriveTest
         EmpireOfficers.UpdateTurn(Enemy);
         Assert.AreSame(admiral, fleet.Admiral, "setup");
         AssertEqual(1 + 1 + 1 + 1 + 1 + 2 + 2, admiral.Perks.Count, "one perk each at ranks 1 to 5, two at 6 and 7");
-        CollectionAssert.IsSubsetOf(new[] { "TargetLock", "EvasiveManoeuvres", "HeavyOrdnance" }, admiral.Perks.ToArray(),
+        CollectionAssert.IsSubsetOf(new[] { "TargetLock", "EvasiveManeuvers", "HeavyOrdnance" }, admiral.Perks.ToArray(),
                                     "a Bold admiral's Tactical perks, and one more at each of ranks 6 and 7");
     }
 
@@ -570,9 +570,9 @@ public class OfficerPerkTests : StarDriveTest
     }
 
     [TestMethod]
-    public void EvasiveManoeuvresTurnTheShipsFaster()
+    public void EvasiveManeuversTurnTheShipsFaster()
     {
-        (float without, float with) = Measure("EvasiveManoeuvres", s => s.Stats.GetTurnRadsPerSec(s.Level));
+        (float without, float with) = Measure("EvasiveManeuvers", s => s.Stats.GetTurnRadsPerSec(s.Level));
         Assert.IsTrue(without > 0f && without * 1.25f < Ship.MaxTurnRadians, $"setup: {without}");
         AssertEqual(0.0001f, without * 1.25f, with);
     }

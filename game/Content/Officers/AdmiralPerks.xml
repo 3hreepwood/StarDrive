@@ -19,7 +19,7 @@
     FTL Speed Bonus        +share of warp speed
     Shield Power Bonus     +share of shield strength
     Shield Recharge        +share of shield recharge
-    Module HP Bonus        armour absorbs damage as if it had this share more hit points
+    Module HP Bonus        armor absorbs damage as if it had this share more hit points
     Ship Experience Bonus  +share of the experience the fleet's ships earn
     Veteran Crews          levels a ship gets once in its life when it serves under the admiral
     Tactical Genius        the admiral's Tactical perks count this many times (2 = doubled)
@@ -61,7 +61,7 @@
   <Perk Id="MissileDecoys"      NameId="5543" DescId="5544" Branch="Defensive" Rank="5"  Effect="ECM"                    Amount="0.15"/>
   <Perk Id="SupplyLines"        NameId="5545" DescId="5546" Branch="Command"   Rank="5"  Effect="Ordnance Resupply"      Amount="0.25"/>
 
-  <Perk Id="EvasiveManoeuvres"  NameId="5547" DescId="5548" Branch="Tactical"  Rank="6"  Effect="Turn Rate"              Amount="0.25"/>
+  <Perk Id="EvasiveManeuvers"  NameId="5547" DescId="5548" Branch="Tactical"  Rank="6"  Effect="Turn Rate"              Amount="0.25"/>
   <Perk Id="RepelBoarders"      NameId="5549" DescId="5550" Branch="Defensive" Rank="6"  Effect="Boarding Defense"       Amount="0.50"/>
   <Perk Id="FlightDeckDrills"   NameId="5551" DescId="5552" Branch="Command"   Rank="6"  Effect="Hangar Speed"           Amount="0.25"/>
 

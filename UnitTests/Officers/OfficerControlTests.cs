@@ -335,15 +335,15 @@ public class OfficerControlTests : StarDriveTest
         try
         {
             Assert.IsTrue(screen.PerkPopup, "the popup");
-            AssertEqual(Localizer.Token(GameText.OfficerPerksReach), screen.ReachLine, "the grey line on which flanks perks reach, under the perks");
+            AssertEqual(Localizer.Token(GameText.OfficerPerksReach), screen.ReachLine, "the gray line on which flanks perks reach, under the perks");
             Assert.IsTrue(screen.PerkButtons.All(b => b.Visible), "the rank's three perks are the choice buttons");
             Assert.IsFalse(screen.AssignButton.Visible || screen.PoolButton.Visible, "no orders but Confirm and Later");
             Assert.IsFalse(screen.ConfirmButton.Enabled, "nothing picked yet");
             AssertEqual(string.Format(Localizer.Token(GameText.OfficerAutoPicksIn), G.PerkAutoPickTurns), screen.AutoPickLine);
-            PerkBranch favoured = Temperaments.BranchOf(admiral.Temperament);
-            StringAssert.Contains(screen.PerkButtons[(int)favoured].Tooltip.Text,
-                                  string.Format(Localizer.Token(GameText.OfficerPerkFavoured), EmpireOfficers.TemperamentName(admiral.Temperament)),
-                                  "the perk the temperament favours is marked");
+            PerkBranch favored = Temperaments.BranchOf(admiral.Temperament);
+            StringAssert.Contains(screen.PerkButtons[(int)favored].Tooltip.Text,
+                                  string.Format(Localizer.Token(GameText.OfficerPerkFavored), EmpireOfficers.TemperamentName(admiral.Temperament)),
+                                  "the perk the temperament favors is marked");
 
             screen.PerkButtons[1].OnClick(screen.PerkButtons[1]);
             Universe.InvokePendingSimThreadActions();

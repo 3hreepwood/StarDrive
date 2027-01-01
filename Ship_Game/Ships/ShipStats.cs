@@ -246,7 +246,7 @@ namespace Ship_Game.Ships
             if (level > 0)
                 radsPerSec += radsPerSec * level * 0.05f;
 
-            radsPerSec *= 1f + (S.OfficerBonus?.TurnRate ?? 0f); // Evasive manoeuvres: the fleet admiral's perk
+            radsPerSec *= 1f + (S.OfficerBonus?.TurnRate ?? 0f); // Evasive maneuvers: the fleet admiral's perk
             radsPerSec *= (1 - S.TractorDamage / Mass).LowerBound(0);
             return Math.Min(radsPerSec, Ship.MaxTurnRadians);
         }

@@ -28,7 +28,7 @@ namespace Ship_Game
         Vector2 PressedAt;
         const float ClickSlop = 6f;
 
-        // the Command box right of the bottom centre panel, while Officers is on and no ship is selected
+        // the Command box right of the bottom center panel, while Officers is on and no ship is selected
         RectF CommandBoxRect;
         Selector CommandBox;
         Vector2 OfficersTitlePos;

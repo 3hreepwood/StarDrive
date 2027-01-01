@@ -80,17 +80,17 @@ public class OfficerDescriptionTests : StarDriveTest
         a.Perks.Add(AdmiralPerks.Of(3, PerkBranch.Defensive).Id);
         a.FleetsLed = 2; a.Battles = 5; a.ShipsDestroyed = 14; a.FlagshipsLost = 1; a.TimesCaptured = 1;
         string text = OfficerDescription.Of(a);
-        StringAssert.StartsWith(text, string.Format(Localizer.Token(GameText.OfficerDescFavoursTwo), Localizer.Token(GameText.OfficerDescBold),
+        StringAssert.StartsWith(text, string.Format(Localizer.Token(GameText.OfficerDescFavorsTwo), Localizer.Token(GameText.OfficerDescBold),
                                                     Localizer.Token(GameText.PerkBranchDefensive),
                                                     AdmiralPerks.Of(3, PerkBranch.Defensive).Name, AdmiralPerks.Of(1, PerkBranch.Defensive).Name),
                                 "the branch picked most, its latest two perks");
         StringAssert.EndsWith(text, string.Format(Localizer.Token(GameText.OfficerDescRecord), 2, 5, 14, 1, 1), "then its record");
 
-        a.Temperament = Temperament.Methodical; // favours Command
+        a.Temperament = Temperament.Methodical; // favors Command
         a.Perks.Clear();
         a.Perks.Add(AdmiralPerks.Of(1, PerkBranch.Defensive).Id);
         a.Perks.Add(AdmiralPerks.Of(2, PerkBranch.Command).Id);
-        StringAssert.Contains(OfficerDescription.Of(a), string.Format(Localizer.Token(GameText.OfficerDescFavoursOne), Localizer.Token(GameText.OfficerDescMethodical),
+        StringAssert.Contains(OfficerDescription.Of(a), string.Format(Localizer.Token(GameText.OfficerDescFavorsOne), Localizer.Token(GameText.OfficerDescMethodical),
                                                                       Localizer.Token(GameText.OfficerCommand), AdmiralPerks.Of(2, PerkBranch.Command).Name),
                               "a tie: the temperament's branch (Methodical: Command)");
     }

@@ -337,7 +337,7 @@ namespace Ship_Game.Officers
         static float TurnsToStarDate(int turns) => turns * 0.1f;
 
         // how much a fleet needs a good admiral, the same rule for the player and the AI: a fleet on a task (the AI's war
-        // and defence fleets) before one without, then the stronger first
+        // and defense fleets) before one without, then the stronger first
         public static float Importance(Fleet fleet) => fleet.GetStrength() + (fleet.FleetTask != null ? OnTaskImportance : 0f);
         const float OnTaskImportance = 1e9f; // above any fleet's strength
 
@@ -564,7 +564,7 @@ namespace Ship_Game.Officers
             OfficerSettings g = ResourceManager.OfficerSettings;
             if (fleet.Admiral != null)
                 ++fleet.Admiral.Battles; // its record
-            AddFleetXp(fleet, g.AdmiralBattleXp + (defendedOurPlanet ? g.AdmiralDefenceXp : 0f));
+            AddFleetXp(fleet, g.AdmiralBattleXp + (defendedOurPlanet ? g.AdmiralDefenseXp : 0f));
         }
 
         bool Gain(Officer admiral, float xp)

@@ -39,7 +39,7 @@ namespace Ship_Game
         int PicksLeft, AutoPickTurnsLeft;
         string AutoPickText;
         internal string AutoPickLine => AutoPickText; // "Auto-picks in N turns", beside Confirm and Later
-        PerkBranch Favoured; // the branch the admiral's temperament favours, marked with a star
+        PerkBranch Favored; // the branch the admiral's temperament favors, marked with a star
         UILabel RecordLabel;
         RectF PortraitBadge; // the gold "!" on the portrait while a perk choice waits
         internal Cadet SelectedCadet { get; private set; } // a cadet of the Cadets tab, instead of an admiral
@@ -541,7 +541,7 @@ namespace Ship_Game
         {
             float colW = (PerksRect.W - 60) / 3f;
             int pending = AdmiralPerks.NextChoiceRank(a);
-            Favoured = Temperaments.BranchOf(a.Temperament); // its perk is starred, before the buttons are made
+            Favored = Temperaments.BranchOf(a.Temperament); // its perk is starred, before the buttons are made
             if (scrollToRank)
                 FirstRow = Math.Clamp((pending != 0 ? pending : a.Rank) - RowsShown, 0, EmpireOfficers.MaxRank - RowsShown);
             RowsText = $"{FirstRow + 1}-{FirstRow + RowsShown} / {EmpireOfficers.MaxRank}";
@@ -568,8 +568,8 @@ namespace Ship_Game
                     {
                         UIButton button = PerkButtons[c];
                         button.Text = perk.Name;
-                        button.Tooltip = perk.Branch == Favoured
-                            ? perk.Description + "\n" + string.Format(Localizer.Token(GameText.OfficerPerkFavoured), EmpireOfficers.TemperamentName(a.Temperament))
+                        button.Tooltip = perk.Branch == Favored
+                            ? perk.Description + "\n" + string.Format(Localizer.Token(GameText.OfficerPerkFavored), EmpireOfficers.TemperamentName(a.Temperament))
                             : perk.Description;
                         button.Pos = new Vector2(rect.X, rect.Y - 2);
                         button.Size = new Vector2(rect.W, 26);
@@ -834,7 +834,7 @@ namespace Ship_Game
             batch.SafeEnd();
         }
 
-        // the popup: a gold frame on each perk picked, a star on the one the temperament favours, and the auto-pick line
+        // the popup: a gold frame on each perk picked, a star on the one the temperament favors, and the auto-pick line
         void DrawPopupPicks(SpriteBatch batch)
         {
             SubTexture star = ResourceManager.Texture("UI/icon_star");
@@ -849,7 +849,7 @@ namespace Ship_Game
                     batch.DrawRectangle(r, Color.Gold);
                     batch.DrawRectangle(new RectF(r.X + 1, r.Y + 1, r.W - 2, r.H - 2), Color.Gold);
                 }
-                if (Branches[c] == Favoured)
+                if (Branches[c] == Favored)
                     batch.Draw(star, new Rectangle((int)(button.X + button.Width - 20), (int)button.Y + 6, 14, 13), Color.Gold);
             }
             if (AutoPickText != null)

@@ -18,7 +18,7 @@ namespace Ship_Game.Officers
         // experience
         [StarData] public float AdmiralKillXpShare = 0.5f;
         [StarData] public float AdmiralBattleXp = 10f;
-        [StarData] public float AdmiralDefenceXp = 15f;
+        [StarData] public float AdmiralDefenseXp = 15f;
         [StarData] public float AdmiralXpBonusPerRank = 0.1f;
         [StarData] public float CadetKillXpShare = 0.5f;
         [StarData] public float CadetBattleXp = 10f;

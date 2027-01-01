@@ -59,7 +59,7 @@ public class OfficerNicknameTests : StarDriveTest
         AssertEqual(WinKind.Attack, EmpireOfficers.BigWin(Battle(100, 100, 60, 20)), "the enemy lost three times as much");
         AssertEqual(WinKind.None, EmpireOfficers.BigWin(Battle(100, 100, 30, 20)), "only one and a half times: no big win");
         AssertEqual(WinKind.Outnumbered, EmpireOfficers.BigWin(Battle(100, 200, 40, 30)), "won against twice our strength");
-        AssertEqual(WinKind.Defence, EmpireOfficers.BigWin(Battle(100, 100, 40, 30, defended: true)), "won defending our system");
+        AssertEqual(WinKind.Defense, EmpireOfficers.BigWin(Battle(100, 100, 40, 30, defended: true)), "won defending our system");
         AssertEqual(WinKind.None, EmpireOfficers.BigWin(Battle(100, 100, 10, 0)), "a skirmish: under a quarter of our strength");
         AssertEqual(WinKind.None, EmpireOfficers.BigWin(Battle(100, 200, 30, 40, defended: true)), "lost more than the enemy: no win");
     }
@@ -69,8 +69,8 @@ public class OfficerNicknameTests : StarDriveTest
     {
         AssertEqual(GameText.NicknameLion, EmpireOfficers.NicknamePattern(WinKind.Attack, Temperament.Bold));
         AssertEqual(GameText.NicknameHammer, EmpireOfficers.NicknamePattern(WinKind.Attack, Temperament.Methodical));
-        AssertEqual(GameText.NicknameShield, EmpireOfficers.NicknamePattern(WinKind.Defence, Temperament.Cautious));
-        AssertEqual(GameText.NicknameWall, EmpireOfficers.NicknamePattern(WinKind.Defence, Temperament.Methodical));
+        AssertEqual(GameText.NicknameShield, EmpireOfficers.NicknamePattern(WinKind.Defense, Temperament.Cautious));
+        AssertEqual(GameText.NicknameWall, EmpireOfficers.NicknamePattern(WinKind.Defense, Temperament.Methodical));
         AssertEqual(GameText.NicknameGhost, EmpireOfficers.NicknamePattern(WinKind.Outnumbered, Temperament.Bold));
     }
 
@@ -114,7 +114,7 @@ public class OfficerNicknameTests : StarDriveTest
         ship.AddKill(enemy); // our ship destroys the enemy's
         ship.InCombat = false;
         fleet.Update(FixedSimTime.Zero); // and it ends: judged
-        AssertEqual(string.Format(Localizer.Token(EmpireOfficers.NicknamePattern(WinKind.Defence, admiral.Temperament)), Home.System.Name),
+        AssertEqual(string.Format(Localizer.Token(EmpireOfficers.NicknamePattern(WinKind.Defense, admiral.Temperament)), Home.System.Name),
                     admiral.Nickname, "a win defending our system");
     }
 }

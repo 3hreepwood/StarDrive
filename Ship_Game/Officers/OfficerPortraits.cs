@@ -37,7 +37,7 @@ namespace Ship_Game.Officers
         public static SubTexture RacePortrait(Empire empire)
             => empire?.data?.PortraitName is { Length: > 0 } race ? ResourceManager.TextureOrNull("Portraits/" + race) : null;
 
-        // the picture fitted into the box, keeping its shape and centred; false (nothing drawn) without one
+        // the picture fitted into the box, keeping its shape and centered; false (nothing drawn) without one
         public static bool Draw(SpriteBatch batch, SubTexture face, RectF box)
         {
             if (face == null)

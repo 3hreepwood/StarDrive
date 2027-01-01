@@ -889,7 +889,7 @@ namespace Ship_Game
             }
         }
 
-        // the i-th of the rank's stars under an admiral's ring label: 8 pixels each, 1 apart, the row centred on x
+        // the i-th of the rank's stars under an admiral's ring label: 8 pixels each, 1 apart, the row centered on x
         internal static RectF AdmiralRankStar(float x, float y, int rank, int i)
             => new(x - (rank * 9f - 1f) / 2f + i * 9f, y, 8f, 8f);
 

@@ -10,7 +10,7 @@ OfficerSettings:
   # EXPERIENCE: how fast admirals and cadets rise through their ranks
   AdmiralKillXpShare: 0.5 # an admiral gains this share of the experience its fleet's ships earn for kills
   AdmiralBattleXp: 10 # experience when its fleet leaves a battle of at least 10 seconds
-  AdmiralDefenceXp: 15 # and this much more when that battle was in a system with one of its empire's planets
+  AdmiralDefenseXp: 15 # and this much more when that battle was in a system with one of its empire's planets
   AdmiralXpBonusPerRank: 0.1 # ships in an admiral's fleet earn experience this much faster per rank (0.1 = +10% a rank)
   CadetKillXpShare: 0.5 # a cadet gains this share of the kill experience of the ships of its flank
   CadetBattleXp: 10 # and this when its flank leaves a battle of at least 10 seconds

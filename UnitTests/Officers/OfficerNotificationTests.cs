@@ -198,13 +198,13 @@ public class OfficerNotificationTests : StarDriveTest
     }
 
     [TestMethod]
-    public void TheRingHasOneSmallStarPerRankInARowCentredUnderTheLabel()
+    public void TheRingHasOneSmallStarPerRankInARowCenteredUnderTheLabel()
     {
         for (int rank = 1; rank <= EmpireOfficers.MaxRank; ++rank)
         {
             var first = UniverseScreen.AdmiralRankStar(500f, 300f, rank, 0);
             var last = UniverseScreen.AdmiralRankStar(500f, 300f, rank, rank - 1);
-            AssertEqual(500f, (first.X + last.Right) / 2f, $"rank {rank}: the row is centred under the label");
+            AssertEqual(500f, (first.X + last.Right) / 2f, $"rank {rank}: the row is centered under the label");
             for (int i = 0; i < rank; ++i)
             {
                 var star = UniverseScreen.AdmiralRankStar(500f, 300f, rank, i);

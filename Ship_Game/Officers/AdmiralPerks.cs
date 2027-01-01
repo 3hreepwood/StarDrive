@@ -189,7 +189,7 @@ namespace Ship_Game.Officers
         public float FtlSpeed;       // +share of warp speed
         public float ShieldPower;    // +share of shield strength
         public float ShieldRecharge; // +share of shield recharge
-        public float Hull;           // armour takes damage as if it had this share more hit points
+        public float Hull;           // armor takes damage as if it had this share more hit points
         public float Experience;     // +share of the experience the fleet's ships earn
         public int VeteranLevels;    // levels a ship gets once in its life when it serves under the admiral
         public float LastStand;      // +share of weapon damage while the ship is below LastStandHealth

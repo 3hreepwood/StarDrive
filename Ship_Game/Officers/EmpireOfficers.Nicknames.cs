@@ -20,7 +20,7 @@ namespace Ship_Game.Officers
         }
     }
 
-    public enum WinKind { None, Attack, Defence, Outnumbered }
+    public enum WinKind { None, Attack, Defense, Outnumbered }
 
     // earned nicknames: a big win gives the admiral a title from the system's name, by the kind of win and its
     // temperament; it keeps its first, and only a bigger win (more enemy strength destroyed) replaces it. The AI's too
@@ -37,7 +37,7 @@ namespace Ship_Game.Officers
             if (r.OurStart > 0f && r.EnemyStart >= g.NicknameOutnumberedRatio * r.OurStart)
                 return WinKind.Outnumbered;
             if (r.Defended)
-                return WinKind.Defence;
+                return WinKind.Defense;
             return r.EnemyLost >= g.NicknameWinRatio * r.OurLost ? WinKind.Attack : WinKind.None;
         }
 
@@ -45,7 +45,7 @@ namespace Ship_Game.Officers
         public static GameText NicknamePattern(WinKind kind, Temperament temperament) => kind switch
         {
             WinKind.Outnumbered => GameText.NicknameGhost,
-            WinKind.Defence => temperament switch
+            WinKind.Defense => temperament switch
             {
                 Temperament.Bold => GameText.NicknameBulwark,
                 Temperament.Methodical => GameText.NicknameWall,
