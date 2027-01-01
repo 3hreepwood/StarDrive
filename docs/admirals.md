@@ -16,8 +16,9 @@ A mod gives each race its own officer names and faces with two kinds of files.
 
 ## Portraits
 
-`Textures/Officers/Portraits/<ShipType>/<Name>.jpg` (or `.png`), in the mod's `Textures` folder (or the game's), the
-file named exactly as the officer: `Textures/Officers/Portraits/fed/Picard.jpg`.
+`Textures/Officers/Portraits/<ShipType>/<Name>.png` (PNG, as the game's other textures), in the mod's `Textures` folder
+(or the game's), the file named exactly as the officer: `Textures/Officers/Portraits/fed/Picard.png`. Only a `.png`
+counts as the officer's picture.
 
 - They are ordinary textures: the game's normal Textures lookup finds them (the mod's file over the game's), packs each
   race's folder into one texture the first time a face of that race is needed, and keeps it. A short pause the first

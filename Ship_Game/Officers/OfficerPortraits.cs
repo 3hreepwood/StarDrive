@@ -4,7 +4,7 @@ using Color = Microsoft.Xna.Framework.Color;
 
 namespace Ship_Game.Officers
 {
-    // officers' faces: Textures/Officers/Portraits/<ShipType>/<Name>.jpg or .png, the mod's or the game's, textures as
+    // officers' faces: Textures/Officers/Portraits/<ShipType>/<Name>.png, the mod's or the game's, textures as
     // any other: ResourceManager.TextureOrNull packs the race's folder into an atlas, reads it once and keeps it.
     // Looking one up checks the files, so the screens look up a face when they build their texts, not each frame
     public static class OfficerPortraits

@@ -818,10 +818,9 @@ namespace Ship_Game.Officers
             return names.ToArray();
         }
 
-        // the officer has a portrait: Textures/Officers/Portraits/<ShipType>/<Name>.jpg or .png, the mod's or the game's
+        // the officer has a portrait: Textures/Officers/Portraits/<ShipType>/<Name>.png, the mod's or the game's
         public static bool HasPortrait(string shipType, string name)
-            => ResourceManager.GetModOrVanillaFile($"Textures/Officers/Portraits/{shipType}/{name}.jpg") != null
-            || ResourceManager.GetModOrVanillaFile($"Textures/Officers/Portraits/{shipType}/{name}.png") != null;
+            => ResourceManager.GetModOrVanillaFile($"Textures/Officers/Portraits/{shipType}/{name}.png") != null;
 
         // a name from the list no living officer of the empire has, one with a portrait first, at random among them;
         // with none left, one invented as before
