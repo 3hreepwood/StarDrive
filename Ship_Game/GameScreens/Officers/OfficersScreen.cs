@@ -704,7 +704,8 @@ namespace Ship_Game
         // the gold "!" badge of an officer whose perk choice waits, at the top right of its portrait
         internal static RectF BadgeOn(RectF portrait) => new(portrait.Right - 9, portrait.Y - 5, 14, 16);
 
-        // the officer's face in its frame, or the "Portrait" placeholder when its name has no picture
+        // the officer's face in its frame (its own picture or its race's leader portrait), or the "Portrait" placeholder
+        // when both are missing
         internal static void DrawPortrait(SpriteBatch batch, RectF box, SubTexture face)
         {
             if (!OfficerPortraits.Draw(batch, face, box))

@@ -55,6 +55,20 @@ public class OfficerPortraitTests : UIScaleTestBase
         });
 
     [TestMethod]
+    public void WithoutItsOwnPictureAnOfficerShowsItsRacesLeaderPortraitElseNone()
+    {
+        CreateUniverseAndPlayerEmpire();
+        SubTexture race = OfficerPortraits.RacePortrait(Player);
+        Assert.IsNotNull(race, "setup: the race has a leader portrait");
+        Assert.AreSame(Player.data.PortraitTex, race, "the diplomacy screen's portrait");
+        Assert.AreSame(race, OfficerPortraits.Of(Player, "Nobody"), "a name without a picture");
+        string was = Player.data.PortraitName;
+        Player.data.PortraitName = "NoSuchRace";
+        try { Assert.IsNull(OfficerPortraits.Of(Player, "Nobody"), "no leader portrait either: the empty box"); }
+        finally { Player.data.PortraitName = was; }
+    }
+
+    [TestMethod]
     public void TheFleetScreensOfficerRowsCarryTheirFaces()
     {
         OnScreen(1920, 1080, 1, () =>
@@ -74,7 +88,8 @@ public class OfficerPortraitTests : UIScaleTestBase
                 screen.FillOfficerList();
                 FleetOfficerListItem[] rows = screen.OfficerList.List.AllEntries.ToArray();
                 Assert.IsNotNull(rows.Single(r => r.Admiral == picard).Face, "Picard's row shows the face");
-                Assert.IsNull(rows.Single(r => r.Admiral == other).Face, "no picture: the empty box with the stars");
+                Assert.AreSame(OfficerPortraits.RacePortrait(player), rows.Single(r => r.Admiral == other).Face,
+                               "no picture of its own: the race's leader portrait");
 
                 Cadet cadet = player.Officers.NewCadet(player);
                 cadet.Name = "Picard";

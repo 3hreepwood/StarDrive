@@ -14,7 +14,14 @@ namespace Ship_Game.Officers
             => shipType.NotEmpty() && name.NotEmpty() && EmpireOfficers.HasPortrait(shipType, name)
              ? ResourceManager.ContentTextureOrNull($"Officers/Portraits/{shipType}/{name}") : null;
 
-        public static SubTexture Of(Empire empire, string name) => OwnPicture(empire?.data?.Traits?.ShipType, name);
+        // the officer's face: its own picture, else its race's leader portrait (the one the diplomacy screen shows);
+        // null, for the empty box, when that is missing too
+        public static SubTexture Of(Empire empire, string name)
+            => OwnPicture(empire?.data?.Traits?.ShipType, name) ?? RacePortrait(empire);
+
+        // the race's leader portrait, Portraits/<PortraitName> as EmpireData.PortraitTex, but null when it is missing
+        public static SubTexture RacePortrait(Empire empire)
+            => empire?.data?.PortraitName is { Length: > 0 } race ? ResourceManager.TextureOrNull("Portraits/" + race) : null;
 
         // the picture fitted into the box, keeping its shape and centred; false (nothing drawn) without one
         public static bool Draw(SpriteBatch batch, SubTexture face, RectF box)

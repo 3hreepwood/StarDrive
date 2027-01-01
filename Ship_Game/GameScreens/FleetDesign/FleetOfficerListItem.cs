@@ -8,8 +8,9 @@ using Rectangle = SDGraphics.Rectangle;
 // ReSharper disable once CheckNamespace
 namespace Ship_Game
 {
-    // a row of the fleet screen's officers list (Officers on): the officer's face (its head) with the rank as stars
-    // over its chin, or an empty box with the stars when the name has no picture, and a gold "!" when a perk choice
+    // a row of the fleet screen's officers list (Officers on): the officer's face (its head; its race's leader portrait
+    // without a picture of its own) with the rank as stars over its chin, or an empty box with the stars when both are
+    // missing, and a gold "!" when a perk choice
     // waits; "Name, Temperament", the rank and status (red when away or a prisoner), and a lock when locked; its texts
     // and face are found when the list is filled, only when the officers change
     public sealed class FleetOfficerListItem : ScrollListItem<FleetOfficerListItem>
