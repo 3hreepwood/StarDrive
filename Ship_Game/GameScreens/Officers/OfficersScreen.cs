@@ -237,7 +237,7 @@ namespace Ship_Game
 
         // the turns the capital takes to train a cadet at its current rate, its techs' and buildings' bonuses included
         internal static int TurnsPerCadet(Empire player)
-            => Math.Max(1, (int)Math.Round(1f / EmpireOfficers.CadetsPerTurn(player)));
+            => Math.Max(1, (int)Math.Round(1f / (player.Officers?.CadetsThisTurn(player) ?? EmpireOfficers.CadetsPerTurn(player))));
 
         // a cadet's place: in the cadet pool, or its fleet, flank and ship
         internal static string StatusOf(Cadet cadet)

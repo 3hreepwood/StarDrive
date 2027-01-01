@@ -303,6 +303,10 @@ public class OfficerCadetTests : StarDriveTest
         Player.data.CadetExperienceBonus = 1f;
         float before = cadet.Experience;
         EmpireOfficers.AddCadetXp(Player, cadet, 10f);
+        AssertEqual(before + 10f, cadet.Experience, "a bonus gained in the turn works from the next (worked out once a turn)");
+        EmpireOfficers.UpdateTurn(Player);
+        before = cadet.Experience;
+        EmpireOfficers.AddCadetXp(Player, cadet, 10f);
         AssertEqual(before + 20f, cadet.Experience, "faster with the Cadet Experience Bonus");
     }
 
@@ -536,6 +540,7 @@ public class OfficerCadetTests : StarDriveTest
             StringAssert.Contains(header, string.Format(Localizer.Token(GameText.OfficersCadetsCount), 1, G.MaxCadetsInPool), "back in the pool, to be placed");
             StringAssert.Contains(header, string.Format(Localizer.Token(GameText.OfficersTraining), G.CadetTrainingTurns), "Training: 1 cadet / 40 turns");
             PlaceCadetBuilding(Home, training: 1f, experience: 0f, capitalOnly: false);
+            EmpireOfficers.UpdateTurn(Player); // the bonuses are worked out once a turn
             StringAssert.Contains(OfficersScreen.Header(Player), string.Format(Localizer.Token(GameText.OfficersTraining), G.CadetTrainingTurns / 2),
                                   "faster with a building's bonus");
         }

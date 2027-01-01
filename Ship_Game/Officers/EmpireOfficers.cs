@@ -33,6 +33,7 @@ namespace Ship_Game.Officers
             if (!Serve(empire))
                 return;
             EmpireOfficers officers = Of(empire);
+            officers.WorkOutTurnBonuses(empire);
             officers.FreePrisoners(empire);
             officers.TrainCadets(empire);
             officers.PromoteCadets(empire);

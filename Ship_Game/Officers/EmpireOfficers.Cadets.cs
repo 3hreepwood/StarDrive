@@ -69,12 +69,38 @@ namespace Ship_Game.Officers
         public static float CadetsPerTurn(Empire empire)
             => (1f + TrainingBonus(empire)) / Math.Max(1, G.CadetTrainingTurns);
 
+        // the two bonuses as of the start of this turn; not saved
+        float TurnTrainingBonus, TurnXpBonus;
+        bool TurnBonusesKnown;
+
+        void WorkOutTurnBonuses(Empire empire)
+        {
+            TurnTrainingBonus = TrainingBonus(empire);
+            TurnXpBonus = ExperienceBonus(empire);
+            TurnBonusesKnown = true;
+        }
+
+        float CadetXpBonus(Empire empire)
+        {
+            if (!TurnBonusesKnown)
+                WorkOutTurnBonuses(empire);
+            return TurnXpBonus;
+        }
+
+        // the share of a cadet the capital trains this turn
+        public float CadetsThisTurn(Empire empire)
+        {
+            if (!TurnBonusesKnown)
+                WorkOutTurnBonuses(empire);
+            return (1f + TurnTrainingBonus) / Math.Max(1, G.CadetTrainingTurns);
+        }
+
         // the turns to the next cadet, 0 when none is trained (no capital, or the pool is full)
         public int TurnsToNextCadet(Empire empire)
         {
             if (empire.Capital == null || CadetsInPool >= G.MaxCadetsInPool)
                 return 0;
-            return Math.Max(1, (int)Math.Ceiling((1f - 0.0001f - CadetProgress) / CadetsPerTurn(empire)));
+            return Math.Max(1, (int)Math.Ceiling((1f - 0.0001f - CadetProgress) / CadetsThisTurn(empire)));
         }
 
         // once a turn: the capital trains, while the pool has room; no capital, no training
@@ -82,7 +108,7 @@ namespace Ship_Game.Officers
         {
             if (empire.Capital == null || CadetsInPool >= G.MaxCadetsInPool)
                 return;
-            CadetProgress += CadetsPerTurn(empire);
+            CadetProgress += CadetsThisTurn(empire);
             if (CadetProgress < 1f - 0.0001f) // forty 1/40ths add up to a hair under 1
                 return;
             CadetProgress -= 1f;
@@ -130,7 +156,7 @@ namespace Ship_Game.Officers
         {
             if (xp <= 0f || empire.Officers is not { } officers)
                 return;
-            cadet.Experience += xp * (1f + ExperienceBonus(empire));
+            cadet.Experience += xp * (1f + officers.CadetXpBonus(empire));
             while (cadet.Level < CadetRankCount && cadet.Experience >= CadetLevelXp(cadet.Level + 1))
             {
                 ++cadet.Level;
