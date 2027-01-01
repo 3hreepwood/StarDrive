@@ -88,6 +88,32 @@ public class OfficerSettingsTests : StarDriveTest
     }
 
     [TestMethod]
+    public void TheAdmiralsRuleAndTheOfficersScreenOpenTheAdmiralsCodexEntry()
+    {
+        Ship_Game.Codex.CodexHooks.Reload();
+        foreach (GameText tip in new[] { GameText.OfficersRuleTip, GameText.OfficerAssignTip, GameText.OfficerLockTip, GameText.OfficerGoTip })
+            AssertEqual("warfare_admirals", Ship_Game.Codex.CodexHooks.Find(tip), $"{tip} opens the Admirals entry");
+        Assert.IsTrue(Ship_Game.Codex.CodexEntry.HookableUids(Ship_Game.Codex.CodexEntry.LoadAll()).Contains("warfare_admirals"),
+                      "a visible entry with a body");
+
+        string english = Localizer.Token("CodexWarfareAdmiralsText");
+        StringAssert.Contains(english, "flagship");
+        try
+        {
+            foreach (Language language in new[] { Language.Russian, Language.Spanish, Language.Ukrainian, Language.Portuguese })
+            {
+                ResourceManager.LoadLanguage(language);
+                Assert.AreNotEqual(english, Localizer.Token("CodexWarfareAdmiralsText"), $"written in {language}");
+                Assert.AreNotEqual("Admirals", Localizer.Token("CodexWarfareAdmirals"), $"its title in {language}");
+            }
+        }
+        finally
+        {
+            ResourceManager.LoadLanguage(Language.English);
+        }
+    }
+
+    [TestMethod]
     public void GlobalsKeepsOnlyTheAdmiralsRule()
     {
         string[] globals = typeof(GamePlayGlobals).GetFields().Select(f => f.Name).ToArray();

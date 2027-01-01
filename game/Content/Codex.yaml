@@ -147,6 +147,8 @@
     -
       UID: warfare_hull_plates
     -
+      UID: warfare_admirals
+    -
       UID: warfare_ship_death
       Children:
         -
