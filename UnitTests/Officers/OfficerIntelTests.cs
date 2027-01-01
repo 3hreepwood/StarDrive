@@ -1,6 +1,7 @@
 using System.Linq;
 using System.Reflection;
 using Microsoft.VisualStudio.TestTools.UnitTesting;
+using SDGraphics;
 using SDUtils;
 using Ship_Game;
 using Ship_Game.Fleets;
@@ -53,6 +54,26 @@ public class OfficerIntelTests : StarDriveTest
     }
 
     void Infiltration(byte level) => Player.GetEspionage(Enemy).SetInfiltrationLevelTo(level);
+
+    [TestMethod]
+    public void TheEnemyAdmiralLineShowsASmallFaceWhenItsNameIsShown()
+    {
+        (Fleet fleet, Officer enemy) = Led(Enemy, 0f);
+        Ship ship = fleet.Ships[0];
+        var label = new EnemyAdmiralLabel();
+        Infiltration(1);
+        Assert.IsNull(label.FaceFor(Player, ship), "unknown: no face");
+        Infiltration(2);
+        UState.StarDate += 1f; // a new turn: the line is made again
+        SubTexture face = label.FaceFor(Player, ship);
+        Assert.IsNotNull(face, "its name shown: a face");
+        Assert.AreSame(OfficerPortraits.Of(Enemy, enemy.Name), face, "the admiral's, of its own race");
+        EmpireOfficers.Release(fleet, evenLocked: true);
+        Enemy.Officers.Version++;
+        Assert.IsNull(label.FaceFor(Player, ship), "no admiral: no face");
+        (Fleet mine, Officer _) = Led(Player, 5000f);
+        Assert.IsNull(new EnemyAdmiralLabel().FaceFor(Player, mine.Ships[0]), "none for our own admirals' ships");
+    }
 
     [TestMethod]
     public void TheInfiltrationLevelShowsTheEnemyAdmiralsNameThenItsPerks()

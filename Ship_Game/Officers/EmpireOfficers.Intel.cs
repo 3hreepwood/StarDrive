@@ -63,6 +63,15 @@ namespace Ship_Game.Officers
             return line(text);
         }
 
+        // the enemy ship's admiral when the player's spies know its name, as the line shows it; null when the line shows
+        // none, "unknown" or "none"
+        public static Officer KnownEnemyAdmiral(Empire player, Ship ship)
+        {
+            if (!player.Universe.P.EnableOfficers || ship?.Loyalty == null || ship.Loyalty == player || ship.Fleet?.Admiral is not { } admiral)
+                return null;
+            return IntelOn(player, ship.Loyalty) != AdmiralIntel.None ? admiral : null;
+        }
+
         // the enemy ship that dealt the last blow to the flagship, by a shot, a beam or itself
         static Ship LastAttacker(Ship flagship) => flagship.LastDamagedBy switch
         {
