@@ -24,7 +24,6 @@ namespace Ship_Game.Officers
         [StarData] public float CadetBattleXp = 10f;
 
         // who leads which fleet
-        [StarData] public int AdmiralSwapRankGap = 1;
         [StarData] public int AdmiralSwapCooldownTurns = 10;
         [StarData] public float AdmiralMoveImportanceMargin = 0.25f;
 

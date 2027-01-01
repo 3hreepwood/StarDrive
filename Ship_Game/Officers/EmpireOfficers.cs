@@ -629,8 +629,11 @@ namespace Ship_Game.Officers
         }
 
         // the fleets that can have an admiral are sorted by importance; the best free admirals go to the most important
-        // fleets without one, then a free admiral at least AdmiralSwapRankGap ranks above the admiral of a more important
+        // fleets without one, then a free admiral at least a rank (SwapRankGap) above the admiral of a more important
         // fleet takes it, unless that admiral is locked or took the fleet less than AdmiralSwapCooldownTurns ago
+        // a free admiral takes over a fleet from one at least this many ranks lower (and admirals trade places at this gap)
+        const int SwapRankGap = 1;
+
         void GiveOutAdmirals(Empire empire, float starDate)
         {
             var qualifying = new Array<Fleet>();
@@ -672,7 +675,7 @@ namespace Ship_Game.Officers
             }
 
             OfficerSettings g = ResourceManager.OfficerSettings;
-            int gap = Math.Max(1, g.AdmiralSwapRankGap); // each swap raises the seated ranks, so this ends
+            const int gap = SwapRankGap; // each swap raises the seated ranks, so this ends
             float cooldown = TurnsToStarDate(g.AdmiralSwapCooldownTurns);
             for (bool swapped = true; swapped && free.NotEmpty;)
             {

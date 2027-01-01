@@ -11,7 +11,7 @@ namespace UnitTests.Officers;
 
 /// <summary>
 /// The same rule for the player and the AI: the best free admirals go to the most important fleets (a fleet on a task
-/// first, then the stronger), and a free admiral at least AdmiralSwapRankGap ranks above the admiral of a fleet takes it
+/// first, then the stronger), and a free admiral at least a rank above the admiral of a fleet takes it
 /// over once that admiral has led it AdmiralSwapCooldownTurns, unless the player locked that admiral. When a flagship is
 /// destroyed or captured its admiral is away AdmiralLostTurns and the next free admiral takes the fleet at once; a
 /// flagship scrapped or refitted leaves its fleet first and takes no admiral with it.
@@ -204,29 +204,20 @@ public class OfficerAssignmentTests : StarDriveTest
     }
 
     [TestMethod]
-    public void AFreeAdmiralLessThanTheRankGapAboveTakesNothing()
+    public void AFreeAdmiralOfTheSameRankTakesNothingOneRankAboveTakesOver()
     {
-        int gap = G.AdmiralSwapRankGap;
-        try
-        {
-            G.AdmiralSwapRankGap = 2;
-            Fleet fleet = PlayerFleet(1, 2);
-            Officer first = Admirals(1)[0];
-            EmpireOfficers.UpdateTurn(Player);
-            Officer better = Player.Officers.Recruit(Player);
-            better.Rank = 2;
-            Turns(G.AdmiralSwapCooldownTurns);
-            EmpireOfficers.UpdateTurn(Player);
-            Assert.AreSame(first, fleet.Admiral, "one rank above is under the gap");
+        Fleet fleet = PlayerFleet(1, 2);
+        Officer first = Admirals(1)[0];
+        EmpireOfficers.UpdateTurn(Player);
+        Officer other = Player.Officers.Recruit(Player);
+        AssertEqual(first.Rank, other.Rank, "setup: the same rank");
+        Turns(G.AdmiralSwapCooldownTurns);
+        EmpireOfficers.UpdateTurn(Player);
+        Assert.AreSame(first, fleet.Admiral, "the same rank takes nothing");
 
-            better.Rank = 3;
-            EmpireOfficers.UpdateTurn(Player);
-            Assert.AreSame(better, fleet.Admiral, "two ranks above takes over");
-        }
-        finally
-        {
-            G.AdmiralSwapRankGap = gap;
-        }
+        other.Rank = first.Rank + 1;
+        EmpireOfficers.UpdateTurn(Player);
+        Assert.AreSame(other, fleet.Admiral, "one rank above takes over: the gap is fixed at a rank");
     }
 
     [TestMethod]

@@ -15,8 +15,8 @@ OfficerSettings:
   CadetKillXpShare: 0.5 # a cadet gains this share of the kill experience of the ships of its flank
   CadetBattleXp: 10 # and this when its flank leaves a battle of at least 10 seconds
 
-  # WHO LEADS WHICH FLEET: the best free admirals go to the most important fleets
-  AdmiralSwapRankGap: 1 # a free admiral takes a fleet from one at least this many ranks lower (at least 1)
+  # WHO LEADS WHICH FLEET: the best free admirals go to the most important fleets; a free admiral of a higher rank
+  # takes over a fleet from one at least a rank lower, once that one has led it AdmiralSwapCooldownTurns
   AdmiralSwapCooldownTurns: 10 # turns an admiral leads a fleet before a better one can take it over
   AdmiralMoveImportanceMargin: 0.25 # an admiral leaves its fleet for one with no admiral that is this much more important (0.25 = 25%)
 
