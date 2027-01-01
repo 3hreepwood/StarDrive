@@ -84,6 +84,9 @@ public sealed class Notification
                 case "OfficersScreen":
                     m.OpenOfficers(ReferencedItem1 as Officers.Officer);
                     break;
+                case "PromotionPopup":
+                    m.OpenPromotion(ReferencedItem1 as Officers.Officer);
+                    break;
                 case "SnapToDerelict":
                     m.SnapToDerelict(ReferencedItem1 as Derelict, ReferencedItem2 as SolarSystem);
                     break;

@@ -189,9 +189,14 @@ namespace Ship_Game.Officers
         }
 
         // a notification of one of the player's admirals; none of the AI's, and none in a universe with no screen to show it
-        static void Notify(Empire empire, Fleet fleet, string message, bool flagshipLost = false, Officer openOfficersOn = null)
+        static void Notify(Empire empire, Fleet fleet, string message, bool flagshipLost = false, Officer openOfficersOn = null,
+                           Officer promoted = null)
         {
-            if (empire is { isPlayer: true } && empire.Universe.Screen?.NotificationManager is { } notifications)
+            if (empire is not { isPlayer: true } || empire.Universe.Screen?.NotificationManager is not { } notifications)
+                return;
+            if (promoted != null) // a click opens the promotion popup
+                notifications.AddPromotionNotification(message, fleet, promoted);
+            else
                 notifications.AddAdmiralNotification(message, fleet, flagshipLost, openOfficersOn);
         }
 

@@ -6586,6 +6586,14 @@ namespace Ship_Game
         NicknameGhost = 5635,
         /// <summary>After the battle, the crews of {2} call Admiral {0} {1}.</summary>
         AdmiralNicknameNotify = 5636,
+        /// <summary>Promotion</summary>
+        PromotionPopupTitle = 5637,
+        /// <summary>{0} {1} is promoted to {2}</summary>
+        PromotionPopupLine = 5638,
+        /// <summary>Temperament: {0}</summary>
+        PromotionPopupTemperament = 5639,
+        /// <summary>View in Officers screen</summary>
+        PromotionPopupView = 5640,
         /// <summary>Target Lock</summary>
         PerkTargetLock = 5430,
         /// <summary>The fleet's weapons aim better: 25% less aiming error.</summary>

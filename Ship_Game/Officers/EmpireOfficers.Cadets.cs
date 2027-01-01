@@ -160,9 +160,10 @@ namespace Ship_Game.Officers
             foreach (string line in cadet.RecordCopy())
                 admiral.AddRecord(line);
             admiral.Traits.AddRange(cadet.TraitsCopy()); // its traits work from now on
+            admiral.TrainedUnder = fleet?.Admiral?.Name ?? (admiral.Traits.Count > 0 ? admiral.Traits[0].From : null);
             All.Add(admiral);
             Note(empire, $"cadet {cadet.Name} promoted to admiral", admiral);
-            Notify(empire, fleet, string.Format(Localizer.Token(GameText.CadetPromotedNotify), cadet.Name));
+            Notify(empire, fleet, string.Format(Localizer.Token(GameText.CadetPromotedNotify), cadet.Name), promoted: admiral);
             Changed = true; // the new admiral may lead a fleet, and its old flank loses the perks
             return true;
         }

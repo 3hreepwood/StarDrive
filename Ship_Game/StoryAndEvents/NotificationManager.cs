@@ -1286,6 +1286,28 @@ namespace Ship_Game
                 OfficersScreen.OpenPerkPopup(Screen, opener: null, admiral);
         }
 
+        // a click on a cadet's promotion opens the promotion popup on the new admiral
+        public void OpenPromotion(Officers.Officer admiral)
+        {
+            GameAudio.AcceptClick();
+            if (Screen.UState.P.EnableOfficers && admiral != null)
+                ScreenManager.AddScreen(new PromotionPopup(Screen, admiral));
+        }
+
+        // one of the player's cadets is promoted to admiral; a click opens the promotion popup, never by itself
+        public void AddPromotionNotification(string message, Fleet fleet, Officers.Officer admiral)
+        {
+            AddNotification(new Notification
+            {
+                Message         = message,
+                Action          = "PromotionPopup",
+                ReferencedItem1 = admiral,
+                RelevantEmpire  = fleet?.Owner ?? Screen.Player,
+                IconPath        = (fleet?.AdmiralShip ?? fleet?.CommandShip)?.BaseHull.IconPath,
+                Pause           = false,
+            });
+        }
+
         // one of the player's admirals took, left or traded a fleet, lost a flagship, is back or ranks up; it does not
         // pause the game, and only a lost flagship sounds the alarm; with openOfficersOn, a click opens the Officers
         // screen on that admiral instead of showing the fleet

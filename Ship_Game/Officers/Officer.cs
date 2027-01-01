@@ -73,6 +73,8 @@ namespace Ship_Game.Officers
         // its nickname, earned by a big win: the title's text id (a pattern such as "the Lion of {0}") and the system it
         // was won in, shown in the current language; the score is the enemy strength that win destroyed, and only a
         // bigger win replaces it. Saved by name, none in a save from before
+        // the admiral of the fleet it served in as a cadet when promoted (else the first it learned a trait from), null if none
+        [StarData] public string TrainedUnder;
         [StarData] public int NicknameText;
         [StarData] public string NicknameSystem;
         [StarData] public float NicknameScore;

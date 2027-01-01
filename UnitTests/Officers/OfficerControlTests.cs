@@ -478,6 +478,55 @@ public class OfficerControlTests : StarDriveTest
     }
 
     [TestMethod]
+    public void APromotionsNotificationOpensThePromotionPopupOnlyWhenClicked()
+    {
+        Fleet fleet = FleetOf(Player, 1, 3);
+        Officer teacher = Admirals(1)[0];
+        EmpireOfficers.UpdateTurn(Player);
+        Assert.AreSame(teacher, fleet.Admiral, "setup: the fleet's admiral");
+        Cadet cadet = Player.Officers.NewCadet(Player);
+        Assert.IsTrue(EmpireOfficers.AssignCadet(Player, cadet, fleet, fleet.FlankOf(fleet.Ships[0])), "setup: the cadet serves in the fleet");
+        cadet.Traits.Add(new Trait { PerkId = "FocusedFire", From = teacher.Name });
+        EmpireOfficers.AddCadetXp(Player, cadet, EmpireOfficers.PromotionXp * 100f);
+        Officer promoted = Player.Officers.All.FirstOrDefault(o => o.Name == cadet.Name);
+        Assert.IsNotNull(promoted, "setup: promoted");
+        AssertEqual(teacher.Name, promoted.TrainedUnder, "trained under its fleet's admiral");
+
+        var list = (Array<Notification>)typeof(NotificationManager).GetField("NotificationList", BindingFlags.Instance | BindingFlags.NonPublic)!
+                                                                 .GetValue(Universe.NotificationManager);
+        Notification told = list.FirstOrDefault(n => n.Action == "PromotionPopup");
+        Assert.IsNotNull(told, "the player is told, with a click that opens the popup");
+        Assert.AreSame(promoted, told.ReferencedItem1);
+        AddPendingScreens(Game.Manager);
+        Assert.IsNull(Game.Manager.FindScreen<PromotionPopup>(), "it never opens by itself");
+
+        Universe.NotificationManager.OpenPromotion(promoted); // the click
+        AddPendingScreens(Game.Manager);
+        PromotionPopup popup = Game.Manager.FindScreen<PromotionPopup>();
+        try
+        {
+            Assert.IsNotNull(popup, "the click opens it");
+            AssertEqual(string.Format(Localizer.Token(GameText.PromotionPopupLine), EmpireOfficers.CadetRankName(EmpireOfficers.CadetRankCount),
+                                      promoted.Name, EmpireOfficers.RankName(1)), popup.Lines[0]);
+            Assert.IsTrue(popup.Lines.Contains(string.Format(Localizer.Token(GameText.OfficerDescTrainedUnder), teacher.Name)), "trained under");
+            Assert.IsTrue(popup.Lines.Contains(string.Format(Localizer.Token(GameText.PromotionPopupTemperament), EmpireOfficers.TemperamentName(promoted.Temperament))),
+                          "its temperament");
+            Assert.IsTrue(popup.Lines.Any(l => l.Contains(AdmiralPerks.Find("FocusedFire").Name)), "its traits");
+
+            popup.ViewButton.OnClick(popup.ViewButton);
+            AddPendingScreens(Game.Manager);
+            Assert.IsTrue(popup.IsExiting, "it closes");
+            OfficersScreen officers = Game.Manager.FindScreen<OfficersScreen>();
+            Assert.AreSame(promoted, officers?.Selected, "and the Officers screen opens on the new admiral");
+            Game.Manager.RemoveScreen(officers);
+        }
+        finally
+        {
+            Game.Manager.RemoveScreen(popup);
+        }
+    }
+
+    [TestMethod]
     public void ARosterRowShowsTheBadgeWhileAChoiceWaits()
     {
         Officer admiral = Admirals(1)[0];
