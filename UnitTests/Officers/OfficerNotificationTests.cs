@@ -196,4 +196,22 @@ public class OfficerNotificationTests : StarDriveTest
         admiral.Rank = 2;
         AssertEqual(string.Format(Localizer.Token(GameText.AdmiralLabel), admiral.Name, 2), admiral.Label);
     }
+
+    [TestMethod]
+    public void TheRingHasOneSmallStarPerRankInARowCentredUnderTheLabel()
+    {
+        for (int rank = 1; rank <= EmpireOfficers.MaxRank; ++rank)
+        {
+            var first = UniverseScreen.AdmiralRankStar(500f, 300f, rank, 0);
+            var last = UniverseScreen.AdmiralRankStar(500f, 300f, rank, rank - 1);
+            AssertEqual(500f, (first.X + last.Right) / 2f, $"rank {rank}: the row is centred under the label");
+            for (int i = 0; i < rank; ++i)
+            {
+                var star = UniverseScreen.AdmiralRankStar(500f, 300f, rank, i);
+                Assert.IsTrue(star.W == 8f && star.H == 8f && star.Y == 300f, $"rank {rank}: a small star in the row");
+                if (i > 0)
+                    Assert.IsTrue(star.X >= UniverseScreen.AdmiralRankStar(500f, 300f, rank, i - 1).Right, $"rank {rank}: apart");
+            }
+        }
+    }
 }
