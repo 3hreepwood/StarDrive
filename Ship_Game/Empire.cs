@@ -93,7 +93,7 @@ namespace Ship_Game
         // it gets special instructions, usually event based, for example Corsairs
         [StarData] public bool IsFaction;
 
-        // the empire's admirals and captains, null while officers are off
+        // the empire's admirals and cadets, null while officers are off
         [StarData] public Ship_Game.Officers.EmpireOfficers Officers;
 
         // For Pirate Factions. This will allow the Empire to be pirates
