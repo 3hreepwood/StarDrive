@@ -37,8 +37,7 @@ namespace Ship_Game
         public float ChangeRichness;
         // an admiral or cadet joins the empire that triggered the event, with the Admirals rule on (docs/admirals.md)
         public Officers.OfficerGrant GrantOfficer;
-        // the name of the officer it granted, for the event window ({Officer} in DescriptionText); null when none joined.
-        // A field with a getter, as GrantedArtifact, so the XML reading of events passes over it
+        // the name of the officer it granted, for the event window ({Officer} in DescriptionText)
         string GrantedOfficer;
         public string GetGrantedOfficer() => GrantedOfficer;
 

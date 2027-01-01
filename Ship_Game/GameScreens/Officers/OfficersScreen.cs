@@ -15,10 +15,6 @@ using Rectangle = SDGraphics.Rectangle;
 namespace Ship_Game
 {
     // the player's admirals under the Admirals rule: a roster on the left (All / Commanding / Pool / Away) with the
-    // service record of the selected admiral below it, and on the right its rank, command, perks and the player's orders.
-    // Opened from the fleet screen's Officers button (or O there), and by a click on a perk choice notification. The
-    // orders run on the sim thread; the screen shows the admirals again only when an officer event happened or the turn
-    // moved on, not each frame
     public class OfficersScreen : GameScreen
     {
         public override bool HelpKeyOpensCodex => true;
@@ -29,7 +25,7 @@ namespace Ship_Game
         static readonly Color PanelBackground = new(23, 20, 14);
 
         internal Officer Selected { get; private set; }
-        readonly Cadet OpenOnCadet; // opened on a cadet, from its row on the fleet screen: the Cadets tab, with it selected
+        readonly Cadet OpenOnCadet; // opened on a cadet, from its row on the fleet screen: the Cadets tab
 
         // laid out as the rank-up popup (RankUpPopup): this admiral's details alone
         internal readonly bool PerkPopup;
@@ -61,19 +57,19 @@ namespace Ship_Game
         string HeaderText = "";
         string NameText, RankText, XpText, FleetText, AboardText, BonusText;
         protected string ChooseText;
-        internal SubTexture Face; // the selected officer's face, found as its details are made; null without one
+        internal SubTexture Face; // the selected officer's face, found as its details are made
         bool PerkChoiceWaiting; // the selected admiral has a perk to choose, as of its details
         string DescText; // the officer's description, wrapped, under its name and rank
         string TraitsTitle; // "Traits", or for a cadet "Traits (active once promoted)"
         string[] TraitLines = Empty<string>.Array; // each trait at its strength and the admiral it was learned from
         internal string[] ShownTraits => TraitLines;
         int DescTraits = -1; // the cadet's traits its description was made with
-        object DescFor; // the officer and the numbers it was made from, so it is made again only when they change
+        object DescFor; // the officer and the numbers it was made from
         (Temperament, int, int, int, int, int, int) DescKey;
         internal string ShownDescription => DescText;
         float XpShare;
         int Stars; // the admiral's rank, or the cadet's level
-        bool ShowsPerks; // an admiral's perks; a cadet has none
+        bool ShowsPerks; // an admiral's perks
         readonly PerkCell[,] Cells = new PerkCell[EmpireOfficers.MaxRank, 3];
         RectF PortraitRect, XpBarRect, CommandRect, PerksRect;
 
@@ -220,7 +216,7 @@ namespace Ship_Game
             ShowDetails();
         }
 
-        // "Admirals 3 / 20   Cadets in the pool: 1 / 4   Next cadet: in 12 turns   Training: 1 cadet / 40 turns"
+        // "Admirals 3 / 20 Cadets in the pool: 1 / 4 Next cadet: in 12 turns Training: 1 cadet / 40 turns"
         internal static string Header(Empire player)
         {
             EmpireOfficers officers = player.Officers;
@@ -261,7 +257,7 @@ namespace Ship_Game
 
         static int TurnsUntil(float starDate, float now) => Math.Max(0, (int)Math.Round((starDate - now) * 10f));
 
-        // the admirals of the tab: All, Commanding, Pool or Away; the highest rank first
+        // the admirals of the tab: All, Commanding, Pool or Away
         internal bool InTab(Officer admiral, int tab, float starDate)
         {
             bool away = !EmpireOfficers.IsAvailable(admiral, starDate);
@@ -348,7 +344,7 @@ namespace Ship_Game
             TraitLines = lines.ToArray();
         }
 
-        // "Focused Fire (25% strength), learned from Adm. Jones", or a trait of its own effect: "Veteran Crews: +10% experience, ..."
+        // "Focused Fire (25% strength), learned from Adm
         internal static string TraitLine(Trait trait)
         {
             if (AdmiralPerks.Find(trait.PerkId) is not { } perk)
@@ -474,7 +470,7 @@ namespace Ship_Game
             AssignButton.Visible = PoolButton.Visible = GoButton.Visible = LockButton.Visible = true;
             AssignButton.Enabled = true;
             LockButton.Text = c.Locked ? GameText.OfficerUnlock : GameText.OfficerLock;
-            LockButton.Enabled = !c.InPool; // a cadet placed by hand is locked; the automatic placement never moves it
+            LockButton.Enabled = !c.InPool; // a cadet placed by hand is locked
             PoolButton.Text = c.Held ? GameText.OfficerReturnToDuty : GameText.OfficerSendToPool;
             PoolButton.Tooltip = default;
             PoolButton.Enabled = !c.InPool || c.Held;
@@ -524,14 +520,12 @@ namespace Ship_Game
             return parts.IsEmpty ? Localizer.Token(GameText.OfficerNone) : string.Join(", ", parts);
         }
 
-        // the rank rows that fit, from FirstRow; the list scrolls with the mouse wheel when not all ten fit
+        // the rank rows that fit, from FirstRow
         internal int RowsShown => Math.Clamp((int)((PerksRect.H - 52 - 26 - ReachLineH) / 26), 1, EmpireOfficers.MaxRank);
         const float ReachLineH = 18f; // the line under the perks: which flanks they reach
         internal int FirstRow { get; private set; }
 
-        // rank by rank, the chosen perks bright, the others dimmed, ranks not reached darker; a choice waiting shows the
-        // perks still to choose as buttons, one of three below AdmiralTwoPerksFromRank, two from it on. The rows shown
-        // move to the choice waiting, else to the admiral's rank
+        // rank by rank, the chosen perks bright, the others dimmed, ranks not reached darker
         void ShowPerks(Officer a, float now, bool scrollToRank = true)
         {
             float colW = (PerksRect.W - 60) / 3f;
@@ -660,7 +654,7 @@ namespace Ship_Game
             }
         }
 
-        // the player's orders, run on the sim thread; the screen shows the result after the officer event they make
+        // the player's orders, run on the sim thread
 
         // a perk button picks the perk at once
         internal virtual void OnPerkButton(PerkBranch branch) => PickPerk(branch);
@@ -668,8 +662,7 @@ namespace Ship_Game
         // the gold "!" badge of an officer whose perk choice waits, at the top right of its portrait
         internal static RectF BadgeOn(RectF portrait) => new(portrait.Right - 9, portrait.Y - 5, 14, 16);
 
-        // the officer's face in its frame (its own picture or its race's leader portrait), or the "Portrait" placeholder
-        // when both are missing
+        // the officer's face in its frame (its own picture or its race's leader portrait)
         internal static void DrawPortrait(SpriteBatch batch, RectF box, SubTexture face)
         {
             if (!OfficerPortraits.Draw(batch, face, box))
@@ -784,7 +777,7 @@ namespace Ship_Game
         {
             ScreenManager.FadeBackBufferToBlack(TransitionAlpha * 2 / 3);
             batch.SafeBegin();
-            base.Draw(batch, elapsed); // the window, the roster, the record, the details, the buttons, the fleet list
+            base.Draw(batch, elapsed); // the window, the roster, the record, the details, the buttons
             if (FleetPickPanel.Visible)
             {
                 batch.DrawRectangle(FleetPickPanel.Rect, new Color(118, 102, 67));

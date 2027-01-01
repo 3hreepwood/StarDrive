@@ -9,8 +9,7 @@ using Rectangle = SDGraphics.Rectangle;
 // ReSharper disable once CheckNamespace
 namespace Ship_Game
 {
-    // the rank-up popup: one admiral's details, its waiting rank's perks as the choice buttons, Confirm and Later;
-    // opened by a rank-up or perk choice notification or a gold "!" badge, never by itself; the game waits while it is open
+    // the rank-up popup: one admiral's details, its waiting rank's perks as the choice buttons, Confirm and Later
     public sealed class RankUpPopup : OfficersScreen
     {
         internal BlueButton ConfirmButton, LaterButton;
@@ -48,7 +47,7 @@ namespace Ship_Game
             => left > 1 ? string.Format(Localizer.Token(GameText.OfficerPopupChooseTwo), pending, left)
                         : string.Format(Localizer.Token(GameText.OfficerPopupChoose), pending);
 
-        // a pick no longer open (chosen meanwhile) is dropped
+        // a pick
         protected override void PendingChoiceShown(Officer a, int pending)
         {
             for (int i = Chosen.Count - 1; i >= 0; --i)
@@ -56,7 +55,7 @@ namespace Ship_Game
                     Chosen.RemoveAt(i);
         }
 
-        // a perk button marks the pick; with one pick to make, a click on another perk moves it there
+        // a perk button marks the pick
         internal override void OnPerkButton(PerkBranch branch)
         {
             if (Chosen.Contains(branch))

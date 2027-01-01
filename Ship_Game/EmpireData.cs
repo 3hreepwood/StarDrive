@@ -234,12 +234,10 @@ namespace Ship_Game
         [StarData] public Array<Artifact> OwnedArtifacts = new();
         [StarData] public int BonusFighterLevels;
         [StarData] public float MissileDodgeChance;
-        // Admirals rule: the techs' Cadet Training Bonus and Cadet Experience Bonus (0.5 = cadets trained, and their
-        // experience earned, 50% faster)
+        // Admirals rule: the techs' Cadet Training Bonus and Cadet Experience Bonus (0.5 = 50% faster)
         [StarData] public float CadetTrainingBonus;
         [StarData] public float CadetExperienceBonus;
-        // the race's own temperament weights for its admirals and cadets, from its race file; all 0 means its
-        // personalities' weights from Officers/Temperaments.xml
+        // the race's own temperament weights for its admirals and cadets, from its race file
         [StarData] public float TemperamentBold;
         [StarData] public float TemperamentCautious;
         [StarData] public float TemperamentMethodical;

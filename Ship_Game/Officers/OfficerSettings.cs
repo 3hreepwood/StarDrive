@@ -71,7 +71,7 @@ namespace Ship_Game.Officers
                         field.SetValue(this, field.GetValue(Base));
         }
 
-        // the game's file, then the mod's over it; the values above when a file is missing
+        // the game's file, then the mod's over it
         public static OfficerSettings Load(FileInfo gameFile, FileInfo modFile)
         {
             OfficerSettings settings = gameFile is { Exists: true } ? YamlParser.DeserializeOne<OfficerSettings>(gameFile) ?? new() : new();

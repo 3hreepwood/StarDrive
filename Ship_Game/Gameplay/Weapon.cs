@@ -64,8 +64,7 @@ namespace Ship_Game.Gameplay
             UpdateActualRange();
         }
 
-        // sets ActualRange from its ship's empire's range bonuses and its fleet admiral's Long range targeting, or to its
-        // base range with no ship
+        // sets ActualRange from its ship's empire's range bonuses and its fleet admiral's Long range targeting
         public void UpdateActualRange()
         {
             ActualRange = Owner?.Loyalty != null ? GetActualRange(Owner.Loyalty) + BaseRange * (Owner.OfficerBonus?.Range ?? 0f) : BaseRange;

@@ -21,13 +21,10 @@ namespace Ship_Game.Officers
         [XmlAttribute] public int DescId;
         [XmlAttribute] public PerkBranch Branch;
         [XmlAttribute] public int Rank;
-        // a tech bonus name where one fits (Weapon_Damage, Weapon_Range, Repair Bonus, STL Speed Bonus, FTL Speed Bonus,
-        // Shield Power Bonus, Module HP Bonus, Ship Experience Bonus), else one of the officer effects (Accuracy,
-        // Shield Recharge, Fire Rate, Veteran Crews, Tactical Genius, Last Stand, Inspiring Leader, Combat Repair, ...)
+        // a tech bonus name where one fits, else the perk's own effect
         [XmlAttribute] public string Effect;
         [XmlAttribute] public float Amount;
-        // as a cadet's trait the perk works at TraitStrength of its Amount, unless the file gives it another effect
-        // here, with its own amount as it is (Veteran Crews: Ship Experience Bonus 0.10)
+        // as a cadet's trait the perk works at TraitStrength of its Amount, unless the file gives it another effect here
         [XmlAttribute] public string TraitEffect;
         [XmlAttribute] public float TraitAmount;
 
@@ -54,8 +51,7 @@ namespace Ship_Game.Officers
         // the perk of this branch at this rank, null when the file has none
         public static AdmiralPerk Of(int rank, PerkBranch branch) => All.Find(p => p.Rank == rank && p.Branch == branch);
 
-        // how many of a rank's perks an admiral chooses: two at the last TwoPerkRanks (3) ranks of the rank file, counted
-        // from the end, one below them; never more than the perk file has at that rank
+        // how many of a rank's perks an admiral chooses: two at the last TwoPerkRanks (3) ranks of the rank file
         public static int PicksAt(int rank)
         {
             int picks = rank > EmpireOfficers.MaxRank - ResourceManager.AdmiralRanks.TwoPerkRanks ? 2 : 1;
@@ -65,8 +61,7 @@ namespace Ship_Game.Officers
         // the admiral already has this perk
         public static bool Has(Officer admiral, AdmiralPerk perk) => perk != null && admiral.Perks.Contains(perk.Id);
 
-        // how many perks of this rank the admiral has, by each perk's rank in the file; so a save from before keeps its
-        // perks where they are now (the rank 5 specials of old are rank 10's)
+        // how many perks of this rank the admiral has, by each perk's rank in the file
         public static int TakenAt(Officer admiral, int rank)
         {
             int taken = 0;
@@ -85,9 +80,7 @@ namespace Ship_Game.Officers
             return 0;
         }
 
-        // the perk the AI takes at this rank, and the player's auto-pick: most of the time (Temperaments.FollowChance)
-        // the one of the admiral's temperament's branch (Bold: Tactical, Cautious: Defensive, Methodical: Command), else
-        // one of the others not taken yet, at random, so the choices look natural; null when none is left
+        // the perk the AI takes at this rank
         public static AdmiralPerk RulePick(Empire empire, Officer admiral, int rank)
         {
             var open = new Array<AdmiralPerk>();
@@ -105,9 +98,7 @@ namespace Ship_Game.Officers
             return open[empire.Random.Int(0, open.Count - 1)];
         }
 
-        // the bonuses an admiral's perks and traits give the ships of their fleet, null with no admiral or neither. A trait
-        // works at TraitStrength (0.25) of its perk, or as its TraitEffect; a perk the admiral also has as a trait counts
-        // both (100% + 25%). Tactical Genius and Inspiring Leader add their multiplier above 1 at that share: x2, x1.25
+        // the bonuses an admiral's perks and traits give the ships of their fleet, null with no admiral or neither
         public static OfficerBonus BonusOf(Officer admiral)
         {
             if (admiral == null)
@@ -176,38 +167,36 @@ namespace Ship_Game.Officers
         }
     }
 
-    // what an admiral's perks add for the ships of their fleet; each ship of the fleet points at its fleet's one record,
-    // set when the admiral, the fleet's ships, the rank or the perks change, never each frame
+    // what an admiral's perks add for the ships of their fleet
     public sealed class OfficerBonus
     {
-        public float Damage;         // +share of weapon damage
-        public float Range;          // +share of weapon base range
-        public float Accuracy;       // -share of aiming error
-        public float FireRate;       // +share of shots per second
-        public float Repair;         // +share of repair rate
-        public float StlSpeed;       // +share of sub-light speed
-        public float FtlSpeed;       // +share of warp speed
-        public float ShieldPower;    // +share of shield strength
+        public float Damage; // +share of weapon damage
+        public float Range; // +share of weapon base range
+        public float Accuracy; // -share of aiming error
+        public float FireRate; // +share of shots per second
+        public float Repair; // +share of repair rate
+        public float StlSpeed; // +share of sub-light speed
+        public float FtlSpeed; // +share of warp speed
+        public float ShieldPower; // +share of shield strength
         public float ShieldRecharge; // +share of shield recharge
-        public float Hull;           // armor takes damage as if it had this share more hit points
-        public float Experience;     // +share of the experience the fleet's ships earn
-        public int VeteranLevels;    // levels a ship gets once in its life when it serves under the admiral
-        public float LastStand;      // +share of weapon damage while the ship is below LastStandHealth
+        public float Hull; // armor takes damage as if it had this share more hit points
+        public float Experience; // +share of the experience the fleet's ships earn
+        public int VeteranLevels; // levels a ship gets once in its life when it serves under the admiral
+        public float LastStand; // +share of weapon damage while the ship is below LastStandHealth
         public float RankBonusMultiplier = 1f; // the admiral's rank experience bonus, times this
-        public float SensorRange;      // +share of sensor range
-        public float TurnRate;         // +share of turn rate
-        public float Ecm;              // +chance that a missile aimed at the ship loses its lock (added to its ECM, at most 1)
+        public float SensorRange; // +share of sensor range
+        public float TurnRate; // +share of turn rate
+        public float Ecm; // +chance that a missile aimed at the ship loses its lock
         public float OrdnanceCapacity; // +share of ordnance capacity
         public float OrdnanceResupply; // +share of the ordnance the ship makes each second
-        public float BoardingDefense;  // its defenders against boarders hit this share harder
-        public float HangarSpeed;      // its hangars ready their next fighter or shuttle this share faster
-        public float FtlSpool;         // -share of the time it takes to spool up its warp drive (at most all of it)
-        public float CombatRepair;     // in combat, when it gets no repair of its own, it repairs at this share of its rate
+        public float BoardingDefense; // its defenders against boarders hit this share harder
+        public float HangarSpeed; // its hangars ready their next fighter or shuttle this share faster
+        public float FtlSpool; // -share of the time it takes to spool up its warp drive
+        public float CombatRepair; // in combat, when it gets no repair of its own
 
         public const float LastStandHealth = 0.5f;
 
-        // the movement perks (sub-light and warp speed, warp spool) of this record alone, null when it has none: they reach
-        // every ship of the fleet, whatever its flank, since a fleet moves and jumps at the pace of its slowest ship
+        // the movement perks (sub-light and warp speed, warp spool) of this record alone
         public OfficerBonus MovementOnly()
             => StlSpeed == 0f && FtlSpeed == 0f && FtlSpool == 0f ? null
              : new OfficerBonus { StlSpeed = StlSpeed, FtlSpeed = FtlSpeed, FtlSpool = FtlSpool };

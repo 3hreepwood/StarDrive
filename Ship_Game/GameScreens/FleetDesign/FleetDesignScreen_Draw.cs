@@ -379,7 +379,7 @@ namespace Ship_Game
                     return;
 
                 Vector2 cursor1 = new Vector2(SelectedStuffRect.X + 20, SelectedStuffRect.Y + 10);
-                if (OfficersMode) // the admiral, flagship and cadets in their own Command box, right of this one
+                if (OfficersMode) // the admiral, flagship and cadets in their own Command box
                     DrawCommandBox(batch, elapsed, f);
                 else if (FlagshipLine(f) is { } flagshipLine) // under the Admirals rule, above the fleet's name
                 {

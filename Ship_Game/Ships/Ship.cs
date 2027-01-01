@@ -68,12 +68,10 @@ namespace Ship_Game.Ships
         [StarData] public float Experience;
         public float OfficerXpEarned; // the worth of its kills since its fleet last handed them to its officers
         public int OfficerKillsEarned; // and how many, for its admiral's record
-        public float OfficerKillStrength; // and their full strength, for its fleet's battle (its admiral's nickname)
-        // its fleet admiral's perk bonuses, null outside a fleet with one; set when the admiral, the fleet's ships, the
-        // rank or the perks change (EmpireOfficers.ApplyBonus), read where the matching empire bonuses are read
+        public float OfficerKillStrength; // and their full strength
+        // its fleet admiral's perk bonuses, null outside a fleet with one
         public Officers.OfficerBonus OfficerBonus;
-        // the flank of its fleet it was in when its fleet's officers' flanks were last worked out, for its cadet's
-        // experience; None out of a fleet or before
+        // the flank of its fleet it was in when its fleet's officers' flanks were last worked out, for its cadet's experience
         public Fleets.FleetFlank OfficerFlank;
         [StarData] public bool VeteranCrewsGiven; // Veteran crews gave it its levels: once in its life
         public bool EnginesKnockedOut;

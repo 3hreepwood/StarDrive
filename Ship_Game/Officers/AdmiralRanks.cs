@@ -3,8 +3,7 @@ using SDUtils;
 
 namespace Ship_Game.Officers
 {
-    // one admiral rank of Content/Officers/AdmiralRanks.xml, which a mod can replace: its name's text id, the
-    // experience an admiral needs for it, and how many of an empire's admirals may hold it (0: no cap)
+    // one admiral rank of Content/Officers/AdmiralRanks.xml, which a mod can replace: its name's text id
     public sealed class AdmiralRank
     {
         [XmlAttribute] public int NameId;
@@ -13,8 +12,7 @@ namespace Ship_Game.Officers
         public string Name => Localizer.Token(NameId);
     }
 
-    // the admiral ranks in order, the first at the start (a promoted cadet's too); an admiral chooses two perks at each
-    // of the last TwoPerkRanks ranks, one below them
+    // the admiral ranks in order, the first at the start (a promoted cadet's too)
     [XmlRoot("AdmiralRanks")]
     public sealed class AdmiralRankFile
     {

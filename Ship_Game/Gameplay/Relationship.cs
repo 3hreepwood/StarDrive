@@ -858,8 +858,7 @@ namespace Ship_Game.Gameplay
             };
 
             Offer offer2 = new Offer { TradeTreaty = true };
-            // the admirals of theirs we hold go with our offer as a sweetener: to the player in the offer it is shown,
-            // to an AI in the offer it weighs
+            // the admirals of theirs we hold go with our offer as a sweetener: to the player in the offer it is shown
             Ship_Game.Officers.EmpireOfficers.AddPrisonersTo(them.isPlayer ? offer1 : offer2, us, them);
             Ship_Game.Officers.EmpireOfficers.AskForPrisoners(them.isPlayer ? offer2 : offer1, them.isPlayer ? offer1 : offer2, us, them, peace: false);
             if (them.isPlayer)
@@ -892,8 +891,7 @@ namespace Ship_Game.Gameplay
             };
 
             Offer offer2 = new Offer { NAPact = true };
-            // the admirals of theirs we hold go with our offer as a sweetener: to the player in the offer it is shown,
-            // to an AI in the offer it weighs
+            // the admirals of theirs we hold go with our offer as a sweetener: to the player in the offer it is shown
             Ship_Game.Officers.EmpireOfficers.AddPrisonersTo(them.isPlayer ? offer1 : offer2, us, them);
             Ship_Game.Officers.EmpireOfficers.AskForPrisoners(them.isPlayer ? offer2 : offer1, them.isPlayer ? offer1 : offer2, us, them, peace: false);
             if (them.isPlayer)
@@ -932,8 +930,7 @@ namespace Ship_Game.Gameplay
             };
 
             Offer ourOffer = new Offer { OpenBorders = true };
-            // the admirals of theirs we hold go with our offer as a sweetener: to the player in the offer it is shown,
-            // to an AI in the offer it weighs
+            // the admirals of theirs we hold go with our offer as a sweetener: to the player in the offer it is shown
             Ship_Game.Officers.EmpireOfficers.AddPrisonersTo(them.isPlayer ? openBordersOffer : ourOffer, us, them);
             Ship_Game.Officers.EmpireOfficers.AskForPrisoners(them.isPlayer ? ourOffer : openBordersOffer, them.isPlayer ? openBordersOffer : ourOffer, us, them, peace: false);
             if (them.isPlayer)
@@ -1158,8 +1155,7 @@ namespace Ship_Game.Gameplay
 
             string dialogue = whichPeace;
             Offer ourOffer  = new Offer { PeaceTreaty = true };
-            // the admirals of theirs we hold go with our offer as a sweetener: to the player in the offer it is shown,
-            // to an AI in the offer it weighs
+            // the admirals of theirs we hold go with our offer as a sweetener: to the player in the offer it is shown
             Ship_Game.Officers.EmpireOfficers.AddPrisonersTo(them.isPlayer ? offerPeace : ourOffer, us, them);
             Ship_Game.Officers.EmpireOfficers.AskForPrisoners(them.isPlayer ? ourOffer : offerPeace, them.isPlayer ? offerPeace : ourOffer, us, them, peace: true);
 

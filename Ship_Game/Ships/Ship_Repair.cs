@@ -92,7 +92,7 @@ public partial class Ship
         }
         else if (OfficerBonus is { CombatRepair: > 0f } officer)
         {
-            // Emergency repairs: the fleet admiral's perk; in combat its crew still repairs at a share of its own rate
+            // Emergency repairs: the fleet admiral's perk
             ApplyAllRepair(RepairRate * officer.CombatRepair, repairInterval: timeSinceLastUpdate.FixedTime, Level);
         }
 

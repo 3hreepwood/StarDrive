@@ -49,8 +49,7 @@ namespace Ship_Game.Fleets
         [StarData] readonly Array<Ship> RearShips    = new();
         [StarData] readonly Array<Ship> ScreenShips  = new();
 
-        // Admirals rule: the flank a ship of the fleet is in, None while it is in none, as before its first arrangement;
-        // the admiral's perks reach the flagship's flank and each flank with a cadet
+        // Admirals rule: the flank a ship of the fleet is in, None while it is in none
         public FleetFlank FlankOf(Ship ship)
         {
             if (ship == null) return FleetFlank.None;
@@ -73,8 +72,7 @@ namespace Ship_Game.Fleets
             _ => Empty<Ship>.Array,
         };
 
-        // goes up each time ships are placed in flanks or leave them, so the officers' flanks are worked out again
-        // only then, never each frame
+        // goes up each time ships are placed in flanks or leave them, so the officers' flanks are worked out again only then
         public int FlanksVersion { get; private set; }
         [StarData] public Array<Squad> CenterFlank   = new();
         [StarData] public Array<Squad> LeftFlank     = new();
@@ -105,9 +103,7 @@ namespace Ship_Game.Fleets
         // the fleet's admiral, null when it has none or officers are off
         [StarData] public Officers.Officer Admiral;
 
-        // the player's chosen flagship, from the fleet screen: it stays the flagship while it is alive, in the fleet,
-        // the owner's and a warship, also when a larger warship joins; otherwise the field is cleared and the flagship is
-        // picked automatically again. The AI never chooses one; a save from before has none
+        // the player's chosen flagship, from the fleet screen: it stays the flagship while it is alive, in the fleet
         [StarData] public Ship ChosenFlagship;
 
         // a ship the player may choose as the fleet's flagship
@@ -115,8 +111,7 @@ namespace Ship_Game.Fleets
             => Owner is { isPlayer: true } && ship is { Active: true } && !ship.IsDeadOrDying && ship.Fleet == this
                && ship.Loyalty == Owner && Officers.EmpireOfficers.IsWarship(ship);
 
-        // the player chooses this warship as the flagship; false for a ship that cannot be (not a warship, not in the
-        // fleet) and for the AI's fleets
+        // the player chooses this warship as the flagship
         public bool ChooseFlagship(Ship ship)
         {
             if (!CanBeChosenFlagship(ship))
@@ -133,36 +128,31 @@ namespace Ship_Game.Fleets
         // how much faster its ships earn experience for its admiral's rank, worked out when either changes, after a load too
         public float OfficerXpBonus;
 
-        // the bonuses its admiral's perks give its ships, null with none, and what they were worked out for (the admiral,
-        // the rank, the number of perks, the flanks' arrangement and the flanks they reach), so they are worked out again
-        // only when one of those changes; not saved
+        // the bonuses its admiral's perks give its ships, null with none, and what they were worked out for
         public Officers.OfficerBonus OfficerBonus;
-        // its movement perks alone, for the ships of the flanks the perks do not reach (they move with the fleet); not saved
+        // its movement perks alone, for the ships of the flanks the perks do not reach (they move with the fleet)
         public Officers.OfficerBonus OfficerMovementBonus;
         public (int Admiral, int Rank, int Perks, int FlanksVersion, int Reached) OfficerBonusKey;
 
-        // the flanks with a cadet aboard one of their ships, as bits of 1 << (int)FleetFlank, and the flanks the
-        // admiral's perks reach (the flagship's and the cadets'); worked out with the bonus, not saved
+        // the flanks with a cadet aboard one of their ships, as bits of 1 << (int)FleetFlank
         public int CadetFlanks;
         public int ReachedFlanks;
-        // the flanks that fought in the current battle; their cadets gain experience when the fleet leaves it
+        // the flanks that fought in the current battle
         int FlanksFought;
 
-        // its place among the empire's fleets that can have an admiral, 1 the most important, and that importance, as last
-        // worked out when the admirals were given out (0 when it cannot have one); the debug page shows why it has its admiral
+        // its place among the empire's fleets that can have an admiral, 1 the most important, and that importance
         public int OfficerImportanceRank;
         public float OfficerImportance;
 
-        // the ship the admiral is aboard, the flagship it took or moved to; not saved: the flagship after a load
+        // the ship the admiral is aboard, the flagship it took or moved to
         public Ship AdmiralShip;
-        // the admiral's ship left the fleet whole, or is being captured; CheckAdmiralShip tells which
+        // the admiral's ship left the fleet whole, or is being captured
         bool AdmiralShipLeft;
 
-        // how long the fleet has been in its current battle; its admiral gains experience when it leaves one
+        // how long the fleet has been in its current battle
         float BattleSeconds;
         const float BattleSecondsForXp = 10f;
-        // the battle measured once as it starts and once as it ends, for the admiral's nickname: our and the enemy's
-        // strength at the start, and the full strength of the enemy ships our ships destroyed in it
+        // the battle measured once as it starts and once as it ends
         float BattleOurStart, BattleEnemyStart, BattleEnemyLost;
 
         public bool HasPatrolPlan => Patrol != null;
@@ -289,7 +279,7 @@ namespace Ship_Game.Fleets
             UpdateOurFleetShip(newShip);
 
             SortIntoFlanks(newShip, TotalFleetAttributes.GetAveragedValues());
-            Officers.EmpireOfficers.JoinedFleet(this, newShip); // the admiral's perks, from the moment it joins, when they reach its flank
+            Officers.EmpireOfficers.JoinedFleet(this, newShip); // the admiral's perks, from the moment it joins
             AddShipToNodes(newShip);
             AssignPositionTo(newShip);
             return true;
@@ -3081,7 +3071,7 @@ namespace Ship_Game.Fleets
             }
 
             if (ship == ChosenFlagship)
-                ChosenFlagship = null; // it leaves (scrapped, refit, another fleet) or is lost: back to the automatic pick
+                ChosenFlagship = null; // it left the fleet or was lost
             if (ship == AdmiralShip && Admiral != null)
             {
                 if (ship.IsDeadOrDying)
@@ -3331,10 +3321,6 @@ namespace Ship_Game.Fleets
         }
 
         // on the sim thread, before the fleet leads again and before the admirals are given out: the admiral's ship was
-        // captured (another owner's, even as it left the fleet) or destroyed, dying or left a derelict while still in the
-        // fleet, and the admiral leaves the fleet, away; a ship that left the fleet whole takes no admiral with it. While
-        // the admiral's ship fights, the admiral stays aboard though the fleet picks another ship to lead (its engines
-        // are out, it turns to resupply); out of combat the admiral moves to the fleet's flagship.
         public void CheckAdmiralShip()
         {
             if (Admiral == null)
@@ -3374,8 +3360,7 @@ namespace Ship_Game.Fleets
             Officers.EmpireOfficers.FlagshipLost(this, ship);
         }
 
-        // its admiral gains part of its ships' kill experience, and more when it leaves a battle it fought for a while;
-        // its cadets the same from the ships of their flanks (flankXp by FleetFlank, fought: the flanks in combat now)
+        // its admiral gains part of its ships' kill experience, and more when it leaves a battle it fought for a while
         void UpdateOfficerXp(float killXp, int kills, bool inBattle, FixedSimTime timeStep, Span<float> flankXp, int fought)
         {
             if (kills > 0 && Admiral != null)
@@ -3420,7 +3405,7 @@ namespace Ship_Game.Fleets
             return system != null && system.PlanetList.Any(p => p.Owner == Owner);
         }
 
-        // a battle begins: our strength and that of the enemies our ships see, once; the enemy's losses from here on
+        // a battle begins: our strength and that of the enemies our ships see, once
         void BattleStarted()
         {
             BattleEnemyLost = 0f;
@@ -3545,7 +3530,7 @@ namespace Ship_Game.Fleets
                 }
             }
 
-            // the player's chosen flagship stays, while it can be one; gone, captured or out of the fleet, the choice ends
+            // the player's chosen flagship stays, while it can be one
             if (ChosenFlagship != null && !CanBeChosenFlagship(ChosenFlagship))
                 ChosenFlagship = null;
             if (ChosenFlagship != null && ChosenFlagship.CanTakeFleetMoveOrders())

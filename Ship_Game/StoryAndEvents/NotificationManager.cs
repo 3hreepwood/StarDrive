@@ -1277,8 +1277,7 @@ namespace Ship_Game
                 Screen.SnapViewFleet(fleet);
         }
 
-        // a click on an admiral's rank-up or perk choice opens the rank-up popup on that admiral while a choice waits,
-        // else the Officers screen on it
+        // a click on an admiral's rank-up or perk choice opens the rank-up popup on that admiral while a choice waits
         public void OpenOfficers(Officers.Officer admiral)
         {
             GameAudio.AcceptClick();
@@ -1294,7 +1293,7 @@ namespace Ship_Game
                 ScreenManager.AddScreen(new PromotionPopup(Screen, admiral));
         }
 
-        // one of the player's cadets is promoted to admiral; a click opens the promotion popup, never by itself
+        // one of the player's cadets is promoted to admiral
         public void AddPromotionNotification(string message, Fleet fleet, Officers.Officer admiral)
         {
             AddNotification(new Notification
@@ -1308,9 +1307,7 @@ namespace Ship_Game
             });
         }
 
-        // one of the player's admirals took, left or traded a fleet, lost a flagship, is back or ranks up; it does not
-        // pause the game, and only a lost flagship sounds the alarm; with openOfficersOn, a click opens the Officers
-        // screen on that admiral instead of showing the fleet
+        // one of the player's admirals took, left or traded a fleet, lost a flagship, is back or ranks up
         public void AddAdmiralNotification(string message, Fleet fleet, bool flagshipLost = false, Officers.Officer openOfficersOn = null)
         {
             Ship ship = fleet?.AdmiralShip ?? fleet?.CommandShip;

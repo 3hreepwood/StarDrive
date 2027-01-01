@@ -8,14 +8,13 @@ using Ship_Game.Officers;
 // ReSharper disable once CheckNamespace
 namespace Ship_Game
 {
-    // a row of the Officers screen's roster: name, rank stars, a lock when locked to its fleet, and its status; the text
-    // is made when the roster is filled, which happens only when the admirals change
+    // a row of the Officers screen's roster: name, rank stars, a lock when locked to its fleet, and its status
     public sealed class OfficerListItem : ScrollListItem<OfficerListItem>
     {
         public const int RowHeight = 40;
 
         public readonly Officer Admiral; // or
-        public readonly Cadet Cadet;     // in the Cadets tab
+        public readonly Cadet Cadet; // in the Cadets tab
         public readonly string Status;
         public readonly bool Away;
         public bool Selected;

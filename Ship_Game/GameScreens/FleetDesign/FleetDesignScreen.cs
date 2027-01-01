@@ -52,8 +52,8 @@ namespace Ship_Game
         BlueButton SaveDesign;
         BlueButton LoadDesign;
         BlueButton AutoArrange;
-        internal OfficersTitleToggle OfficersToggle; // under the Admirals rule: the Officers title box, a click turns Officers mode on or off
-        internal BlueButton FlagshipButton; // under the Admirals rule, a selected warship: Make flagship / Back to automatic
+        internal OfficersTitleToggle OfficersToggle; // under the Admirals rule: the Officers title box
+        internal BlueButton FlagshipButton; // under the Admirals rule
         RectF SelectedStuffRect;
         RectF OperationsRect;
         RectF PrioritiesRect;
@@ -304,7 +304,7 @@ namespace Ship_Game
             LoadDesign.OnClick = (b) => ScreenManager.AddScreen(new LoadFleetDesignScreen(this));
             AutoArrange.OnClick = (b) => SelectedFleet.AutoArrange();
 
-            // in the button column while one ship is selected; its text and visibility follow the selection
+            // in the button column while one ship is selected
             FlagshipButton = Add(new BlueButton(new(SelectedStuffRect.X + 240, SelectedStuffRect.Y + arial20.LineSpacing + 20 - 10), GameText.FleetMakeFlagship));
             FlagshipButton.Tooltip = GameText.FleetMakeFlagshipTip;
             FlagshipButton.Visible = false;

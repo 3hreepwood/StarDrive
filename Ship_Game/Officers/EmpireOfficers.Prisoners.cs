@@ -2,10 +2,7 @@ using SDUtils;
 
 namespace Ship_Game.Officers
 {
-    // trading prisoners in diplomacy: an admiral held by another major empire can go back to its own empire in a deal,
-    // as a swap for anything the trade screen trades or as a sweetener, worth little so they are easy to exchange.
-    // All the prisoners between two empires go home when they sign peace, or when one joins the other (a surrender or a
-    // federation). The hand-over runs on the sim thread, as the Officers screen's orders do
+    // trading prisoners in diplomacy: an admiral held by another major empire can go back to its own empire in a deal
     public sealed partial class EmpireOfficers
     {
         // the owner's admirals the captor holds, still held: only between two major empires, never to a third one
@@ -30,8 +27,7 @@ namespace Ship_Game.Officers
         public static bool IsHeld(Empire captor, Empire owner, Officer prisoner)
             => prisoner != null && PrisonersHeld(captor, owner).ContainsRef(prisoner);
 
-        // what a prisoner is worth in a trade to the captor giving it up: a small base and a little per rank; getting one's
-        // own admiral back is worth PrisonerOwnValueMultiplier times that
+        // what a prisoner is worth in a trade to the captor giving it up: a small base and a little per rank
         public static float PrisonerValue(Officer prisoner, bool toOwner)
         {
             OfficerSettings g = ResourceManager.OfficerSettings;
@@ -39,8 +35,7 @@ namespace Ship_Game.Officers
             return toOwner ? value * g.PrisonerOwnValueMultiplier : value;
         }
 
-        // the worth of the prisoners a deal returns from the captor to the owner, to the owner or to the captor; each
-        // one's worth in turn (for the gift's trust, capped per prisoner)
+        // the worth of the prisoners a deal returns from the captor to the owner, to the owner or to the captor
         public static float[] PrisonerValues(Empire captor, Empire owner, Array<Officer> offered, bool toOwner)
         {
             if (offered.Count == 0)
@@ -61,9 +56,7 @@ namespace Ship_Game.Officers
                 offer.PrisonersOffered.AddUniqueRef(prisoner);
         }
 
-        // the AI's own offer asks back its admirals the other empire holds (theyGive): always with peace, which sends them
-        // home anyway; with a treaty only as far as the prisoners it returns in the offer (weGive) pay for them, so asking
-        // never costs it the treaty
+        // the AI's own offer asks back its admirals the other empire holds (theyGive): always with peace
         public static void AskForPrisoners(Offer theyGive, Offer weGive, Empire us, Empire them, bool peace)
         {
             if (!us.Universe.P.EnableOfficers)
@@ -116,8 +109,7 @@ namespace Ship_Game.Officers
                 Return(b, a, prisoner, why);
         }
 
-        // the prisoner is free: back in its empire's pool on the next step with its rank, experience, perks and traits, a
-        // line in its record and a notification for both sides
+        // the prisoner is free: back in its empire's pool on the next step with its rank, experience, perks and traits
         static void Return(Empire captor, Empire owner, Officer prisoner, GameText why)
         {
             prisoner.HeldBy = null;

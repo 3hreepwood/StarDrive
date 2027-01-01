@@ -10,22 +10,18 @@ namespace Ship_Game.Officers
     public sealed class OfficerGrant
     {
         public string Type = "Admiral"; // Admiral or Cadet
-        public string Name; // a famous officer; empty: one from the race's officer names list, as usual
-        public int Rank; // its admiral rank, or its cadet rank for a cadet; empty or 1: the first
-        public string Temperament; // Bold, Cautious or Methodical; empty: drawn as for any officer of the empire
+        public string Name; // a famous officer
+        public int Rank; // its admiral rank, or its cadet rank for a cadet
+        public string Temperament; // Bold, Cautious or Methodical
         public Array<string> Traits = new(); // perk ids it knows as traits, working at TraitStrength once an admiral
-        public string Race; // another race's ShipType, for an officer of that race (a rescued foreign captain): its names and portraits
+        public string Race; // another race's ShipType
 
         public bool IsCadet => string.Equals(Type, "Cadet", StringComparison.OrdinalIgnoreCase);
     }
 
     public sealed partial class EmpireOfficers
     {
-        // an event granted an officer to the empire that triggered it, the player's or the AI's: an admiral into its pool,
-        // even past its admiral limit (the limit only holds back its cadets' promotions until there is room again), or a
-        // cadet into its cadet pool; with the rule off, or for an empire that has no officers, nothing. from: the event's
-        // title, in its record. Returns the officer's name, null when none joined. An event raised on the UI thread (a
-        // notification clicked) makes the officer at once and has it join on the sim thread
+        // an event granted an officer to the empire that triggered it, the player's or the AI's: an admiral into its pool
         public static string Grant(Empire empire, OfficerGrant grant, string fromTitle)
         {
             string from = Localizer.Token(fromTitle);

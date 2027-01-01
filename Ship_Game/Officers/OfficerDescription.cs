@@ -2,10 +2,7 @@ using SDUtils;
 
 namespace Ship_Game.Officers
 {
-    // an officer's description in two sentences, from text pieces: its temperament and the branch of the perks it picked
-    // most, with one or two of their names; then its record (fleets led, battles, enemy ships destroyed, flagships lost,
-    // times captured). A cadet gets one sentence, from its temperament. The Officers screen and the rank-up popup make
-    // it again only when one of these changes (Key)
+    // an officer's description in two sentences
     public static class OfficerDescription
     {
         public static (Temperament, int, int, int, int, int, int) Key(Officer a)
@@ -61,7 +58,7 @@ namespace Ship_Game.Officers
             return string.Format(Localizer.Token(GameText.OfficerDescRecord), a.FleetsLed, a.Battles, a.ShipsDestroyed, a.FlagshipsLost, a.TimesCaptured);
         }
 
-        // its temperament, and the admirals it learned traits from: "... Trained under Adm. Jones, Adm. Smith."
+        // its temperament, and the admirals it learned traits from: "
         public static string Of(Cadet c)
         {
             string text = Localizer.Token(c.Temperament switch

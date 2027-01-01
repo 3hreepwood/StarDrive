@@ -6,16 +6,14 @@ using Ship_Game.Ships;
 
 namespace Ship_Game.Officers
 {
-    // cadets: the capital trains them into the cadet pool; one per flank of a fleet brings the fleet admiral's perks to
-    // that flank; at cadet level 5 one becomes an admiral. The same rules for the player and the AI, but the AI gives
-    // out its own cadets and the player's wait in the pool for the player
+    // cadets: the capital trains them into the cadet pool
     public sealed partial class EmpireOfficers
     {
         [StarData] public readonly Array<Cadet> Cadets = new();
-        // the progress to the next cadet, 1 = one trained; a save from before cadets starts at 0
+        // the progress to the next cadet, 1 = one trained
         [StarData] internal float CadetProgress;
 
-        // the cadet ranks of the file, Cadet to Captain in the base game; at least one
+        // the cadet ranks of the file, Cadet to Captain in the base game
         static CadetRank[] Ranks => ResourceManager.CadetRanks.Ranks;
         public static int CadetRankCount => Math.Max(1, Ranks.Length);
 
@@ -46,8 +44,7 @@ namespace Ship_Game.Officers
         public static int AdmiralLimit(Empire empire)
             => empire.isPlayer ? Empire.LastFleetKey : Math.Max(1, empire.KeptFleetCap());
 
-        // the techs' and the buildings' bonus to one of the cadet rates; a capital-only building counts only on the
-        // capital. Once a turn, over the empire's buildings
+        // the techs' and the buildings' bonus to one of the cadet rates
         static float BuildingBonus(Empire empire, Func<Building, float> bonus)
         {
             float total = 0f;
@@ -69,7 +66,7 @@ namespace Ship_Game.Officers
         public static float CadetsPerTurn(Empire empire)
             => (1f + TrainingBonus(empire)) / Math.Max(1, G.CadetTrainingTurns);
 
-        // the two bonuses as of the start of this turn; not saved
+        // the two bonuses as of the start of this turn
         float TurnTrainingBonus, TurnXpBonus;
         bool TurnBonusesKnown;
 
@@ -103,7 +100,7 @@ namespace Ship_Game.Officers
             return Math.Max(1, (int)Math.Ceiling((1f - 0.0001f - CadetProgress) / CadetsThisTurn(empire)));
         }
 
-        // once a turn: the capital trains, while the pool has room; no capital, no training
+        // once a turn: the capital trains, while the pool has room
         void TrainCadets(Empire empire)
         {
             if (empire.Capital == null || CadetsInPool >= G.MaxCadetsInPool)
@@ -145,8 +142,7 @@ namespace Ship_Game.Officers
         // the experience a cadet needs for a cadet rank, 1 the first
         public static float CadetLevelXp(int level) => level >= 1 && level <= Ranks.Length ? Ranks[level - 1].Xp : PromotionXp;
 
-        // a cadet gains experience, faster with the techs' and buildings' Cadet Experience Bonus; its ranks follow, and
-        // past the last one it becomes an admiral when there is room for one
+        // a cadet gains experience, faster with the techs' and buildings' Cadet Experience Bonus
         public static void AddCadetXp(Empire empire, Cadet cadet, float xp)
         {
             if (xp <= 0f || empire.Officers is not { } officers)
@@ -169,8 +165,7 @@ namespace Ship_Game.Officers
                     Promote(empire, Cadets[i]);
         }
 
-        // the cadet joins the admiral pool as a rank 1 admiral with its name, temperament, record and traits; false when the
-        // empire has as many admirals as fleets it can have, its admirals held prisoner not counted
+        // the cadet joins the admiral pool as a rank 1 admiral with its name, temperament, record and traits
         bool Promote(Empire empire, Cadet cadet)
         {
             if (All.Count - Prisoners >= AdmiralLimit(empire) || !Cadets.ContainsRef(cadet))
@@ -189,8 +184,7 @@ namespace Ship_Game.Officers
             return true;
         }
 
-        // the flanks of the fleet with a cadet aboard, as bits; a cadet on a ship in no flank yet counts in the
-        // flagship's flank
+        // the flanks of the fleet with a cadet aboard, as bits
         static int CadetFlanksOf(Fleet fleet, FleetFlank flagship)
         {
             if (fleet.Owner?.Officers is not { } officers)
@@ -230,9 +224,7 @@ namespace Ship_Game.Officers
             return best;
         }
 
-        // a cadet of the pool, or of another flank, boards a ship of this flank of one of the empire's fleets; one cadet
-        // per flank. Placed by the player (byPlayer) it is locked there; placed automatically it is not. False when the
-        // flank has no ship or has a cadet already
+        // a cadet of the pool, or of another flank, boards a ship of this flank of one of the empire's fleets
         public static bool AssignCadet(Empire empire, Cadet cadet, Fleet fleet, FleetFlank flank, bool byPlayer = false)
         {
             if (empire.Officers is not { } officers || !officers.Cadets.ContainsRef(cadet) || fleet?.Owner != empire
@@ -256,8 +248,7 @@ namespace Ship_Game.Officers
             return true;
         }
 
-        // the cadet leaves its ship for the cadet pool; sent by the player (byPlayer) it is held there, so the automatic
-        // placement leaves it until the player places it or returns it to duty
+        // the cadet leaves its ship for the cadet pool
         public static bool CadetToPool(Empire empire, Cadet cadet, GameText why = GameText.ReasonSentToPool, bool byPlayer = false)
         {
             if (empire.Officers is not { } officers || !officers.Cadets.ContainsRef(cadet) || cadet.InPool && (!byPlayer || cadet.Held))
@@ -274,7 +265,7 @@ namespace Ship_Game.Officers
             return true;
         }
 
-        // the player locks or unlocks a cadet aboard a ship; a locked one is never moved by the automatic placement
+        // the player locks or unlocks a cadet aboard a ship
         public static bool SetCadetLocked(Empire empire, Cadet cadet, bool locked)
         {
             if (cadet.InPool || empire.Officers is not { } officers || !officers.Cadets.ContainsRef(cadet))
@@ -295,9 +286,7 @@ namespace Ship_Game.Officers
             return true;
         }
 
-        // when the fleets change: a cadet whose ship was destroyed, captured or left a derelict is lost or returns to the
-        // pool (CadetLossChance); one whose ship left its fleet returns to the pool; two in one flank after a rearrange:
-        // the second moves to a flank of the fleet with none, else returns to the pool
+        // when the fleets change: a cadet whose ship was destroyed
         void CheckCadets(Empire empire)
         {
             for (int i = Cadets.Count - 1; i >= 0; --i)
@@ -347,8 +336,7 @@ namespace Ship_Game.Officers
             SpreadCadets(empire);
         }
 
-        // after a rearrange, one cadet per flank: a second in a flank moves to a flank of the fleet with none, aboard its
-        // largest ship, else returns to the pool
+        // after a rearrange, one cadet per flank: a second in a flank moves to a flank of the fleet with none
         void SpreadCadets(Empire empire)
         {
             foreach (Fleet fleet in empire.ActiveFleets)
@@ -451,9 +439,7 @@ namespace Ship_Game.Officers
             }
         }
 
-        // the automatic placement, once a turn, the same for the player and the AI: the cadets of the pool, but for those
-        // the player holds there, to the flanks the admirals' perks do not reach yet, of the fleets with an admiral, the
-        // most important fleet and its largest flank first; a cadet placed by hand stays where the player put it
+        // the automatic placement, once a turn, the same for the player and the AI: the cadets of the pool
         void GiveOutCadets(Empire empire)
         {
             if (CadetsToGiveOut == 0)

@@ -7,27 +7,25 @@ using Ship_Game.Ships;
 
 namespace Ship_Game.Officers
 {
-    // an empire's officers, in its pool or leading its fleets; the same rules for the player and the AI
+    // an empire's officers, in its pool or leading its fleets
     [StarDataType]
     public sealed partial class EmpireOfficers
     {
         [StarData] public readonly Array<Officer> All = new();
         [StarData] int NextId = 1;
 
-        // a fleet was formed, changed or released officers since they were last given out; true after a load
+        // a fleet was formed, changed or released officers since they were last given out
         bool Changed = true;
 
-        // the star date the first away admiral is back, 0 when none is away; worked out when the admirals are given out
+        // the star date the first away admiral is back, 0 when none is away
         float NextReturn;
 
-        // officers lead the fleets of the major empires under the rule: not pirates', minor factions', the Remnant's,
-        // rebels' or a defeated empire's
+        // officers lead the fleets of the major empires under the rule: not pirates', minor factions', the Remnant's
         public static bool Serve(Empire empire)
             => empire.Universe.P.EnableOfficers && !empire.IsFaction && !empire.WeAreRemnants && !empire.data.IsRebelFaction
                && !empire.IsDefeated;
 
-        // once a turn: the capital trains cadets, cadets past their last rank become admirals, the cadets of the pool are placed,
-        // and every free officer goes to the fleet that needs one most
+        // once a turn: the capital trains cadets, cadets past their last rank become admirals
         public static void UpdateTurn(Empire empire)
         {
             if (!Serve(empire))
@@ -41,8 +39,7 @@ namespace Ship_Game.Officers
             officers.GiveOutCadets(empire); // the player's too, but for those the player placed or holds
         }
 
-        // every sim step, on the sim thread: the officers are given out again after a fleet changed, at most once every
-        // AssignIntervalSeconds of game time, and at once when a flagship is lost or an away admiral is back
+        // every sim step, on the sim thread: the officers are given out again after a fleet changed
         public static void UpdateStep(Empire empire, float elapsedSeconds)
         {
             if (!Serve(empire) || Of(empire) is not { } officers)
@@ -64,7 +61,7 @@ namespace Ship_Game.Officers
                 officers.Changed = true;
         }
 
-        // the empire's officers; the first time, with its first admiral
+        // the empire's officers
         static EmpireOfficers Of(Empire empire)
         {
             if (empire.Officers == null)
@@ -86,8 +83,7 @@ namespace Ship_Game.Officers
         // a ship that fights, and so may lead a fleet with officers: a warship, carrier, bomber or support ship
         public static bool IsWarship(Ship ship) => ship.DesignRoleType is RoleType.Warship or RoleType.WarSupport;
 
-        // a fleet that can have officers: one with a warship, which leads it while it can, and for the AI one that stays
-        // together between tasks; its flagship changing, as when it goes to resupply, does not take them away
+        // a fleet that can have officers: one with a warship, which leads it while it can
         public static bool Qualifies(Fleet fleet)
         {
             if (!fleet.Owner.isPlayer && !fleet.CountsTowardFleetCap)
@@ -95,9 +91,7 @@ namespace Ship_Game.Officers
             return fleet.Ships.Any(s => s is { Active: true } && IsWarship(s));
         }
 
-        // the fleet's admiral goes back to the pool, as when it is split or merged; one the player locked to the fleet
-        // stays, unless the fleet is disbanded or replaced (evenLocked)
-        // why: the reason in its record (record false: none)
+        // the fleet's admiral goes back to the pool, as when it is split or merged
         public static void Release(Fleet fleet, GameText why = GameText.ReasonReleased, bool evenLocked = false, bool record = true)
         {
             if (fleet.Admiral is { Locked: true } && !evenLocked)
@@ -109,9 +103,7 @@ namespace Ship_Game.Officers
             FleetChanged(fleet.Owner);
         }
 
-        // the ship the fleet's admiral was aboard was destroyed, left a derelict or was captured: the admiral leaves the
-        // fleet, away for AdmiralLostTurns, and the next free admiral takes the fleet on the next sim step. Captured by a
-        // major empire, it is that empire's prisoner for PrisonerTurns instead; pirates, the Remnant and rebels hold none
+        // the ship the fleet's admiral was aboard was destroyed, left a derelict or captured
         public static void FlagshipLost(Fleet fleet, Ship flagship)
         {
             if (fleet.Admiral is not { } admiral)
@@ -136,12 +128,11 @@ namespace Ship_Game.Officers
             Release(fleet, evenLocked: true, record: false);
         }
 
-        // a major empire holds the admirals whose flagships it captures; pirates, the Remnant and rebels do not
+        // a major empire holds the admirals whose flagships it captures
         public static bool HoldsPrisoners(Empire captor)
             => !captor.IsFaction && !captor.data.IsFaction && !captor.WeArePirates && !captor.WeAreRemnants && !captor.data.IsRebelFaction;
 
-        // the admiral of a captured flagship: the captor's prisoner, away PrisonerTurns; it comes back, with its rank,
-        // experience and perks, when the time is up, when it escapes, or when the captor is gone
+        // the admiral of a captured flagship: the captor's prisoner, away PrisonerTurns
         static void TakenPrisoner(Fleet fleet, Ship flagship, Officer admiral, Empire captor)
         {
             int turns = ResourceManager.OfficerSettings.PrisonerTurns;
@@ -154,9 +145,7 @@ namespace Ship_Game.Officers
             Release(fleet, evenLocked: true, record: false);
         }
 
-        // the admirals held prisoner come home early, once a turn: when the captor is defeated or has merged into
-        // another empire, or by an escape (PrisonerEscapeChance a turn). Their AwayUntil moves to now, so the admirals'
-        // return ("is back") brings them home on this step
+        // the admirals held prisoner come home early
         void FreePrisoners(Empire empire)
         {
             float starDate = empire.Universe.StarDate;
@@ -200,7 +189,7 @@ namespace Ship_Game.Officers
             }
         }
 
-        // a notification of one of the player's admirals; none of the AI's, and none in a universe with no screen to show it
+        // a notification of one of the player's admirals
         static void Notify(Empire empire, Fleet fleet, string message, bool flagshipLost = false, Officer openOfficersOn = null,
                            Officer promoted = null)
         {
@@ -227,10 +216,9 @@ namespace Ship_Game.Officers
         }
 
         public const int MaxEvents = 15;
-        readonly Array<string> Events = new(); // the latest officer events, newest last; not saved
+        readonly Array<string> Events = new(); // the latest officer events, newest last
 
-        // an officer event for the debug page's log, with the star date, and for the service record of each admiral it is
-        // about (a, b); from the sim thread, read by the UI thread
+        // an officer event for the debug page's log, with the star date
         public static void Note(Empire empire, string text)
         {
             if (empire?.Officers is not { } officers)
@@ -245,8 +233,7 @@ namespace Ship_Game.Officers
             ++officers.Version;
         }
 
-        // a line of the officer's service record (a text id and its arguments, shown in the player's language), and of
-        // the debug page's event log
+        // a line of the officer's service record (a text id and its arguments, shown in the player's language)
         public static void Record(Empire empire, Officer officer, GameText text, params string[] args)
         {
             if (officer == null)
@@ -275,7 +262,7 @@ namespace Ship_Game.Officers
                 return Events.ToArray();
         }
 
-        // the player locks or unlocks the admiral of a fleet; a locked admiral is never moved automatically
+        // the player locks or unlocks the admiral of a fleet
         public static void SetLocked(Fleet fleet, bool locked)
         {
             if (fleet.Admiral is { } admiral)
@@ -285,11 +272,9 @@ namespace Ship_Game.Officers
             }
         }
 
-        // the player's orders from the Officers screen, run on the sim thread; each tells false when it cannot be done
+        // the player's orders from the Officers screen, run on the sim thread
 
-        // the player gives the admiral this fleet: it leaves the fleet it led, the fleet's admiral goes to the pool, and it
-        // is locked to the fleet, so the automatic assignment does not move it away again; not while away, and only to a
-        // fleet of the empire that can have an admiral
+        // the player gives the admiral this fleet: it leaves the fleet it led, the fleet's admiral goes to the pool
         public static bool AssignToFleet(Empire empire, Officer admiral, Fleet fleet)
         {
             float starDate = empire.Universe.StarDate;
@@ -319,7 +304,7 @@ namespace Ship_Game.Officers
             return true;
         }
 
-        // the player locks or unlocks the admiral to the fleet it leads; false when it leads none
+        // the player locks or unlocks the admiral to the fleet it leads
         public static bool SetLocked(Empire empire, Officer admiral, bool locked)
         {
             if (FleetOf(empire, admiral) is not { } fleet)
@@ -329,8 +314,7 @@ namespace Ship_Game.Officers
             return true;
         }
 
-        // the player sends the admiral to the pool, and it stays there, given no fleet, until the player assigns it or
-        // returns it to duty
+        // the player sends the admiral to the pool, and it stays there, given no fleet
         public static bool SendToPool(Empire empire, Officer admiral)
         {
             if (admiral.Held || !empire.Officers.All.ContainsRef(admiral))
@@ -344,7 +328,7 @@ namespace Ship_Game.Officers
             return true;
         }
 
-        // the player lets an admiral held in the pool lead a fleet again; it gets one as other free admirals do
+        // the player lets an admiral held in the pool lead a fleet again
         public static bool ReturnToDuty(Empire empire, Officer admiral)
         {
             if (!admiral.Held)
@@ -361,8 +345,7 @@ namespace Ship_Game.Officers
         // a turn is a tenth of a star date
         static float TurnsToStarDate(int turns) => turns * 0.1f;
 
-        // how much a fleet needs a good admiral, the same rule for the player and the AI: a fleet on a task (the AI's war
-        // and defense fleets) before one without, then the stronger first
+        // how much a fleet needs a good admiral
         public static float Importance(Fleet fleet) => fleet.GetStrength() + (fleet.FleetTask != null ? OnTaskImportance : 0f);
         const float OnTaskImportance = 1e9f; // above any fleet's strength
 
@@ -382,7 +365,7 @@ namespace Ship_Game.Officers
                 Notify(fleet.Owner, fleet, string.Format(Localizer.Token(GameText.AdmiralTakesFleetNotify), admiral.FullName, admiral.Rank, fleet.Name));
             }
             if (fleet.CommandShip is { Active: true } flagship && flagship.Fleet == fleet && !flagship.IsDeadOrDying)
-                fleet.AdmiralShip = flagship; // aboard at once; a dying flagship is not boarded
+                fleet.AdmiralShip = flagship; // aboard at once
         }
 
         static void Unseat(Fleet fleet)
@@ -393,12 +376,11 @@ namespace Ship_Game.Officers
             fleet.AdmiralShip = null;
         }
 
-        // the admiral ranks of Content/Officers/AdmiralRanks.xml (a mod's if it has one), Commodore to Legendary Admiral
-        // in the base game; at least one
+        // the admiral ranks of Content/Officers/AdmiralRanks.xml (a mod's if it has one)
         static AdmiralRank[] AdmiralRankList => ResourceManager.AdmiralRanks.Ranks;
         public static int MaxRank => Math.Max(1, AdmiralRankList.Length);
 
-        // the experience an admiral needs for a rank; rank 1 at the start
+        // the experience an admiral needs for a rank
         public static float RankXp(int rank) => rank >= 2 && rank <= AdmiralRankList.Length ? AdmiralRankList[rank - 1].Xp : 0f;
 
         // a rank's name, 1 the first
@@ -410,10 +392,7 @@ namespace Ship_Game.Officers
         // how much faster the ships of a fleet earn experience for an admiral of this rank leading it
         public static float RankBonus(Officer admiral) => admiral == null ? 0f : admiral.Rank * ResourceManager.OfficerSettings.AdmiralXpBonusPerRank;
 
-        // the fleet's experience bonus for its admiral's rank (all its ships), and the perks' bonuses for the ships of
-        // the flanks they reach: the flagship's flank and each flank with a cadet, a ship in no flank yet counting as the
-        // flagship's. Worked out again only when the admiral, the rank, the perks, the flanks' arrangement or the cadets
-        // changed (and the first time after a load), never each frame; each ship reached points at the fleet's one record
+        // the fleet's experience bonus for its admiral's rank (all its ships)
         public static void RefreshBonus(Fleet fleet)
         {
             Officer admiral = fleet.Admiral;
@@ -442,8 +421,7 @@ namespace Ship_Game.Officers
 
         public static int FlankBit(FleetFlank flank) => 1 << (int)flank;
 
-        // the admiral's perks reach this flank of the fleet: the flagship's or one with a cadet; a ship in no flank yet
-        // counts as in the flagship's. Its movement perks reach every flank (OfficerBonus.MovementOnly)
+        // the admiral's perks reach this flank of the fleet: the flagship's or one with a cadet
         static bool Reaches(Fleet fleet, FleetFlank flank, FleetFlank flagship)
             => (fleet.ReachedFlanks & FlankBit(flank == FleetFlank.None ? flagship : flank)) != 0;
 
@@ -455,9 +433,7 @@ namespace Ship_Game.Officers
             ApplyBonus(ship, Reaches(fleet, flank, FlagshipFlank(fleet)) ? fleet.OfficerBonus : fleet.OfficerMovementBonus);
         }
 
-        // a ship takes its fleet's officer bonuses, or none when it leaves; its stats are worked out again on its next
-        // update only when they changed. Veteran crews give a ship its levels once in its life, so leaving and joining
-        // again gives no more
+        // a ship takes its fleet's officer bonuses, or none when it leaves
         public static void ApplyBonus(Ship ship, OfficerBonus bonus)
         {
             if (ship == null)
@@ -483,8 +459,7 @@ namespace Ship_Game.Officers
             return null;
         }
 
-        // the perk choices waiting: the AI picks at once by its personality and the fleet's role, both perks at a rank
-        // with two; the player is asked once per rank, and after PerkAutoPickTurns the same rule picks what is left
+        // the perk choices waiting: the AI picks at once by its personality and the fleet's role
         void ChoosePerks(Empire empire, Officer admiral, float starDate)
         {
             for (int rank = AdmiralPerks.NextChoiceRank(admiral); rank != 0; rank = AdmiralPerks.NextChoiceRank(admiral))
@@ -522,8 +497,7 @@ namespace Ship_Game.Officers
             return Pick(empire, admiral, AdmiralPerks.RulePick(empire, admiral, rank), rank, fleet, auto);
         }
 
-        // the player chooses the admiral's perk of this branch for the rank waiting; false when no choice waits, or the
-        // admiral has that perk already (the other pick of a rank with two)
+        // the player chooses the admiral's perk of this branch for the rank waiting
         public static bool PickPerk(Empire empire, Officer admiral, PerkBranch branch)
         {
             int rank = AdmiralPerks.NextChoiceRank(admiral);
@@ -543,15 +517,14 @@ namespace Ship_Game.Officers
                 return false;
             admiral.Perks.Add(perk.Id);
             if (AdmiralPerks.NextChoiceRank(admiral) != rank)
-                admiral.PerkChoiceSince = 0f; // the rank's choice is made; the second pick of a rank with two keeps its timer
+                admiral.PerkChoiceSince = 0f; // the rank's choice is made
             Record(empire, admiral, auto ? GameText.RecPerkPicked : GameText.RecPerkTaken, RecordLine.Perk(perk.Id));
             Notify(empire, fleet, string.Format(Localizer.Token(GameText.AdmiralPerkTakenNotify), admiral.FullName, perk.Name, perk.Description));
             TeachCadets(empire, admiral, perk, fleet);
             return true;
         }
 
-        // the cadets serving on a flank of the admiral's fleet learn its new perk as a trait, the AI's as the player's;
-        // the player is told once for all who learned it
+        // the cadets serving on a flank of the admiral's fleet learn its new perk as a trait, the AI's as the player's
         static void TeachCadets(Empire empire, Officer admiral, AdmiralPerk perk, Fleet fleet)
         {
             if (fleet == null || empire.Officers is not { } officers)
@@ -570,7 +543,7 @@ namespace Ship_Game.Officers
                 Notify(empire, fleet, string.Format(Localizer.Token(GameText.CadetsLearnedTraitNotify), string.Join(", ", learned), perk.Name, admiral.Name));
         }
 
-        // the fleet's admiral gains this experience; the rank, and the fleet's bonus, follow
+        // the fleet's admiral gains this experience
         public static void AddFleetXp(Fleet fleet, float xp)
         {
             if (fleet.Admiral is { } admiral && xp > 0f && fleet.Owner.Officers is { } officers && officers.Gain(admiral, xp))
@@ -604,8 +577,7 @@ namespace Ship_Game.Officers
             return promoted;
         }
 
-        // more admirals at a capped rank than it allows (an empire joined, or a shorter rank list): the least experienced
-        // step down, a rank at a time, to the highest rank with room; their experience and perks are kept
+        // more admirals at a capped rank than it allows: the least experienced step down to the highest rank with room
         void KeepRankCaps(Empire empire)
         {
             for (int rank = MaxRank; rank > 1; --rank)
@@ -637,8 +609,7 @@ namespace Ship_Game.Officers
             return holding < cap;
         }
 
-        // the free admirals to the fleets that need them, then every fleet's bonus for its admiral; runs when a fleet or an
-        // admiral changed, and once a turn, never every frame
+        // the free admirals to the fleets that need them, then every fleet's bonus for its admiral
         void Assign(Empire empire)
         {
             Changed = false;
@@ -649,8 +620,8 @@ namespace Ship_Game.Officers
             foreach (Officer officer in All)
             {
                 if (officer.Temperament == Temperament.None)
-                    officer.Temperament = Temperaments.Draw(empire); // a save from before temperaments
-                if (officer.Rank > MaxRank) // the rank list is shorter than when it was saved: the top rank, perks and experience kept
+                    officer.Temperament = Temperaments.Draw(empire);
+                if (officer.Rank > MaxRank) // the rank list is shorter than when it was saved: the top rank
                 {
                     officer.Rank = MaxRank;
                     Changed = true;
@@ -678,10 +649,7 @@ namespace Ship_Game.Officers
                 RefreshBonus(fleet);
         }
 
-        // the fleets that can have an admiral are sorted by importance; the best free admirals go to the most important
-        // fleets without one, then a free admiral at least a rank (SwapRankGap) above the admiral of a more important
-        // fleet takes it, unless that admiral is locked or took the fleet less than AdmiralSwapCooldownTurns ago
-        // a free admiral takes over a fleet from one at least this many ranks lower (and admirals trade places at this gap)
+        // the fleets that can have an admiral are sorted by importance
         const int SwapRankGap = 1;
 
         void GiveOutAdmirals(Empire empire, float starDate)
@@ -690,7 +658,7 @@ namespace Ship_Game.Officers
             var leading = new HashSet<Officer>();
             foreach (Fleet fleet in empire.ActiveFleets)
             {
-                fleet.CheckAdmiralShip(); // a lost flagship sends its admiral away before its fleet is judged without a warship
+                fleet.CheckAdmiralShip(); // a lost flagship sends its admiral away before its fleet is judged
                 if (!Qualifies(fleet))
                 {
                     if (fleet.Admiral != null)
@@ -749,9 +717,7 @@ namespace Ship_Game.Officers
             TradePlaces(byImportance, starDate, gap, cooldown);
         }
 
-        // a fleet with no admiral, and no free admiral left for it, takes the admiral of the least important fleet clearly
-        // below it (by AdmiralMoveImportanceMargin, so an admiral does not go back and forth as strengths shift), at once:
-        // the move replaces nobody, so it does not wait for the swap cooldown; a locked admiral stays
+        // a fleet with no admiral, and no free admiral left for it
         static void MoveToFleetsWithoutAdmiral(Fleet[] byImportance, float starDate, float margin)
         {
             for (int i = 0; i < byImportance.Length; ++i)
@@ -774,9 +740,7 @@ namespace Ship_Game.Officers
             }
         }
 
-        // seated admirals trade places so the higher rank leads the more important fleet: a more important fleet's admiral
-        // at least `gap` ranks below a less important fleet's, neither locked and both past the swap cooldown; each trade
-        // moves a higher rank up the order, so this ends
+        // seated admirals trade places so the higher rank leads the more important fleet
         static void TradePlaces(Fleet[] byImportance, float starDate, int gap, float cooldown)
         {
             for (bool traded = true; traded;)
@@ -809,8 +773,7 @@ namespace Ship_Game.Officers
         static int BestFirst(Officer a, Officer b)
             => a.Rank != b.Rank ? b.Rank.CompareTo(a.Rank) : b.Experience.CompareTo(a.Experience);
 
-        // the officers of an empire that joins this one (a surrender or a federation) come into its pool; the prisoners
-        // between the two go home first, with no trust for it
+        // the officers of an empire that joins this one (a surrender or a federation) come into its pool
         public static void TakeIn(Empire empire, Empire joining)
         {
             ReturnAll(empire, joining, GameText.ReasonEmpiresJoined);
@@ -846,8 +809,7 @@ namespace Ship_Game.Officers
             joining.Officers = null;
         }
 
-        // the names file of the race's ship type, mod first, as spies have theirs: its officer names, else its spy names,
-        // else the base game's human spy names
+        // the names file of the race's ship type, mod first, as spies have theirs: its officer names, else its spy names
         public static string NameFile(Empire empire)
         {
             string shipType = empire.data.Traits.ShipType;
@@ -857,8 +819,7 @@ namespace Ship_Game.Officers
             return "NameGenerators/spynames_Humans.txt";
         }
 
-        // a new admiral's or cadet's name: a real one from the race's officer names list (a name with a portrait first),
-        // never one a living officer of the empire has; once the list is used up, one invented from the names file
+        // a new admiral's or cadet's name: a real one from the race's officer names list (a name with a portrait first)
         string NewName(Empire empire) => NewName(empire, empire.data.Traits.ShipType);
 
         // a name from that race's list (an officer an event brings from another race), used by none of the empire's officers
@@ -899,8 +860,7 @@ namespace Ship_Game.Officers
                 NamesByRace.Clear();
         }
 
-        // the names of the race's officer names list, in order: separated by commas (as spy names are) or one a line;
-        // none when the race has no list
+        // the names of the race's officer names list, in order: separated by commas (as spy names are) or one a line
         public static string[] ListNames(string shipType) => NamesOf(shipType).List;
 
         // a list's names, separated by commas or one a line, each once
@@ -916,8 +876,7 @@ namespace Ship_Game.Officers
         // the officer has a portrait: Textures/Officers/Portraits/<ShipType>/<Name>.png, the mod's or the game's
         public static bool HasPortrait(string shipType, string name) => name != null && NamesOf(shipType).WithPortrait.Contains(name);
 
-        // a name from the list no living officer of the empire has, one with a portrait first, at random among them;
-        // with none left, one invented as before
+        // a name from the list no living officer of the empire has, one with a portrait first, at random among them
         internal string NewNameFrom(Empire empire, string[] list, System.Func<string, bool> hasPortrait)
         {
             if (PickListName(list, hasPortrait, name => All.Any(o => o.Name == name) || Cadets.Any(c => c.Name == name), empire.Random) is { } picked)
@@ -925,7 +884,7 @@ namespace Ship_Game.Officers
             return InventedName(empire);
         }
 
-        // the list's unused names with a portrait, else its unused ones; null when every name is used
+        // the list's unused names with a portrait, else its unused ones
         internal static string PickListName(string[] list, System.Func<string, bool> hasPortrait, System.Func<string, bool> used, Utils.RandomBase random)
         {
             var free = new Array<string>();
@@ -942,7 +901,7 @@ namespace Ship_Game.Officers
             return from[random.InRange(from.Count)];
         }
 
-        // a name invented from the race's names file, as before the lists; another officer of the empire never has it
+        // a name invented from the race's names file
         string InventedName(Empire empire)
         {
             MarkovNameGenerator names = ResourceManager.GetNameGenerator(NameFile(empire));

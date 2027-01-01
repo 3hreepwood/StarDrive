@@ -851,7 +851,7 @@ namespace Ship_Game.Ships
                 IDamageModifier mod = source.DamageMod;
                 bool hitsShields = HitsShields(source, moduleExplosion);
                 damageModifier = hitsShields ? mod.GetShieldDamageMod(this) : mod.GetArmorDamageMod(this);
-                // Reinforced hulls: the fleet admiral's perk; armor absorbs damage as if it had that share more hit points
+                // Reinforced hulls: the fleet admiral's perk
                 if (!hitsShields && Parent?.OfficerBonus is { Hull: > 0f } officer)
                     damageModifier /= 1f + officer.Hull;
                 // a module's blast meets deflection with its raw damage, whatever weapon set it off

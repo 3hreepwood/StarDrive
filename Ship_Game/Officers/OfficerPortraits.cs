@@ -4,9 +4,7 @@ using Color = Microsoft.Xna.Framework.Color;
 
 namespace Ship_Game.Officers
 {
-    // officers' faces: Textures/Officers/Portraits/<ShipType>/<Name>.png, the mod's or the game's, textures as
-    // any other: ResourceManager.TextureOrNull packs the race's folder into an atlas, reads it once and keeps it.
-    // Looking one up checks the files, so the screens look up a face when they build their texts, not each frame
+    // officers' faces: Textures/Officers/Portraits/<ShipType>/<Name>.png, the mod's or the game's
     public static class OfficerPortraits
     {
         // the officer's own picture, null when its name has none
@@ -14,9 +12,7 @@ namespace Ship_Game.Officers
             => shipType.NotEmpty() && name.NotEmpty() && EmpireOfficers.HasPortrait(shipType, name)
              ? ResourceManager.TextureOrNull($"Officers/Portraits/{shipType}/{name}") : null;
 
-        // the officer's face: its own picture, else its race's leader portrait (the one the diplomacy screen shows);
-        // null, for the empty box, when that is missing too. race: the ShipType of an officer from another race (an event
-        // brought it), whose portraits folder and leader it has; null for the empire's own
+        // the officer's face: its own picture, else its race's leader portrait (the one the diplomacy screen shows)
         public static SubTexture Of(Empire empire, string name, string race = null)
         {
             if (race.IsEmpty())
@@ -37,7 +33,7 @@ namespace Ship_Game.Officers
         public static SubTexture RacePortrait(Empire empire)
             => empire?.data?.PortraitName is { Length: > 0 } race ? ResourceManager.TextureOrNull("Portraits/" + race) : null;
 
-        // the picture fitted into the box, keeping its shape and centered; false (nothing drawn) without one
+        // the picture fitted into the box, keeping its shape and centered
         public static bool Draw(SpriteBatch batch, SubTexture face, RectF box)
         {
             if (face == null)

@@ -113,8 +113,7 @@ public class OfficersDebug : DebugPage
         }
     }
 
-    // Insert: lock or unlock the admiral of the selected fleet, so it is never moved automatically. F7, F8, F9: choose
-    // that admiral's Tactical, Defensive or Command perk, on the sim thread
+    // Insert: lock or unlock the admiral of the selected fleet, so it is never moved automatically
     public override bool HandleInput(InputState input)
     {
         if (Visible && Screen.SelectedFleet is { Admiral: { } admiral } fleet)

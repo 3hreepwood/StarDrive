@@ -8,13 +8,10 @@ namespace Ship_Game.Officers
 {
     public enum AdmiralIntel { None, Name, Perks }
 
-    // enemy admirals as the player's spies know them, and nemeses: the enemy admiral whose fleet took an admiral's
-    // flagship, in its record, marked when the player looks at that admiral and told when their fleets meet again.
-    // Flavour only; the AI keeps them the same way
+    // enemy admirals as the player's spies know them
     public sealed partial class EmpireOfficers
     {
-        // how much the player knows of the empire's admirals: with the infiltration espionage its level, with the legacy
-        // agents the player's moles on its planets; an ally's are known
+        // how much the player knows of the empire's admirals: with the infiltration espionage its level
         public static AdmiralIntel IntelOn(Empire player, Empire them)
         {
             if (them == null || them == player || player.IsAlliedWith(them))
@@ -32,8 +29,7 @@ namespace Ship_Game.Officers
             return moles >= g.AdmiralIntelPerksMoles ? AdmiralIntel.Perks : moles >= g.AdmiralIntelNameMoles ? AdmiralIntel.Name : AdmiralIntel.None;
         }
 
-        // the line for an enemy ship the player selected: "Admiral: unknown", its name, rank and nickname, its perks
-        // too, and whether it is the nemesis of one of the player's admirals; null for the player's own or no fleet
+        // the line for an enemy ship the player selected: "Admiral: unknown", its name, rank and nickname, its perks too
         public static string EnemyAdmiralText(Empire player, Ship ship)
         {
             if (!player.Universe.P.EnableOfficers || ship?.Loyalty == null || ship.Loyalty == player || ship.Fleet is not { } fleet)
@@ -63,8 +59,7 @@ namespace Ship_Game.Officers
             return line(text);
         }
 
-        // the enemy ship's admiral when the player's spies know its name, as the line shows it; null when the line shows
-        // none, "unknown" or "none"
+        // the enemy ship's admiral when the player's spies know its name, as the line shows it
         public static Officer KnownEnemyAdmiral(Empire player, Ship ship)
         {
             if (!player.Universe.P.EnableOfficers || ship?.Loyalty == null || ship.Loyalty == player || ship.Fleet?.Admiral is not { } admiral)
@@ -80,7 +75,7 @@ namespace Ship_Game.Officers
             _ => null,
         };
 
-        // the admiral lost its flagship: the enemy admiral whose fleet's ship dealt the last blow is its nemesis, in its record
+        // the admiral lost its flagship: the enemy admiral whose fleet's ship dealt the last blow is its nemesis
         static void RecordNemesis(Fleet fleet, Officer admiral, Ship flagship)
         {
             if (LastAttacker(flagship) is not { } attacker || attacker.Loyalty == fleet.Owner || attacker.Fleet?.Admiral is not { } enemy)

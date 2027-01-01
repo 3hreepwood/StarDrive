@@ -357,8 +357,7 @@ namespace Ship_Game
             return "";
         }
 
-        // the admirals the deal returns, whatever the attitude: "We will return these admirals of yours: ..." and
-        // "You would return these admirals of ours: ..."
+        // the admirals the deal returns
         public string PrisonersText(Offer theirOffer)
         {
             var text = new StringBuilder();

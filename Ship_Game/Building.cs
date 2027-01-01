@@ -69,8 +69,7 @@ namespace Ship_Game
         [StarData] public float PlusFlatProductionAmount;
         [StarData] public float SensorRange;
         [StarData] public float ShipRepair; // Note that thee is a multiplier in globals.yamls for this
-        // Admirals rule: cadets trained, and their experience earned, this much faster (1 = twice as fast), as the
-        // techs' Cadet Training Bonus and Cadet Experience Bonus; a mod's own academy gets them by this field
+        // Admirals rule: cadets trained, and their experience earned, this much faster (1 = twice as fast)
         [StarData] public float CadetTrainingBonus;
         [StarData] public float CadetExperienceBonus;
         // built only on the empire's capital, and works only while its planet is the capital

@@ -383,8 +383,7 @@ namespace Ship_Game.AI
             for (int i = 0; i < theirOffer.ArtifactsOffered.Count; ++i)
                 goodsTheyGive.Add(ArtifactValue);
 
-            // prisoners: ours they return are worth a little more to us than theirs we return cost us; a return they give
-            // is a gift whose trust is capped lower than other gifts'
+            // prisoners: ours they return are worth a little more to us than theirs we return cost us
             float[] prisonersTheyReturn = Officers.EmpireOfficers.PrisonerValues(them, us, theirOffer.PrisonersOffered, toOwner: true);
             float prisonersToUs = prisonersTheyReturn.Sum();
             valueToUs   += prisonersToUs;
@@ -622,8 +621,7 @@ namespace Ship_Game.AI
             return (giftValue.UpperBound(25 / divisor), giftValue.UpperBound(50 / divisor));
         }
 
-        // a gift of which prisonerValue is prisoners returned: their part earns at most PrisonerGiftTrustCap trust, the
-        // rest as any gift, and the whole never more than any gift of its worth
+        // a gift of which prisonerValue is prisoners returned: their part earns at most PrisonerGiftTrustCap trust
         (float Trust, float AngerRelief) GiftRelations(float giftValue, float prisonerValue)
         {
             float prisoners = prisonerValue.Clamped(0, giftValue.LowerBound(0));

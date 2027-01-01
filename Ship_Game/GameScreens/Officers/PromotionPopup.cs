@@ -9,11 +9,7 @@ using Rectangle = SDGraphics.Rectangle;
 // ReSharper disable once CheckNamespace
 namespace Ship_Game
 {
-    // a small popup for a cadet of the player promoted to admiral, opened by a click on its notification, never by
-    // itself; the game waits while it is open. The officer's face (its race's leader portrait without one of its own),
-    // "<old rank> <name> is promoted to <new rank>", who it trained under, its traits and its temperament; OK, or View
-    // in Officers screen.
-    // Its lines are made once as it opens
+    // a small popup for a cadet of the player promoted to admiral, opened by a click on its notification, never by itself
     public sealed class PromotionPopup : GameScreen
     {
         readonly UniverseScreen Universe;

@@ -22,12 +22,10 @@ namespace Ship_Game.Officers
 
     public enum WinKind { None, Attack, Defense, Outnumbered }
 
-    // earned nicknames: a big win gives the admiral a title from the system's name, by the kind of win and its
-    // temperament; it keeps its first, and only a bigger win (more enemy strength destroyed) replaces it. The AI's too
+    // earned nicknames: a big win gives the admiral a title from the system's name, by the kind of win and its temperament
     public sealed partial class EmpireOfficers
     {
         // the kind of big win, or None: a win is the enemy losing more than we did and at least NicknameMinLoss of our
-        // starting strength; outnumbered, or defending our system, it is big; else the enemy lost NicknameWinRatio times
         public static WinKind BigWin(in BattleResult r)
         {
             OfficerSettings g = ResourceManager.OfficerSettings;
@@ -41,7 +39,7 @@ namespace Ship_Game.Officers
             return r.EnemyLost >= g.NicknameWinRatio * r.OurLost ? WinKind.Attack : WinKind.None;
         }
 
-        // the title's pattern for the kind of win and the temperament; in GameText, so it translates and a mod can change it
+        // the title's pattern for the kind of win and the temperament
         public static GameText NicknamePattern(WinKind kind, Temperament temperament) => kind switch
         {
             WinKind.Outnumbered => GameText.NicknameGhost,
@@ -59,7 +57,7 @@ namespace Ship_Game.Officers
             },
         };
 
-        // the battle the admiral's fleet just left: a big win in a system earns or replaces its nickname; true when it did
+        // the battle the admiral's fleet just left: a big win in a system earns or replaces its nickname
         public static bool JudgeBattle(Fleet fleet, in BattleResult r)
         {
             if (fleet.Admiral is not { } admiral || r.System == null)

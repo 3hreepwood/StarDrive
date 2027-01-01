@@ -859,9 +859,7 @@ namespace Ship_Game
             }
         }
 
-        // with the Admirals rule on: a gold ring around the ship each of the player's admirals is aboard (a soft glow
-        // under a bright line), "Adm. Name (rank N)" under it and a small star per rank under that; two circles, one
-        // label (made again only when the rank or nickname changes) and the stars per led fleet, up to sector view
+        // with the Admirals rule on: a gold ring with rank stars around the ship each of the player's admirals is aboard
         SubTexture AdmiralStar;
 
         void DrawAdmiralRings(SpriteBatch batch)

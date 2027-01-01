@@ -14,10 +14,7 @@ using Rectangle = SDGraphics.Rectangle;
 
 namespace Ship_Game
 {
-    // Officers mode of the fleet screen, under the Admirals rule: the Officers toggle swaps the ship list on the right
-    // for an officers list (Admirals / Cadets), and officers are dragged onto the fleet's ships or back to the list;
-    // the view outlines each flank, tints those the admiral's perks reach, and marks the flagship and the cadets' ships.
-    // Off, the screen is as it always was. The orders run on the sim thread, as the Officers screen's
+    // Officers mode of the fleet screen
     public sealed partial class FleetDesignScreen
     {
         internal bool OfficersMode { get; private set; }
@@ -54,7 +51,7 @@ namespace Ship_Game
 
         void CreateOfficerControls(RectF hotkeysTitleRect, RectF shipDesignsRect, RectF titleRect)
         {
-            // the Officers title box, the size of the Fleet Hotkeys one and right of it; only under the Admirals rule
+            // the Officers title box, the size of the Fleet Hotkeys one and right of it
             var officersTitleRect = new RectF(hotkeysTitleRect.Right + 2, hotkeysTitleRect.Y, hotkeysTitleRect.W, hotkeysTitleRect.H);
             OfficersToggle = Add(new OfficersTitleToggle(this, officersTitleRect));
             OfficersToggle.Visible = Universe.UState.P.EnableOfficers;
@@ -66,7 +63,7 @@ namespace Ship_Game
             OfficerList.OnTabChange = _ => FillOfficerList();
             OfficerList.List.EnableItemHighlight = true;
             OfficerList.List.OnDragOut = OnOfficerListDrag;
-            OfficerList.List.OnClick = item => // a press; let go there without a drag, it opens the Officers screen
+            OfficerList.List.OnClick = item => // a press
             {
                 PressedRow = item;
                 PressedAt = Input.CursorPosition;
@@ -77,7 +74,7 @@ namespace Ship_Game
             OfficersTitlePos = new(titleRect.CenterX - Fonts.Laserian14.TextWidth(title) / 2f, titleRect.CenterY - Fonts.Laserian14.LineSpacing / 2);
         }
 
-        // Officers on: the officers list in place of the ship list, ship designs not picked up; off: as before
+        // Officers on: the officers list in place of the ship list, ship designs not picked up
         internal void SetOfficersMode(bool on)
         {
             OfficersMode = on && Universe.UState.P.EnableOfficers;
@@ -97,7 +94,7 @@ namespace Ship_Game
                 FillOfficerList();
         }
 
-        // every admiral or cadet, in the pool, leading, aboard, away or a prisoner; the highest rank first
+        // every admiral or cadet, in the pool, leading, aboard, away or a prisoner
         internal void FillOfficerList()
         {
             EmpireOfficers officers = Player.Officers;
@@ -174,8 +171,7 @@ namespace Ship_Game
             return text.Substring(0, length).TrimEnd() + ellipsis;
         }
 
-        // the Command box, with no ship selected: the admiral, the flagship, how many flanks have a cadet, and the
-        // cadets by flank as long as they fit; names too long end in "..."
+        // the Command box, with no ship selected: the admiral, the flagship, how many flanks have a cadet
         void DrawCommandBox(SpriteBatch batch, DrawTimes elapsed, Fleet fleet)
         {
             if (CommandBox == null)
@@ -288,8 +284,7 @@ namespace Ship_Game
 
         void DropAt(object officer, Vector2 cursor) => DropOn(officer, NodeUnderCursor(cursor));
 
-        // an admiral dropped on a ship of the fleet takes the fleet, locked (its admiral to the pool); a cadet boards that
-        // ship's flank, locked, and the cadet there goes to the pool. False, with the "no" sound and why, when refused
+        // an admiral dropped on a ship of the fleet takes the fleet, locked (its admiral to the pool)
         internal bool DropOn(object officer, FleetDataNode node)
         {
             if (CannotDrop(officer, node) is { } why)
@@ -328,8 +323,7 @@ namespace Ship_Game
             GameAudio.AcceptClick();
         }
 
-        // the map's markers: the flagship's star (its admiral) and each cadet's chevron are picked up with the left
-        // button and dropped on a ship or on the list; the right button puts it down again
+        // the map's markers: the flagship's star (its admiral) and each cadet's chevron are picked up with the left button
         bool HandleOfficersMapInput(InputState input)
         {
             Vector2 cursor = input.CursorPosition;
@@ -373,8 +367,7 @@ namespace Ship_Game
             return false;
         }
 
-        // the flank boxes, the reached flanks' tint, the flagship's star and the cadets' chevrons; one pass over the
-        // fleet's ships with each ship's stored flank
+        // the flank boxes, the reached flanks' tint, the flagship's star and the cadets' chevrons
         void DrawOfficerOverlay(SpriteBatch batch)
         {
             CadetMarkers.Clear();
@@ -501,8 +494,7 @@ namespace Ship_Game
         }
     }
 
-    // the fleet screen's Officers title box, the size and frame of the Fleet Hotkeys one: a click turns Officers mode on or
-    // off, and it is lit while on; shown only under the Admirals rule
+    // the fleet screen's Officers title box
     public sealed class OfficersTitleToggle : UIElementV2
     {
         readonly FleetDesignScreen Screen;

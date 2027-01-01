@@ -6,7 +6,7 @@ using Ship_Game.Ships;
 
 namespace Ship_Game.Fleets
 {
-    // the flanks of a fleet's formation; a ship is in one of them once the fleet is arranged, None before
+    // the flanks of a fleet's formation
     public enum FleetFlank
     {
         None,
@@ -20,8 +20,7 @@ namespace Ship_Game.Fleets
 
 namespace Ship_Game.Officers
 {
-    // the nature of an admiral or cadet, drawn when it is made: a Bold one mostly takes Tactical perks, a Cautious one
-    // Defensive, a Methodical one Command; None only in a save from before temperaments, drawn again on load
+    // the nature of an admiral or cadet, drawn when it is made: a Bold one mostly takes Tactical perks
     public enum Temperament
     {
         None,
@@ -30,8 +29,7 @@ namespace Ship_Game.Officers
         Methodical,
     }
 
-    // how often each temperament is drawn for an empire of this personality (diplomatic, such as Aggressive, or
-    // economic, such as Expansionists); one entry of Content/Officers/Temperaments.xml
+    // how often each temperament is drawn for an empire of this personality
     public sealed class TemperamentWeights
     {
         [XmlAttribute] public string Personality = "";
@@ -43,8 +41,7 @@ namespace Ship_Game.Officers
     [XmlRoot("Temperaments")]
     public sealed class TemperamentFile
     {
-        // how often an admiral's perk pick follows its temperament; otherwise one of the other branches, so the
-        // choices look natural
+        // how often an admiral's perk pick follows its temperament
         [XmlAttribute] public float FollowChance = 0.75f;
         [XmlElement("Weights")] public TemperamentWeights[] Weights = Empty<TemperamentWeights>.Array;
     }
@@ -66,8 +63,7 @@ namespace Ship_Game.Officers
             _ => PerkBranch.Tactical,
         };
 
-        // the empire's weights: its race's own when the race file gives them (TemperamentBold, TemperamentCautious,
-        // TemperamentMethodical), else its diplomatic and its economic personality's added, else the file's Default
+        // the empire's weights: its race's own when the race file gives them, else its personalities'
         public static (float Bold, float Cautious, float Methodical) WeightsOf(Empire empire)
         {
             EmpireData d = empire.data;
@@ -107,8 +103,7 @@ namespace Ship_Game.Officers
         }
     }
 
-    // one cadet rank of Content/Officers/CadetRanks.xml, which a mod can replace: its name's text id and the experience a
-    // cadet needs for it
+    // one cadet rank of Content/Officers/CadetRanks.xml
     public sealed class CadetRank
     {
         [XmlAttribute] public int NameId;
@@ -116,8 +111,7 @@ namespace Ship_Game.Officers
         public string Name => Localizer.Token(NameId);
     }
 
-    // the cadet ranks in order, the first at the start, and the experience at which a cadet of the last rank becomes a
-    // rank 1 admiral (Commodore)
+    // the cadet ranks in order, the first at the start
     [XmlRoot("CadetRanks")]
     public sealed class CadetRankFile
     {
@@ -126,8 +120,7 @@ namespace Ship_Game.Officers
         public const string File = "Officers/CadetRanks.xml";
     }
 
-    // a cadet of an empire: trained at its capital, in the cadet pool or aboard a ship of one of its fleets, where it
-    // brings the fleet admiral's perks to the ship's flank; at cadet level 5 it becomes an admiral
+    // a cadet of an empire: trained at its capital, in the cadet pool or aboard a ship of one of its fleets
     [StarDataType]
     public sealed class Cadet
     {
@@ -136,17 +129,16 @@ namespace Ship_Game.Officers
         [StarData] public int Level = 1;
         [StarData] public float Experience;
         [StarData] public Temperament Temperament;
-        // another race's ShipType for an officer an event brought from that race (its portraits folder); null: its empire's
+        // another race's ShipType for an officer an event brought from that race (its portraits folder)
         [StarData] public string Race;
-        [StarData] public Ship Ship;   // the ship it is aboard, null in the cadet pool
-        [StarData] public Fleet Fleet; // that ship's fleet when it boarded: the ship leaving it sends the cadet to the pool
-        // the player placed it by hand: never moved by the automatic placement, and first to keep its flank after a
-        // rearrange; the lock goes when it leaves its ship
+        [StarData] public Ship Ship; // the ship it is aboard, null in the cadet pool
+        [StarData] public Fleet Fleet; // that ship's fleet when it boarded
+        // the player placed it by hand: never moved by the automatic placement, and first to keep its flank after a rearrange
         [StarData] public bool Locked;
         // the player sent it to the pool by hand: it stays there until the player places it or returns it to duty
         [StarData] public bool Held;
         [StarData] public Array<RecordLine> ServiceRecord = new(); // its service record, newest last
-        // the perks it learned from the admirals it served under, oldest first; nothing until it is promoted
+        // the perks it learned from the admirals it served under, oldest first
         [StarData] public Array<Trait> Traits = new();
         public Trait[] TraitsCopy() => Trait.Copy(Traits);
 
@@ -165,7 +157,7 @@ namespace Ship_Game.Officers
 
         public override string ToString() => $"Cadet {Name} level {Level}";
 
-        // an event of its service, from the sim thread; the Officers screen reads a copy on the UI thread
+        // an event of its service, from the sim thread
         public void AddRecord(RecordLine line)
         {
             lock (ServiceRecord)

@@ -6,9 +6,7 @@ using Vector2 = SDGraphics.Vector2;
 
 namespace Ship_Game.Officers
 {
-    // the line above the ship panels for a selected enemy ship's admiral, as the player's spies know it, with its small
-    // face when its name is shown (its own picture or its race's leader portrait); made again only when the ship, the
-    // turn or either empire's officers change, not each frame
+    // the line above the ship panels for a selected enemy ship's admiral, as the player's spies know it
     public sealed class EnemyAdmiralLabel
     {
         Ship ForShip;
