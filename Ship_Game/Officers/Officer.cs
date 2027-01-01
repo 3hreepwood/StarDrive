@@ -147,5 +147,21 @@ namespace Ship_Game.Officers
                 return LabelText;
             }
         }
+
+        // the label's width in this font, measured again only when the label or the font changes
+        string MeasuredLabel;
+        Graphics.Font MeasuredFont;
+        float MeasuredWidth;
+        public float LabelWidth(Graphics.Font font)
+        {
+            string label = Label;
+            if (!ReferenceEquals(label, MeasuredLabel) || font != MeasuredFont)
+            {
+                MeasuredLabel = label;
+                MeasuredFont = font;
+                MeasuredWidth = font.TextWidth(label);
+            }
+            return MeasuredWidth;
+        }
     }
 }

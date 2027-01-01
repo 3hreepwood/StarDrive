@@ -15,6 +15,7 @@ namespace Ship_Game.Officers
         float ForStarDate = -1f;
         int ForVersion = -1, ForTheirVersion = -1;
         string Text;
+        float TextWidth; // measured with the text
         SubTexture Face;
 
         public string TextFor(Empire player, Ship ship)
@@ -28,6 +29,7 @@ namespace Ship_Game.Officers
                 ForVersion = version;
                 ForTheirVersion = theirs;
                 Text = EmpireOfficers.EnemyAdmiralText(player, ship);
+                TextWidth = Text != null ? Fonts.Arial12Bold.TextWidth(Text) : 0f;
                 Face = EmpireOfficers.KnownEnemyAdmiral(player, ship) is { } admiral ? OfficerPortraits.Of(ship.Loyalty, admiral.Name, admiral.Race) : null;
             }
             return Text;
@@ -47,7 +49,7 @@ namespace Ship_Game.Officers
             if (TextFor(player, ship) is not { } text)
                 return;
             float side = Face != null ? FaceSide : 0f, gap = Face != null ? 4f : 0f;
-            float w = side + gap + Fonts.Arial12Bold.TextWidth(text);
+            float w = side + gap + TextWidth;
             batch.FillRectangle(new RectF(pos.X - 4, pos.Y - 2, w + 8, Fonts.Arial12Bold.LineSpacing + 4), new Color(0, 0, 0, 170));
             if (Face != null) // its head, the line's height, left of the text
                 OfficerPortraits.DrawHead(batch, Face, new RectF(pos.X - 2, pos.Y - 1, side, side));

@@ -446,7 +446,7 @@ namespace Ship_Game
                 FlagshipMarker = new RectF(flagshipPos.X - 8, flagshipPos.Y - flagshipR - 18, 16, 15);
                 batch.Draw(ResourceManager.Texture("UI/icon_star"), FlagshipMarker, Color.Gold);
                 string name = admiral.Label;
-                batch.DrawString(Fonts.Arial10, name, new Vector2(flagshipPos.X - Fonts.Arial10.TextWidth(name) / 2f, flagshipPos.Y + flagshipR + 2), Color.Gold);
+                batch.DrawString(Fonts.Arial10, name, new Vector2(flagshipPos.X - admiral.LabelWidth(Fonts.Arial10) / 2f, flagshipPos.Y + flagshipR + 2), Color.Gold);
             }
 
             if (Player.Officers is { } officers)

@@ -862,6 +862,8 @@ namespace Ship_Game
         // with the Admirals rule on: a gold ring around the ship each of the player's admirals is aboard (a soft glow
         // under a bright line), "Adm. Name (rank N)" under it and a small star per rank under that; two circles, one
         // label (made again only when the rank or nickname changes) and the stars per led fleet, up to sector view
+        SubTexture AdmiralStar;
+
         void DrawAdmiralRings(SpriteBatch batch)
         {
             if (!UState.P.EnableOfficers || LookingAtPlanet || viewState > UnivScreenState.SectorView)
@@ -881,8 +883,8 @@ namespace Ship_Game
                 string label = admiral.Label;
                 Vector2 under = ProjectToScreenPosition(ship.Position + new Vector2(0f, radius)).ToVec2fRounded();
                 Graphics.Font font = Fonts.Arial8Bold;
-                batch.DrawDropShadowText(label, under + new Vector2(-font.TextWidth(label) / 2f, 4f), font, Color.Gold);
-                SubTexture star = ResourceManager.Texture("UI/icon_star");
+                batch.DrawDropShadowText(label, under + new Vector2(-admiral.LabelWidth(font) / 2f, 4f), font, Color.Gold);
+                SubTexture star = AdmiralStar ??= ResourceManager.Texture("UI/icon_star");
                 float starsY = under.Y + 6f + font.LineSpacing;
                 for (int i = 0; i < admiral.Rank; ++i)
                     batch.Draw(star, AdmiralRankStar(under.X, starsY, admiral.Rank, i), Color.Gold);

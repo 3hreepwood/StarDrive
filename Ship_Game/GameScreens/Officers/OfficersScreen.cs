@@ -64,6 +64,7 @@ namespace Ship_Game
         string HeaderText = "";
         string NameText, RankText, XpText, FleetText, AboardText, BonusText, ChooseText;
         internal SubTexture Face; // the selected officer's face, found as its details are made; null without one
+        bool PerkChoiceWaiting; // the selected admiral has a perk to choose, as of its details
         string DescText; // the officer's description, wrapped, under its name and rank
         string TraitsTitle; // "Traits", or for a cadet "Traits (active once promoted)"
         string[] TraitLines = Empty<string>.Array; // each trait at its strength and the admiral it was learned from
@@ -381,6 +382,7 @@ namespace Ship_Game
             }
             bool any = a != null;
             ShowsPerks = any;
+            PerkChoiceWaiting = any && AdmiralPerks.NextChoiceRank(a) != 0;
             AssignButton.Text = GameText.OfficerAssign;
             AssignButton.Tooltip = GameText.OfficerAssignTip;
             AssignButton.Visible = LockButton.Visible = PoolButton.Visible = GoButton.Visible = any;
@@ -447,6 +449,7 @@ namespace Ship_Game
         void ShowCadetDetails(Cadet c)
         {
             ShowsPerks = false;
+            PerkChoiceWaiting = false;
             NameText = $"{c.Name}, {EmpireOfficers.TemperamentName(c.Temperament)}";
             Face = OfficerPortraits.Of(Player, c.Name, c.Race);
             Stars = c.Level;
@@ -878,7 +881,7 @@ namespace Ship_Game
                 return;
 
             DrawPortrait(batch, PortraitRect, Face);
-            PortraitBadge = ShowsPerks && Selected != null && AdmiralPerks.NextChoiceRank(Selected) != 0 ? BadgeOn(PortraitRect) : default;
+            PortraitBadge = ShowsPerks && PerkChoiceWaiting ? BadgeOn(PortraitRect) : default;
             if (PortraitBadge.W > 0f)
                 DrawPerkBadge(batch, PortraitBadge);
 

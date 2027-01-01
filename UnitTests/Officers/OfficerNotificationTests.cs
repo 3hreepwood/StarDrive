@@ -198,6 +198,19 @@ public class OfficerNotificationTests : StarDriveTest
     }
 
     [TestMethod]
+    public void TheLabelsWidthIsMeasuredWithTheLabel()
+    {
+        Officer admiral = Admirals(Player, 1)[0];
+        float first = admiral.LabelWidth(Fonts.Arial8Bold);
+        AssertGreaterThan(first, 0f, "setup: the font measures");
+        AssertEqual(Fonts.Arial8Bold.TextWidth(admiral.Label), first);
+        admiral.Name += " Longername"; // a longer label
+        admiral.Rank = 2;
+        AssertGreaterThan(admiral.LabelWidth(Fonts.Arial8Bold), first, "measured again with a new label");
+        AssertEqual(Fonts.Arial10.TextWidth(admiral.Label), admiral.LabelWidth(Fonts.Arial10), "and in another font");
+    }
+
+    [TestMethod]
     public void TheRingHasOneSmallStarPerRankInARowCenteredUnderTheLabel()
     {
         for (int rank = 1; rank <= EmpireOfficers.MaxRank; ++rank)
