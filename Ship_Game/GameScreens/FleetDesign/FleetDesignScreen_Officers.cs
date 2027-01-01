@@ -309,7 +309,7 @@ namespace Ship_Game
                 Universe.RunOnSimThread(() =>
                 {
                     if (player.Officers?.CadetOf(fleet, flank) is { } there && there != cadet)
-                        EmpireOfficers.CadetToPool(player, there, "replaced by hand");
+                        EmpireOfficers.CadetToPool(player, there, GameText.ReasonReplacedByHand);
                     EmpireOfficers.AssignCadet(player, cadet, fleet, flank, byPlayer: true);
                 });
             }

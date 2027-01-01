@@ -280,7 +280,7 @@ namespace Ship_Game
             }
 
             //Generic grants
-            GrantedOfficer = GrantOfficer != null ? Officers.EmpireOfficers.Grant(triggeredBy, GrantOfficer, LocalizedTitle) : null;
+            GrantedOfficer = GrantOfficer != null ? Officers.EmpireOfficers.Grant(triggeredBy, GrantOfficer, TitleText) : null;
             FlatGrants(triggeredBy);
             TechGrants(triggeredBy);
             ShipGrants(p, triggeredBy);

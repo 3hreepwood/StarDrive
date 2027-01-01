@@ -93,7 +93,8 @@ public class OfficerTraitTests : StarDriveTest
         AssertEqual(admiral.Name, aboard.Traits[0].From, "from its admiral");
         CollectionAssert.AreEqual(new[] { id }, TraitIds(second.TraitsCopy()), "every cadet on the fleet's flanks");
         AssertEqual(0, pool.Traits.Count, "not a cadet in the pool");
-        Assert.IsTrue(aboard.RecordCopy().Any(l => l.Contains(id)), "on its record");
+        Assert.IsTrue(aboard.RecordCopy().Any(l => l.Words() == string.Format(Localizer.Token(GameText.RecCadetLearned), AdmiralPerks.Find(id).Name, admiral.Name)),
+                      "on its record, with the perk's name");
         string perk = AdmiralPerks.Of(1, PerkBranch.Defensive).Name;
         AssertEqual(1, Notifications.Count(n => n.Message.Contains(perk) && n.Message.Contains(aboard.Name) && n.Message.Contains(second.Name)),
                     "one message for the cadets who learned it at once");

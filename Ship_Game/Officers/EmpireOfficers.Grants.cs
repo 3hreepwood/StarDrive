@@ -26,8 +26,9 @@ namespace Ship_Game.Officers
         // cadet into its cadet pool; with the rule off, or for an empire that has no officers, nothing. from: the event's
         // title, in its record. Returns the officer's name, null when none joined. An event raised on the UI thread (a
         // notification clicked) makes the officer at once and has it join on the sim thread
-        public static string Grant(Empire empire, OfficerGrant grant, string from)
+        public static string Grant(Empire empire, OfficerGrant grant, string fromTitle)
         {
+            string from = Localizer.Token(fromTitle);
             if (grant == null || empire == null || !Serve(empire))
                 return null;
             EmpireOfficers officers = Of(empire);
@@ -35,7 +36,7 @@ namespace Ship_Game.Officers
             string name = grant.Name.NotEmpty() ? grant.Name : officers.NewName(empire, race ?? empire.data.Traits.ShipType);
             Temperament temperament = Enum.TryParse(grant.Temperament, ignoreCase: true, out Temperament t) && t != Temperament.None
                                     ? t : Temperaments.Draw(empire);
-            string record = $"{empire.Universe.StarDate:0.0}  Joined from {from}";
+            var record = new RecordLine(empire.Universe.StarDate, GameText.RecJoinedFrom, new[] { RecordLine.Token(fromTitle) });
             if (grant.IsCadet)
             {
                 var cadet = new Cadet(0, name, temperament) { Race = race };

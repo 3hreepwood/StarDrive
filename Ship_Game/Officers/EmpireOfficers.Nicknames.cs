@@ -70,7 +70,7 @@ namespace Ship_Game.Officers
             admiral.NicknameText = (int)NicknamePattern(kind, admiral.Temperament);
             admiral.NicknameSystem = r.System.Name;
             admiral.NicknameScore = r.EnemyLost;
-            Note(fleet.Owner, $"{admiral.Name} earns the nickname {admiral.Nickname} ({kind} win, {r.EnemyLost:0} enemy strength destroyed)", admiral);
+            Record(fleet.Owner, admiral, GameText.RecNickname, RecordLine.Nickname(admiral.NicknameText, admiral.NicknameSystem));
             Notify(fleet.Owner, fleet, string.Format(Localizer.Token(GameText.AdmiralNicknameNotify), admiral.Name, admiral.Nickname, fleet.Name));
             return true;
         }

@@ -88,7 +88,7 @@ namespace Ship_Game.Officers
             admiral.NemesisId = enemy.Id;
             admiral.NemesisName = enemy.Name;
             admiral.NemesisEmpire = attacker.Loyalty;
-            Note(fleet.Owner, $"{admiral.Name}: Adm. {enemy.Name} of the {attacker.Loyalty.data.Traits.Plural} took its flagship {flagship.Name}, and is its nemesis", admiral);
+            Record(fleet.Owner, admiral, GameText.RecNemesisMade, enemy.Name, attacker.Loyalty.data.Traits.Plural, flagship.Name);
         }
 
         // a battle begins: the admiral's nemesis leads a fleet among the enemies, so the player is told they meet again
@@ -100,7 +100,7 @@ namespace Ship_Game.Officers
             {
                 if (enemy.Loyalty != admiral.NemesisEmpire || enemy.Fleet?.Admiral is not { } nemesis || nemesis.Id != admiral.NemesisId)
                     continue;
-                Note(fleet.Owner, $"{admiral.Name} meets its nemesis Adm. {nemesis.Name} again", admiral);
+                Record(fleet.Owner, admiral, GameText.RecNemesisMet, nemesis.Name);
                 Notify(fleet.Owner, fleet, string.Format(Localizer.Token(GameText.NemesisMetNotify), admiral.FullName, nemesis.FullName, fleet.Name));
                 return;
             }

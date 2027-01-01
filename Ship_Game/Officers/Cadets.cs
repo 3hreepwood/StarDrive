@@ -145,7 +145,7 @@ namespace Ship_Game.Officers
         [StarData] public bool Locked;
         // the player sent it to the pool by hand: it stays there until the player places it or returns it to duty
         [StarData] public bool Held;
-        [StarData] public Array<string> Record = new(); // its service record, newest last
+        [StarData] public Array<RecordLine> ServiceRecord = new(); // its service record, newest last
         // the perks it learned from the admirals it served under, oldest first; nothing until it is promoted
         [StarData] public Array<Trait> Traits = new();
         public Trait[] TraitsCopy() => Trait.Copy(Traits);
@@ -166,20 +166,20 @@ namespace Ship_Game.Officers
         public override string ToString() => $"Cadet {Name} level {Level}";
 
         // an event of its service, from the sim thread; the Officers screen reads a copy on the UI thread
-        public void AddRecord(string line)
+        public void AddRecord(RecordLine line)
         {
-            lock (Record)
+            lock (ServiceRecord)
             {
-                Record.Add(line);
-                if (Record.Count > Officer.MaxRecord)
-                    Record.RemoveAt(0);
+                ServiceRecord.Add(line);
+                if (ServiceRecord.Count > Officer.MaxRecord)
+                    ServiceRecord.RemoveAt(0);
             }
         }
 
-        public string[] RecordCopy()
+        public RecordLine[] RecordCopy()
         {
-            lock (Record)
-                return Record.ToArray();
+            lock (ServiceRecord)
+                return ServiceRecord.ToArray();
         }
     }
 }

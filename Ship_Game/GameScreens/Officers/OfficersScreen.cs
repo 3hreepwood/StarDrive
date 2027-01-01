@@ -440,9 +440,9 @@ namespace Ship_Game
                 ConfirmButton.Enabled = PicksLeft > 0 && Chosen.Count == PicksLeft;
             }
 
-            string[] record = a.RecordCopy();
+            RecordLine[] record = a.RecordCopy();
             for (int i = record.Length - 1; i >= 0; --i) // newest first
-                Record.AddLine(record[i], Fonts.Arial12, Color.LightGray);
+                Record.AddLine(record[i].Sentence(), Fonts.Arial12, Color.LightGray);
         }
 
         // the selected cadet: its temperament, level, experience to the next level, where it is, and its orders
@@ -487,9 +487,9 @@ namespace Ship_Game
             PoolButton.Tooltip = default;
             PoolButton.Enabled = !c.InPool || c.Held;
             GoButton.Enabled = c.Fleet is { Ships.Count: > 0 };
-            string[] record = c.RecordCopy();
+            RecordLine[] record = c.RecordCopy();
             for (int i = record.Length - 1; i >= 0; --i) // newest first
-                Record.AddLine(record[i], Fonts.Arial12, Color.LightGray);
+                Record.AddLine(record[i].Sentence(), Fonts.Arial12, Color.LightGray);
         }
 
         // the fleet's active bonuses, in words: its ships' experience bonus (rank and perks) and each perk's bonus

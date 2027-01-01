@@ -302,7 +302,7 @@ public class OfficerTests : StarDriveTest
             Assert.IsTrue(fleet.ChooseFlagship(ships[1]), "setup: the second ship chosen as flagship");
             second.PerkChoiceSince = 1000.7f; // and asked to choose its perk
             second.Held = true; // held in the pool by the player
-            second.AddRecord("1000.8  its service record");
+            second.AddRecord(new RecordLine(1000.8f, GameText.RecPerkTaken, new[] { RecordLine.Perk("FocusedFire") })); // its service record
             second.Temperament = Temperament.Methodical;
             ships[0].VeteranCrewsGiven = true;
             Cadet aboard = Player.Officers.NewCadet(Player); // a cadet on the second ship's flank, so the perks reach it
@@ -312,7 +312,7 @@ public class OfficerTests : StarDriveTest
             aboard.Experience = 350f;
             Cadet held = Player.Officers.NewCadet(Player);
             held.Traits.Add(new Trait { PerkId = "FocusedFire", From = "Picard" }); // a trait it learned before
-            held.AddRecord("1000.9  a cadet in the pool");
+            held.AddRecord(new RecordLine(1000.9f, GameText.RecCadetRank, new[] { RecordLine.CadetRank(2) }));
             held.Held = true;
             Player.Officers.CadetProgress = 0.5f;
         }
@@ -361,11 +361,14 @@ public class OfficerTests : StarDriveTest
         AssertEqual(350f, cadet.Experience);
         AssertEqual(Temperament.Cautious, cadet.Temperament);
         Assert.IsTrue(player.Officers.Cadets[1].InPool, "and the other in the pool");
-        CollectionAssert.AreEqual(new[] { "1000.9  a cadet in the pool" }, player.Officers.Cadets[1].RecordCopy(), "with its record");
+        CollectionAssert.AreEqual(new[] { "1000.9  " + string.Format(Localizer.Token(GameText.RecCadetRank), EmpireOfficers.CadetRankName(2)) },
+                                  player.Officers.Cadets[1].RecordCopy().Select(l => l.Sentence()).ToArray(), "with its record");
         AssertEqual(0.5f, player.Officers.CadetProgress,
                     "the training's progress is saved");
-        CollectionAssert.AreEqual(new[] { "1000.8  its service record" }, player.Officers.All[1].RecordCopy(), "its service record is saved");
-        Assert.IsTrue(after.Admiral.RecordCopy().Any(line => line.Contains($"takes {after.Name}")), "and the first admiral's");
+        CollectionAssert.AreEqual(new[] { "1000.8  " + string.Format(Localizer.Token(GameText.RecPerkTaken), AdmiralPerks.Find("FocusedFire").Name) },
+                                  player.Officers.All[1].RecordCopy().Select(l => l.Sentence()).ToArray(), "its service record is saved, the perk by its name");
+        Assert.IsTrue(after.Admiral.RecordCopy().Any(line => line.Words() == string.Format(Localizer.Token(GameText.RecTookFleet), after.Name)),
+                      "and the first admiral's");
         AssertEqual(1, after.Ships.Count(s => s.VeteranCrewsGiven), "a ship keeps that Veteran crews gave it its level");
         EmpireOfficers.UpdateStep(player, 1f);
         AssertEqual(EmpireOfficers.RankBonus(after.Admiral), after.OfficerXpBonus, "its ships' experience bonus is worked out again on the first step");

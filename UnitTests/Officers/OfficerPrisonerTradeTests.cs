@@ -368,7 +368,8 @@ public class OfficerPrisonerTradeTests : StarDriveTest
         string gone = string.Format(Localizer.Token(GameText.PrisonerHandedBackNotify), theirs.Name, Enemy.data.Traits.Plural);
         Assert.IsTrue(Notifications.Any(n => n.Message == back), "the player told its admiral is back");
         Assert.IsTrue(Notifications.Any(n => n.Message == gone), "and that it returned theirs");
-        Assert.IsTrue(ours.RecordCopy().Any(r => r.Contains("returned in a trade")), "a line in its service record");
+        Assert.IsTrue(ours.RecordCopy().Any(r => r.Words() == string.Format(Localizer.Token(GameText.RecReturnedHome), Enemy.data.Traits.Plural,
+                                                                            Localizer.Token(GameText.ReasonTrade))), "a line in its service record");
     }
 
     [TestMethod]

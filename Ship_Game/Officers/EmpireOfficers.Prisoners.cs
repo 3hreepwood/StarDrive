@@ -97,11 +97,11 @@ namespace Ship_Game.Officers
         {
             foreach (Officer prisoner in toReturn)
                 if (IsHeld(captor, owner, prisoner)) // still held: not already returned, escaped or freed
-                    Return(captor, owner, prisoner, "returned in a trade");
+                    Return(captor, owner, prisoner, GameText.ReasonTrade);
         }
 
         // two empires made peace, or one joined the other: every prisoner between them goes home, with no trust for it
-        public static void ReturnAll(Empire a, Empire b, string why)
+        public static void ReturnAll(Empire a, Empire b, GameText why)
         {
             if (a == null || b == null || a == b || !a.Universe.P.EnableOfficers)
                 return;
@@ -118,12 +118,12 @@ namespace Ship_Game.Officers
 
         // the prisoner is free: back in its empire's pool on the next step with its rank, experience, perks and traits, a
         // line in its record and a notification for both sides
-        static void Return(Empire captor, Empire owner, Officer prisoner, string why)
+        static void Return(Empire captor, Empire owner, Officer prisoner, GameText why)
         {
             prisoner.HeldBy = null;
             prisoner.AwayUntil = 0f; // available now, and not told "is back" besides (nor again after a load)
-            Note(owner, $"{prisoner.Name} back from the {captor.data.Traits.Plural}: {why}", prisoner);
-            Note(captor, $"the {owner.data.Traits.Plural}' admiral {prisoner.Name} went home: {why}");
+            Record(owner, prisoner, GameText.RecReturnedHome, captor.data.Traits.Plural, RecordLine.Text(why));
+            Note(captor, $"the {owner.data.Traits.Plural}' admiral {prisoner.Name} went home: {Localizer.Token(why)}");
             Notify(owner, null, string.Format(Localizer.Token(GameText.PrisonerReturnedNotify), prisoner.Name, captor.data.Traits.Plural));
             Notify(captor, null, string.Format(Localizer.Token(GameText.PrisonerHandedBackNotify), prisoner.Name, owner.data.Traits.Plural));
             owner.Officers.Changed = true;

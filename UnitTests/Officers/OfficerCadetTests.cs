@@ -315,8 +315,7 @@ public class OfficerCadetTests : StarDriveTest
     {
         Cadet cadet = Player.Officers.NewCadet(Player);
         cadet.Temperament = Temperament.Cautious;
-        EmpireOfficers.Note(Player, "x"); // its record is kept
-        cadet.AddRecord("1000.0  trained");
+        cadet.AddRecord(new RecordLine(1000f, GameText.RecCadetTrained, new[] { "Home" })); // its record is kept
         while (Player.Officers.All.Count < EmpireOfficers.AdmiralLimit(Player))
             Player.Officers.Recruit(Player);
         EmpireOfficers.AddCadetXp(Player, cadet, EmpireOfficers.PromotionXp);
@@ -330,7 +329,8 @@ public class OfficerCadetTests : StarDriveTest
         Officer admiral = Player.Officers.All.First(o => o.Name == cadet.Name);
         AssertEqual(1, admiral.Rank, "a rank 1 admiral");
         AssertEqual(Temperament.Cautious, admiral.Temperament, "of the same temperament");
-        Assert.IsTrue(admiral.RecordCopy().Any(l => l.Contains("trained")), "with its record");
+        Assert.IsTrue(admiral.RecordCopy().Any(l => l.TextId == (int)GameText.RecCadetTrained), "with its record");
+        AssertEqual((int)GameText.RecPromotedFromCadet, admiral.RecordCopy().Last().TextId, "and its promotion");
         Assert.IsTrue(Notifications.Any(n => n.Message.Contains(cadet.Name)), "the player is told");
     }
 
@@ -377,7 +377,7 @@ public class OfficerCadetTests : StarDriveTest
         AssertEqual("Captain", EmpireOfficers.CadetRankName(cadet.Level));
         Assert.IsFalse(EmpireOfficers.ReadyForPromotion(cadet), "a Captain is promoted only at PromotionXp");
         Assert.IsTrue(EmpireOfficers.PromotionXp > EmpireOfficers.CadetLevelXp(6));
-        StringAssert.Contains(cadet.RecordCopy().Last(), "becomes Captain", "its record tells its ranks");
+        AssertEqual(string.Format(Localizer.Token(GameText.RecCadetRank), "Captain"), cadet.RecordCopy().Last().Words(), "its record tells its ranks");
     }
 
     [TestMethod]

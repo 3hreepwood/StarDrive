@@ -6618,6 +6618,116 @@ namespace Ship_Game
         AdmiralJoinedNotify = 5651,
         /// <summary>Cadet {0} has joined your service.</summary>
         CadetJoinedNotify = 5652,
+        /// <summary>Took command of {0}.</summary>
+        RecTookFleet = 5653,
+        /// <summary>Replaced in command of {0} by {1}.</summary>
+        RecReplacedBy = 5654,
+        /// <summary>Left {0}: {1}.</summary>
+        RecLeftFleet = 5655,
+        /// <summary>the fleet was split</summary>
+        ReasonFleetSplit = 5656,
+        /// <summary>the fleet merged with another</summary>
+        ReasonFleetMerged = 5657,
+        /// <summary>the fleet was disbanded</summary>
+        ReasonFleetDisbanded = 5658,
+        /// <summary>the fleet was replaced</summary>
+        ReasonFleetReplaced = 5659,
+        /// <summary>its empire joined another</summary>
+        ReasonEmpireJoined = 5660,
+        /// <summary>released</summary>
+        ReasonReleased = 5661,
+        /// <summary>no warship left</summary>
+        ReasonNoWarship = 5662,
+        /// <summary>{0}: flagship {1} {2}. Away for {3} turns.</summary>
+        RecFlagshipLost = 5663,
+        /// <summary>{0}: flagship {1} captured. Prisoner of the {2} for {3} turns.</summary>
+        RecCaptured = 5664,
+        /// <summary>Escaped from the {0}.</summary>
+        RecEscaped = 5665,
+        /// <summary>Freed: the {0} are gone.</summary>
+        RecFreed = 5666,
+        /// <summary>Moved the flag of {0} to {1}.</summary>
+        RecBoarded = 5667,
+        /// <summary>Assigned to {0} by you.</summary>
+        RecAssignedByYou = 5668,
+        /// <summary>Locked to {0} by you.</summary>
+        RecLockedByYou = 5669,
+        /// <summary>Unlocked from {0} by you.</summary>
+        RecUnlockedByYou = 5670,
+        /// <summary>Sent to the pool by you.</summary>
+        RecHeldByYou = 5671,
+        /// <summary>Back on duty.</summary>
+        RecBackOnDuty = 5672,
+        /// <summary>Can choose a rank {0} perk.</summary>
+        RecPerkChoice = 5673,
+        /// <summary>Can choose two rank {0} perks.</summary>
+        RecPerkChoiceTwo = 5674,
+        /// <summary>Took the perk {0}.</summary>
+        RecPerkTaken = 5675,
+        /// <summary>The perk {0} was picked for them.</summary>
+        RecPerkPicked = 5676,
+        /// <summary>Promoted to {0}.</summary>
+        RecPromoted = 5677,
+        /// <summary>Stepped down to {0}: the rank above was full.</summary>
+        RecSteppedDown = 5678,
+        /// <summary>Back and ready to command.</summary>
+        RecBack = 5679,
+        /// <summary>Left {0} for the more important {1}.</summary>
+        RecMoved = 5680,
+        /// <summary>Traded places with {0} and took {1}.</summary>
+        RecTradedPlaces = 5681,
+        /// <summary>Adm. {0} of the {1} took the flagship {2}: a nemesis.</summary>
+        RecNemesisMade = 5682,
+        /// <summary>Met the nemesis Adm. {0} again.</summary>
+        RecNemesisMet = 5683,
+        /// <summary>Earned the nickname {0}.</summary>
+        RecNickname = 5684,
+        /// <summary>Back home from the {0}: {1}.</summary>
+        RecReturnedHome = 5685,
+        /// <summary>returned in a trade</summary>
+        ReasonTrade = 5686,
+        /// <summary>peace was signed</summary>
+        ReasonPeace = 5687,
+        /// <summary>the two empires joined</summary>
+        ReasonEmpiresJoined = 5688,
+        /// <summary>Joined from {0}.</summary>
+        RecJoinedFrom = 5689,
+        /// <summary>Promoted from cadet to admiral.</summary>
+        RecPromotedFromCadet = 5690,
+        /// <summary>Trained at {0}.</summary>
+        RecCadetTrained = 5691,
+        /// <summary>Became {0}.</summary>
+        RecCadetRank = 5692,
+        /// <summary>Joined the {0} flank of {1}, aboard {2}.</summary>
+        RecCadetAssigned = 5693,
+        /// <summary>Placed on the {0} flank of {1}, aboard {2}, by you.</summary>
+        RecCadetPlacedByYou = 5694,
+        /// <summary>Back to the cadet pool: {0}.</summary>
+        RecCadetToPool = 5695,
+        /// <summary>sent to the pool</summary>
+        ReasonSentToPool = 5696,
+        /// <summary>sent by you</summary>
+        ReasonSentByYou = 5697,
+        /// <summary>replaced by hand</summary>
+        ReasonReplacedByHand = 5698,
+        /// <summary>Locked in place by you.</summary>
+        RecCadetLocked = 5699,
+        /// <summary>Unlocked by you.</summary>
+        RecCadetUnlocked = 5700,
+        /// <summary>{0} {1}: survived, back to the cadet pool.</summary>
+        RecCadetSurvived = 5701,
+        /// <summary>{0} left {1}: back to the cadet pool.</summary>
+        RecCadetShipLeft = 5702,
+        /// <summary>Moved to the {0} flank of {1}, aboard {2}.</summary>
+        RecCadetMoved = 5703,
+        /// <summary>Every flank of {0} has a cadet: back to the cadet pool.</summary>
+        RecCadetFlanksFull = 5704,
+        /// <summary>Learned {0} from Adm. {1} as a trait.</summary>
+        RecCadetLearned = 5705,
+        /// <summary>the fleet gave ships to another</summary>
+        ReasonGaveShips = 5706,
+        /// <summary>the fleet took ships from another</summary>
+        ReasonTookShips = 5707,
         /// <summary>Target Lock</summary>
         PerkTargetLock = 5430,
         /// <summary>The fleet's weapons aim better: 25% less aiming error.</summary>

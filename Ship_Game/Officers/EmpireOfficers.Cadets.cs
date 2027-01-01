@@ -113,7 +113,7 @@ namespace Ship_Game.Officers
                 return;
             CadetProgress -= 1f;
             Cadet cadet = NewCadet(empire);
-            Note(empire, $"cadet {cadet.Name} ({cadet.Temperament}) trained at {empire.Capital.Name}", cadet);
+            Record(empire, cadet, GameText.RecCadetTrained, empire.Capital.Name);
             Notify(empire, null, string.Format(Localizer.Token(GameText.CadetTrainedNotify), cadet.Name, TemperamentName(cadet.Temperament)));
         }
 
@@ -141,11 +141,6 @@ namespace Ship_Game.Officers
         });
 
         // an event of the cadet's service, for the empire's log and its record
-        static void Note(Empire empire, string text, Cadet cadet)
-        {
-            Note(empire, text);
-            cadet.AddRecord($"{empire.Universe.StarDate:0.0}  {text}");
-        }
 
         // the experience a cadet needs for a cadet rank, 1 the first
         public static float CadetLevelXp(int level) => level >= 1 && level <= Ranks.Length ? Ranks[level - 1].Xp : PromotionXp;
@@ -160,7 +155,7 @@ namespace Ship_Game.Officers
             while (cadet.Level < CadetRankCount && cadet.Experience >= CadetLevelXp(cadet.Level + 1))
             {
                 ++cadet.Level;
-                Note(empire, $"cadet {cadet.Name} becomes {CadetRankName(cadet.Level)}", cadet);
+                Record(empire, cadet, GameText.RecCadetRank, RecordLine.CadetRank(cadet.Level));
             }
             if (ReadyForPromotion(cadet))
                 officers.Promote(empire, cadet);
@@ -183,12 +178,12 @@ namespace Ship_Game.Officers
             Fleet fleet = cadet.Fleet;
             Cadets.Remove(cadet);
             var admiral = new Officer(cadet.Id, cadet.Name) { Temperament = cadet.Temperament, Race = cadet.Race };
-            foreach (string line in cadet.RecordCopy())
+            foreach (RecordLine line in cadet.RecordCopy())
                 admiral.AddRecord(line);
             admiral.Traits.AddRange(cadet.TraitsCopy()); // its traits work from now on
             admiral.TrainedUnder = fleet?.Admiral?.Name ?? (admiral.Traits.Count > 0 ? admiral.Traits[0].From : null);
             All.Add(admiral);
-            Note(empire, $"cadet {cadet.Name} promoted to admiral", admiral);
+            Record(empire, admiral, GameText.RecPromotedFromCadet);
             Notify(empire, fleet, string.Format(Localizer.Token(GameText.CadetPromotedNotify), cadet.Name), promoted: admiral);
             Changed = true; // the new admiral may lead a fleet, and its old flank loses the perks
             return true;
@@ -253,7 +248,7 @@ namespace Ship_Game.Officers
             Fleet from = cadet.Fleet;
             cadet.Ship = ship;
             cadet.Fleet = fleet;
-            Note(empire, $"cadet {cadet.Name} to the {flank} flank of {fleet.Name}, aboard {ship.Name}{(byPlayer ? ", locked by you" : "")}", cadet);
+            Record(empire, cadet, byPlayer ? GameText.RecCadetPlacedByYou : GameText.RecCadetAssigned, RecordLine.Flank(flank), fleet.Name, ship.Name);
             if (from != null && from != fleet)
                 RefreshBonus(from);
             RefreshBonus(fleet);
@@ -263,7 +258,7 @@ namespace Ship_Game.Officers
 
         // the cadet leaves its ship for the cadet pool; sent by the player (byPlayer) it is held there, so the automatic
         // placement leaves it until the player places it or returns it to duty
-        public static bool CadetToPool(Empire empire, Cadet cadet, string why = "sent to the pool", bool byPlayer = false)
+        public static bool CadetToPool(Empire empire, Cadet cadet, GameText why = GameText.ReasonSentToPool, bool byPlayer = false)
         {
             if (empire.Officers is not { } officers || !officers.Cadets.ContainsRef(cadet) || cadet.InPool && (!byPlayer || cadet.Held))
                 return false;
@@ -272,7 +267,7 @@ namespace Ship_Game.Officers
             cadet.Fleet = null;
             cadet.Locked = false;
             cadet.Held = byPlayer;
-            Note(empire, $"cadet {cadet.Name} {why} -> the cadet pool", cadet);
+            Record(empire, cadet, GameText.RecCadetToPool, RecordLine.Text(byPlayer ? GameText.ReasonSentByYou : why));
             if (fleet != null)
                 RefreshBonus(fleet);
             FleetChanged(empire);
@@ -285,7 +280,7 @@ namespace Ship_Game.Officers
             if (cadet.InPool || empire.Officers is not { } officers || !officers.Cadets.ContainsRef(cadet))
                 return false;
             cadet.Locked = locked;
-            Note(empire, $"cadet {cadet.Name} {(locked ? "locked" : "unlocked")} by you", cadet);
+            Record(empire, cadet, locked ? GameText.RecCadetLocked : GameText.RecCadetUnlocked);
             return true;
         }
 
@@ -295,7 +290,7 @@ namespace Ship_Game.Officers
             if (!cadet.Held || empire.Officers is not { } officers || !officers.Cadets.ContainsRef(cadet))
                 return false;
             cadet.Held = false;
-            Note(empire, $"cadet {cadet.Name} back on duty", cadet);
+            Record(empire, cadet, GameText.RecBackOnDuty);
             FleetChanged(empire);
             return true;
         }
@@ -316,13 +311,14 @@ namespace Ship_Game.Officers
                 bool lost = !ship.Active || ship.IsDeadOrDying || ship.Loyalty != empire;
                 if (lost)
                 {
-                    string how = Localizer.Token(ship.Loyalty != empire ? GameText.FlagshipCaptured
-                                                 : ship.RolledADerelict ? GameText.FlagshipBecameDerelict : GameText.FlagshipDestroyed);
+                    GameText howText = ship.Loyalty != empire ? GameText.FlagshipCaptured
+                                     : ship.RolledADerelict ? GameText.FlagshipBecameDerelict : GameText.FlagshipDestroyed;
+                    string how = Localizer.Token(howText);
                     Fleet fleet = cadet.Fleet;
                     if (empire.Random.Float() < G.CadetLossChance)
                     {
                         Cadets.RemoveAt(i);
-                        Note(empire, $"cadet {cadet.Name} lost: {ship.Name} {how}", cadet);
+                        Note(empire, $"cadet {cadet.Name} lost: {ship.Name} {how}");
                         Notify(empire, fleet, string.Format(Localizer.Token(GameText.CadetLostNotify), cadet.Name, ship.Name, how));
                     }
                     else
@@ -330,7 +326,7 @@ namespace Ship_Game.Officers
                         cadet.Ship = null;
                         cadet.Fleet = null;
                         cadet.Locked = false;
-                        Note(empire, $"cadet {cadet.Name} survives: {ship.Name} {how} -> the cadet pool", cadet);
+                        Record(empire, cadet, GameText.RecCadetSurvived, ship.Name, RecordLine.Text(howText));
                         Notify(empire, fleet, string.Format(Localizer.Token(GameText.CadetReturnedNotify), cadet.Name, ship.Name, how));
                     }
                     if (fleet != null)
@@ -342,7 +338,7 @@ namespace Ship_Game.Officers
                     cadet.Ship = null;
                     cadet.Fleet = null;
                     cadet.Locked = false;
-                    Note(empire, $"cadet {cadet.Name}: {ship.Name} left {fleet?.Name ?? "its fleet"} -> the cadet pool", cadet);
+                    Record(empire, cadet, GameText.RecCadetShipLeft, ship.Name, fleet?.Name ?? "");
                     Notify(empire, fleet, string.Format(Localizer.Token(GameText.CadetToPoolNotify), cadet.Name, ship.Name, fleet?.Name ?? ""));
                     if (fleet != null)
                         RefreshBonus(fleet);
@@ -385,7 +381,7 @@ namespace Ship_Game.Officers
                     {
                         cadet.Ship = BestShipOf(fleet, free);
                         taken |= FlankBit(free);
-                        Note(empire, $"cadet {cadet.Name} moves to the {free} flank of {fleet.Name}, aboard {cadet.Ship.Name}", cadet);
+                        Record(empire, cadet, GameText.RecCadetMoved, RecordLine.Flank(free), fleet.Name, cadet.Ship.Name);
                         Notify(empire, fleet, string.Format(Localizer.Token(GameText.CadetMovedNotify), cadet.Name, FlankName(free), fleet.Name));
                     }
                     else
@@ -393,7 +389,7 @@ namespace Ship_Game.Officers
                         cadet.Ship = null;
                         cadet.Fleet = null;
                         cadet.Locked = false;
-                        Note(empire, $"cadet {cadet.Name}: every flank of {fleet.Name} has a cadet -> the cadet pool", cadet);
+                        Record(empire, cadet, GameText.RecCadetFlanksFull, fleet.Name);
                         Notify(empire, fleet, string.Format(Localizer.Token(GameText.CadetNoFlankNotify), cadet.Name, fleet.Name));
                     }
                     RefreshBonus(fleet);

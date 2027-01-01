@@ -1,3 +1,4 @@
+using System.Linq;
 using Microsoft.VisualStudio.TestTools.UnitTesting;
 using Ship_Game;
 using Ship_Game.AI;
@@ -310,9 +311,8 @@ public class OfficerAssignmentTests : StarDriveTest
         fleet.CommandShip.InstantKill();
         RunFullSimWhile((60.0, true), () => admiral.AwayUntil == 0f);
         float lost = UState.StarDate;
-        string[] log = Player.Officers.RecentEvents();
-        StringAssert.Contains(string.Join("\n", log), $"away {G.AdmiralLostTurns} turns, back at {lost + G.AdmiralLostTurns * 0.1f:0.0}",
-                              "the event log tells when it is back");
+        RecordLine lostLine = admiral.RecordCopy().Last(l => l.TextId == (int)GameText.RecFlagshipLost);
+        AssertEqual(G.AdmiralLostTurns.ToString(), lostLine.Args[3], "its record tells how long it is away");
 
         // the game's own sim steps until it is back: AdmiralLostTurns of the player's turns, not more
         int turns = 0;
@@ -477,7 +477,9 @@ public class OfficerAssignmentTests : StarDriveTest
         Assert.IsTrue(flagship.RolledADerelict, "setup: left a derelict");
         fleet.Update(FixedSimTime.Zero);
         Assert.IsTrue(Away(admiral));
-        StringAssert.Contains(Player.Officers.RecentEvents()[^1], $"{Localizer.Token(GameText.FlagshipBecameDerelict)} -> {admiral.Name} away {G.AdmiralLostTurns} turns");
+        RecordLine line = admiral.RecordCopy().Last();
+        AssertEqual((int)GameText.RecFlagshipLost, line.TextId, "its record tells the flagship was lost");
+        StringAssert.Contains(line.Words(), Localizer.Token(GameText.FlagshipBecameDerelict));
     }
 
     [TestMethod]
@@ -486,7 +488,8 @@ public class OfficerAssignmentTests : StarDriveTest
         (Fleet fleet, Officer admiral, _, _) = LedFleetOfTwo();
         fleet.Reset(fleeIfOutmatched: false);
         Assert.IsFalse(Away(admiral));
-        StringAssert.Contains(Player.Officers.RecentEvents()[^1], $"disbanded -> {admiral.Name} to the pool");
+        AssertEqual(string.Format(Localizer.Token(GameText.RecLeftFleet), fleet.Name, Localizer.Token(GameText.ReasonFleetDisbanded)),
+                    admiral.RecordCopy().Last().Words());
     }
 
     [TestMethod]
@@ -501,7 +504,7 @@ public class OfficerAssignmentTests : StarDriveTest
         EmpireOfficers.UpdateStep(Player, 1f);
         Assert.AreSame(admiral, second.Admiral, "setup: the admiral takes the other fleet");
         AssertEqual(G.AdmiralSwapCooldownTurns, EmpireOfficers.SwapCooldownLeft(admiral, UState.StarDate), "the whole cooldown");
-        StringAssert.Contains(Player.Officers.RecentEvents()[^1], $"{admiral.Name} takes {second.Name}");
+        AssertEqual(string.Format(Localizer.Token(GameText.RecTookFleet), second.Name), admiral.RecordCopy().Last().Words());
     }
 
     [TestMethod]

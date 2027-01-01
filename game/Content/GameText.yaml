@@ -24077,6 +24077,391 @@ CadetJoinedNotify:
  SPA: "El cadete {0} se ha unido a su servicio."
  UKR: "Кадет {0} вступив до вашої служби."
  PTB: "O cadete {0} juntou-se ao seu serviço."
+RecTookFleet:
+ Id: 5653
+ ENG: "Took command of {0}."
+ RUS: "Принял командование: {0}."
+ SPA: "Tomó el mando de {0}."
+ UKR: "Прийняв командування: {0}."
+ PTB: "Assumiu o comando de {0}."
+RecReplacedBy:
+ Id: 5654
+ ENG: "Replaced in command of {0} by {1}."
+ RUS: "Сменён на посту командира {0}: его место занял {1}."
+ SPA: "Relevado del mando de {0} por {1}."
+ UKR: "Змінений на посту командира {0}: його місце зайняв {1}."
+ PTB: "Substituído no comando de {0} por {1}."
+RecLeftFleet:
+ Id: 5655
+ ENG: "Left {0}: {1}."
+ RUS: "Покинул {0}: {1}."
+ SPA: "Dejó {0}: {1}."
+ UKR: "Покинув {0}: {1}."
+ PTB: "Deixou {0}: {1}."
+ReasonFleetSplit:
+ Id: 5656
+ ENG: "the fleet was split"
+ RUS: "флот разделён"
+ SPA: "la flota se dividió"
+ UKR: "флот розділено"
+ PTB: "a frota foi dividida"
+ReasonFleetMerged:
+ Id: 5657
+ ENG: "the fleet merged with another"
+ RUS: "флот объединён с другим"
+ SPA: "la flota se unió a otra"
+ UKR: "флот об'єднано з іншим"
+ PTB: "a frota se uniu a outra"
+ReasonFleetDisbanded:
+ Id: 5658
+ ENG: "the fleet was disbanded"
+ RUS: "флот расформирован"
+ SPA: "la flota fue disuelta"
+ UKR: "флот розформовано"
+ PTB: "a frota foi dissolvida"
+ReasonFleetReplaced:
+ Id: 5659
+ ENG: "the fleet was replaced"
+ RUS: "флот заменён"
+ SPA: "la flota fue reemplazada"
+ UKR: "флот замінено"
+ PTB: "a frota foi substituída"
+ReasonEmpireJoined:
+ Id: 5660
+ ENG: "its empire joined another"
+ RUS: "его империя присоединилась к другой"
+ SPA: "su imperio se unió a otro"
+ UKR: "його імперія приєдналася до іншої"
+ PTB: "seu império se uniu a outro"
+ReasonReleased:
+ Id: 5661
+ ENG: "released"
+ RUS: "освобождён от командования"
+ SPA: "relevado"
+ UKR: "звільнений від командування"
+ PTB: "dispensado"
+ReasonNoWarship:
+ Id: 5662
+ ENG: "no warship left"
+ RUS: "не осталось боевых кораблей"
+ SPA: "no quedan naves de guerra"
+ UKR: "не лишилося бойових кораблів"
+ PTB: "não restam naves de guerra"
+RecFlagshipLost:
+ Id: 5663
+ ENG: "{0}: flagship {1} {2}. Away for {3} turns."
+ RUS: "{0}: флагман {1} — {2}. Отсутствует {3} ходов."
+ SPA: "{0}: nave insignia {1} {2}. Ausente {3} turnos."
+ UKR: "{0}: флагман {1} — {2}. Відсутній {3} ходів."
+ PTB: "{0}: nau capitânia {1} {2}. Ausente por {3} turnos."
+RecCaptured:
+ Id: 5664
+ ENG: "{0}: flagship {1} captured. Prisoner of the {2} for {3} turns."
+ RUS: "{0}: флагман {1} захвачен. В плену у {2} на {3} ходов."
+ SPA: "{0}: nave insignia {1} capturada. Prisionero de los {2} durante {3} turnos."
+ UKR: "{0}: флагман {1} захоплено. У полоні в {2} на {3} ходів."
+ PTB: "{0}: nau capitânia {1} capturada. Prisioneiro dos {2} por {3} turnos."
+RecEscaped:
+ Id: 5665
+ ENG: "Escaped from the {0}."
+ RUS: "Бежал из плена у {0}."
+ SPA: "Escapó de los {0}."
+ UKR: "Утік із полону в {0}."
+ PTB: "Fugiu dos {0}."
+RecFreed:
+ Id: 5666
+ ENG: "Freed: the {0} are gone."
+ RUS: "Освобождён: {0} больше нет."
+ SPA: "Liberado: los {0} ya no existen."
+ UKR: "Звільнений: {0} більше немає."
+ PTB: "Libertado: os {0} já não existem."
+RecBoarded:
+ Id: 5667
+ ENG: "Moved the flag of {0} to {1}."
+ RUS: "Перенёс флаг {0} на {1}."
+ SPA: "Trasladó la insignia de {0} a {1}."
+ UKR: "Переніс прапор {0} на {1}."
+ PTB: "Transferiu a insígnia de {0} para {1}."
+RecAssignedByYou:
+ Id: 5668
+ ENG: "Assigned to {0} by you."
+ RUS: "Назначен вами в {0}."
+ SPA: "Asignado a {0} por usted."
+ UKR: "Призначений вами до {0}."
+ PTB: "Designado para {0} por você."
+RecLockedByYou:
+ Id: 5669
+ ENG: "Locked to {0} by you."
+ RUS: "Закреплён вами за {0}."
+ SPA: "Fijado a {0} por usted."
+ UKR: "Закріплений вами за {0}."
+ PTB: "Fixado em {0} por você."
+RecUnlockedByYou:
+ Id: 5670
+ ENG: "Unlocked from {0} by you."
+ RUS: "Откреплён вами от {0}."
+ SPA: "Liberado de {0} por usted."
+ UKR: "Відкріплений вами від {0}."
+ PTB: "Liberado de {0} por você."
+RecHeldByYou:
+ Id: 5671
+ ENG: "Sent to the pool by you."
+ RUS: "Отправлен вами в резерв."
+ SPA: "Enviado a la reserva por usted."
+ UKR: "Відправлений вами до резерву."
+ PTB: "Enviado à reserva por você."
+RecBackOnDuty:
+ Id: 5672
+ ENG: "Back on duty."
+ RUS: "Вернулся к службе."
+ SPA: "De vuelta al servicio."
+ UKR: "Повернувся до служби."
+ PTB: "De volta ao serviço."
+RecPerkChoice:
+ Id: 5673
+ ENG: "Can choose a rank {0} perk."
+ RUS: "Может выбрать навык ранга {0}."
+ SPA: "Puede elegir una habilidad de rango {0}."
+ UKR: "Може обрати навичку рангу {0}."
+ PTB: "Pode escolher uma habilidade de patente {0}."
+RecPerkChoiceTwo:
+ Id: 5674
+ ENG: "Can choose two rank {0} perks."
+ RUS: "Может выбрать два навыка ранга {0}."
+ SPA: "Puede elegir dos habilidades de rango {0}."
+ UKR: "Може обрати дві навички рангу {0}."
+ PTB: "Pode escolher duas habilidades de patente {0}."
+RecPerkTaken:
+ Id: 5675
+ ENG: "Took the perk {0}."
+ RUS: "Получил навык «{0}»."
+ SPA: "Obtuvo la habilidad {0}."
+ UKR: "Отримав навичку «{0}»."
+ PTB: "Adquiriu a habilidade {0}."
+RecPerkPicked:
+ Id: 5676
+ ENG: "The perk {0} was picked for them."
+ RUS: "Навык «{0}» выбран автоматически."
+ SPA: "La habilidad {0} se eligió automáticamente."
+ UKR: "Навичку «{0}» обрано автоматично."
+ PTB: "A habilidade {0} foi escolhida automaticamente."
+RecPromoted:
+ Id: 5677
+ ENG: "Promoted to {0}."
+ RUS: "Повышен до звания: {0}."
+ SPA: "Ascendido a {0}."
+ UKR: "Підвищений до звання: {0}."
+ PTB: "Promovido a {0}."
+RecSteppedDown:
+ Id: 5678
+ ENG: "Stepped down to {0}: the rank above was full."
+ RUS: "Понижен до звания {0}: высшее звание занято."
+ SPA: "Bajó a {0}: el rango superior estaba completo."
+ UKR: "Понижений до звання {0}: вище звання зайняте."
+ PTB: "Rebaixado a {0}: a patente acima estava completa."
+RecBack:
+ Id: 5679
+ ENG: "Back and ready to command."
+ RUS: "Вернулся и готов командовать."
+ SPA: "De vuelta y listo para el mando."
+ UKR: "Повернувся і готовий командувати."
+ PTB: "De volta e pronto para comandar."
+RecMoved:
+ Id: 5680
+ ENG: "Left {0} for the more important {1}."
+ RUS: "Покинул {0} ради более важного флота {1}."
+ SPA: "Dejó {0} por la flota más importante {1}."
+ UKR: "Покинув {0} заради важливішого флоту {1}."
+ PTB: "Deixou {0} pela frota mais importante {1}."
+RecTradedPlaces:
+ Id: 5681
+ ENG: "Traded places with {0} and took {1}."
+ RUS: "Поменялся местами с {0} и принял {1}."
+ SPA: "Intercambió puestos con {0} y tomó {1}."
+ UKR: "Помінявся місцями з {0} і прийняв {1}."
+ PTB: "Trocou de lugar com {0} e assumiu {1}."
+RecNemesisMade:
+ Id: 5682
+ ENG: "Adm. {0} of the {1} took the flagship {2}: a nemesis."
+ RUS: "Адм. {0} ({1}) захватил флагман {2}: заклятый враг."
+ SPA: "El Alm. {0} de los {1} tomó la nave insignia {2}: una némesis."
+ UKR: "Адм. {0} ({1}) захопив флагман {2}: заклятий ворог."
+ PTB: "O Alm. {0} dos {1} tomou a nau capitânia {2}: um nêmesis."
+RecNemesisMet:
+ Id: 5683
+ ENG: "Met the nemesis Adm. {0} again."
+ RUS: "Снова встретил заклятого врага, адм. {0}."
+ SPA: "Volvió a encontrarse con su némesis, el Alm. {0}."
+ UKR: "Знову зустрів заклятого ворога, адм. {0}."
+ PTB: "Reencontrou o nêmesis, o Alm. {0}."
+RecNickname:
+ Id: 5684
+ ENG: "Earned the nickname {0}."
+ RUS: "Заслужил прозвище {0}."
+ SPA: "Se ganó el apodo {0}."
+ UKR: "Заслужив прізвисько {0}."
+ PTB: "Ganhou o apelido {0}."
+RecReturnedHome:
+ Id: 5685
+ ENG: "Back home from the {0}: {1}."
+ RUS: "Вернулся домой из плена у {0}: {1}."
+ SPA: "De vuelta en casa desde los {0}: {1}."
+ UKR: "Повернувся додому з полону в {0}: {1}."
+ PTB: "De volta para casa, vindo dos {0}: {1}."
+ReasonTrade:
+ Id: 5686
+ ENG: "returned in a trade"
+ RUS: "возвращён по договору"
+ SPA: "devuelto en un intercambio"
+ UKR: "повернений за угодою"
+ PTB: "devolvido em uma troca"
+ReasonPeace:
+ Id: 5687
+ ENG: "peace was signed"
+ RUS: "заключён мир"
+ SPA: "se firmó la paz"
+ UKR: "укладено мир"
+ PTB: "a paz foi assinada"
+ReasonEmpiresJoined:
+ Id: 5688
+ ENG: "the two empires joined"
+ RUS: "две империи объединились"
+ SPA: "los dos imperios se unieron"
+ UKR: "дві імперії об'єдналися"
+ PTB: "os dois impérios se uniram"
+RecJoinedFrom:
+ Id: 5689
+ ENG: "Joined from {0}."
+ RUS: "Поступил на службу: {0}."
+ SPA: "Se unió desde {0}."
+ UKR: "Вступив до служби: {0}."
+ PTB: "Juntou-se a partir de {0}."
+RecPromotedFromCadet:
+ Id: 5690
+ ENG: "Promoted from cadet to admiral."
+ RUS: "Произведён из кадетов в адмиралы."
+ SPA: "Ascendido de cadete a almirante."
+ UKR: "Підвищений з кадетів до адміралів."
+ PTB: "Promovido de cadete a almirante."
+RecCadetTrained:
+ Id: 5691
+ ENG: "Trained at {0}."
+ RUS: "Обучен на планете {0}."
+ SPA: "Entrenado en {0}."
+ UKR: "Навчений на планеті {0}."
+ PTB: "Treinado em {0}."
+RecCadetRank:
+ Id: 5692
+ ENG: "Became {0}."
+ RUS: "Получил звание: {0}."
+ SPA: "Pasó a ser {0}."
+ UKR: "Отримав звання: {0}."
+ PTB: "Tornou-se {0}."
+RecCadetAssigned:
+ Id: 5693
+ ENG: "Joined the {0} flank of {1}, aboard {2}."
+ RUS: "Назначен на фланг «{0}» флота {1}, на борт {2}."
+ SPA: "Se unió al flanco {0} de {1}, a bordo de {2}."
+ UKR: "Призначений на фланг «{0}» флоту {1}, на борт {2}."
+ PTB: "Juntou-se ao flanco {0} de {1}, a bordo de {2}."
+RecCadetPlacedByYou:
+ Id: 5694
+ ENG: "Placed on the {0} flank of {1}, aboard {2}, by you."
+ RUS: "Назначен вами на фланг «{0}» флота {1}, на борт {2}."
+ SPA: "Colocado por usted en el flanco {0} de {1}, a bordo de {2}."
+ UKR: "Призначений вами на фланг «{0}» флоту {1}, на борт {2}."
+ PTB: "Colocado por você no flanco {0} de {1}, a bordo de {2}."
+RecCadetToPool:
+ Id: 5695
+ ENG: "Back to the cadet pool: {0}."
+ RUS: "Возвращён в резерв кадетов: {0}."
+ SPA: "De vuelta a la reserva de cadetes: {0}."
+ UKR: "Повернений до резерву кадетів: {0}."
+ PTB: "De volta à reserva de cadetes: {0}."
+ReasonSentToPool:
+ Id: 5696
+ ENG: "sent to the pool"
+ RUS: "отправлен в резерв"
+ SPA: "enviado a la reserva"
+ UKR: "відправлений до резерву"
+ PTB: "enviado à reserva"
+ReasonSentByYou:
+ Id: 5697
+ ENG: "sent by you"
+ RUS: "отправлен вами"
+ SPA: "enviado por usted"
+ UKR: "відправлений вами"
+ PTB: "enviado por você"
+ReasonReplacedByHand:
+ Id: 5698
+ ENG: "replaced by hand"
+ RUS: "заменён вручную"
+ SPA: "reemplazado a mano"
+ UKR: "замінений вручну"
+ PTB: "substituído manualmente"
+RecCadetLocked:
+ Id: 5699
+ ENG: "Locked in place by you."
+ RUS: "Закреплён вами на месте."
+ SPA: "Fijado en su puesto por usted."
+ UKR: "Закріплений вами на місці."
+ PTB: "Fixado no lugar por você."
+RecCadetUnlocked:
+ Id: 5700
+ ENG: "Unlocked by you."
+ RUS: "Откреплён вами."
+ SPA: "Liberado por usted."
+ UKR: "Відкріплений вами."
+ PTB: "Liberado por você."
+RecCadetSurvived:
+ Id: 5701
+ ENG: "{0} {1}: survived, back to the cadet pool."
+ RUS: "{0} — {1}: выжил, возвращён в резерв кадетов."
+ SPA: "{0} {1}: sobrevivió, de vuelta a la reserva de cadetes."
+ UKR: "{0} — {1}: вижив, повернений до резерву кадетів."
+ PTB: "{0} {1}: sobreviveu, de volta à reserva de cadetes."
+RecCadetShipLeft:
+ Id: 5702
+ ENG: "{0} left {1}: back to the cadet pool."
+ RUS: "{0} покинул {1}: возвращён в резерв кадетов."
+ SPA: "{0} dejó {1}: de vuelta a la reserva de cadetes."
+ UKR: "{0} покинув {1}: повернений до резерву кадетів."
+ PTB: "{0} deixou {1}: de volta à reserva de cadetes."
+RecCadetMoved:
+ Id: 5703
+ ENG: "Moved to the {0} flank of {1}, aboard {2}."
+ RUS: "Переведён на фланг «{0}» флота {1}, на борт {2}."
+ SPA: "Trasladado al flanco {0} de {1}, a bordo de {2}."
+ UKR: "Переведений на фланг «{0}» флоту {1}, на борт {2}."
+ PTB: "Transferido para o flanco {0} de {1}, a bordo de {2}."
+RecCadetFlanksFull:
+ Id: 5704
+ ENG: "Every flank of {0} has a cadet: back to the cadet pool."
+ RUS: "На всех флангах {0} есть кадеты: возвращён в резерв."
+ SPA: "Todos los flancos de {0} tienen cadete: de vuelta a la reserva."
+ UKR: "На всіх флангах {0} є кадети: повернений до резерву."
+ PTB: "Todos os flancos de {0} têm cadete: de volta à reserva."
+RecCadetLearned:
+ Id: 5705
+ ENG: "Learned {0} from Adm. {1} as a trait."
+ RUS: "Перенял навык «{0}» у адм. {1} как черту."
+ SPA: "Aprendió {0} del Alm. {1} como rasgo."
+ UKR: "Перейняв навичку «{0}» в адм. {1} як рису."
+ PTB: "Aprendeu {0} com o Alm. {1} como traço."
+ReasonGaveShips:
+ Id: 5706
+ ENG: "the fleet gave ships to another"
+ RUS: "флот передал корабли другому"
+ SPA: "la flota cedió naves a otra"
+ UKR: "флот передав кораблі іншому"
+ PTB: "a frota cedeu naves a outra"
+ReasonTookShips:
+ Id: 5707
+ ENG: "the fleet took ships from another"
+ RUS: "флот забрал корабли у другого"
+ SPA: "la flota tomó naves de otra"
+ UKR: "флот забрав кораблі в іншого"
+ PTB: "a frota tomou naves de outra"
 PerkTargetLock:
  Id: 5430
  ENG: "Target Lock"

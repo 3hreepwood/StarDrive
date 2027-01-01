@@ -183,7 +183,7 @@ public class OfficerNotificationTests : StarDriveTest
         EmpireOfficers.PickPerk(Player, admiral, PerkBranch.Tactical);
         AdmiralPerk perk = AdmiralPerks.Of(1, PerkBranch.Tactical);
         AssertTold("taken", admiral.Name, perk.Name, perk.Description);
-        Assert.IsTrue(System.Array.Exists(Player.Officers.RecentEvents(), e => e.Contains(perk.Id)), "and the event log has it");
+        Assert.IsTrue(System.Array.Exists(Player.Officers.RecentEvents(), e => e.Contains(perk.Name)), "and the event log has it, by its name");
     }
 
     [TestMethod]

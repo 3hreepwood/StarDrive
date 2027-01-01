@@ -123,7 +123,7 @@ public class OfficerIntelTests : StarDriveTest
         AssertEqual(enemy.Id, admiral.NemesisId, "its nemesis");
         Assert.AreSame(Enemy, admiral.NemesisEmpire);
         AssertEqual(enemy.Name, admiral.NemesisName);
-        Assert.IsTrue(admiral.RecordCopy().Any(l => l.Contains(enemy.Name) && l.Contains("nemesis")), "in its service record");
+        Assert.IsTrue(admiral.RecordCopy().Any(l => l.TextId == (int)GameText.RecNemesisMade && l.Words().Contains(enemy.Name)), "in its service record");
 
         Infiltration(2);
         StringAssert.Contains(EmpireOfficers.EnemyAdmiralText(Player, theirs.Ships[0]),

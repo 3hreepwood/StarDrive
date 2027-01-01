@@ -97,13 +97,13 @@ namespace Ship_Game.Officers
 
         // the fleet's admiral goes back to the pool, as when it is split or merged; one the player locked to the fleet
         // stays, unless the fleet is disbanded or replaced (evenLocked)
-        // why: for the event log ("split", "disbanded", ...)
-        public static void Release(Fleet fleet, string why = "released", bool evenLocked = false)
+        // why: the reason in its record (record false: none)
+        public static void Release(Fleet fleet, GameText why = GameText.ReasonReleased, bool evenLocked = false, bool record = true)
         {
             if (fleet.Admiral is { Locked: true } && !evenLocked)
                 return;
-            if (fleet.Admiral is { } admiral && why != null)
-                Note(fleet.Owner, $"{fleet.Name} {why} -> {admiral.Name} to the pool", admiral);
+            if (fleet.Admiral is { } admiral && record)
+                Record(fleet.Owner, admiral, GameText.RecLeftFleet, fleet.Name, RecordLine.Text(why));
             Unseat(fleet);
             RefreshBonus(fleet);
             FleetChanged(fleet.Owner);
@@ -130,10 +130,10 @@ namespace Ship_Game.Officers
             admiral.AwayUntil = fleet.Owner.Universe.StarDate + TurnsToStarDate(turns);
             GameText how = flagship.Loyalty != fleet.Owner ? GameText.FlagshipCaptured
                          : flagship.RolledADerelict ? GameText.FlagshipBecameDerelict : GameText.FlagshipDestroyed;
-            Note(fleet.Owner, $"{fleet.Name}: flagship {flagship.Name} {Localizer.Token(how)} -> {admiral.Name} away {turns} turns, back at {admiral.AwayUntil:0.0}", admiral);
+            Record(fleet.Owner, admiral, GameText.RecFlagshipLost, fleet.Name, flagship.Name, RecordLine.Text(how), turns.ToString());
             Notify(fleet.Owner, fleet, string.Format(Localizer.Token(GameText.AdmiralFlagshipLostNotify), fleet.Name, flagship.Name,
                                                      Localizer.Token(how), admiral.Name, turns), flagshipLost: true);
-            Release(fleet, why: null, evenLocked: true);
+            Release(fleet, evenLocked: true, record: false);
         }
 
         // a major empire holds the admirals whose flagships it captures; pirates, the Remnant and rebels do not
@@ -148,10 +148,10 @@ namespace Ship_Game.Officers
             admiral.AwayUntil = fleet.Owner.Universe.StarDate + TurnsToStarDate(turns);
             admiral.HeldBy = captor;
             ++admiral.TimesCaptured; // its record
-            Note(fleet.Owner, $"{fleet.Name}: flagship {flagship.Name} captured -> {admiral.Name} prisoner of the {captor.data.Traits.Plural} {turns} turns, back at {admiral.AwayUntil:0.0}", admiral);
+            Record(fleet.Owner, admiral, GameText.RecCaptured, fleet.Name, flagship.Name, captor.data.Traits.Plural, turns.ToString());
             Notify(fleet.Owner, fleet, string.Format(Localizer.Token(GameText.AdmiralCapturedNotify), fleet.Name, flagship.Name, admiral.FullName,
                                                      captor.data.Traits.Plural, turns), flagshipLost: true);
-            Release(fleet, why: null, evenLocked: true);
+            Release(fleet, evenLocked: true, record: false);
         }
 
         // the admirals held prisoner come home early, once a turn: when the captor is defeated or has merged into
@@ -164,17 +164,16 @@ namespace Ship_Game.Officers
             {
                 if (officer.HeldBy is not { } captor || IsAvailable(officer, starDate))
                     continue;
-                GameText text;
-                string log;
+                GameText text, line;
                 if (captor.IsDefeated)
                 {
                     text = GameText.AdmiralReleasedNotify;
-                    log = "free: its captors are gone";
+                    line = GameText.RecFreed;
                 }
                 else if (empire.Random.Float() < ResourceManager.OfficerSettings.PrisonerEscapeChance)
                 {
                     text = GameText.AdmiralEscapedNotify;
-                    log = "escaped";
+                    line = GameText.RecEscaped;
                 }
                 else
                 {
@@ -182,7 +181,7 @@ namespace Ship_Game.Officers
                 }
                 officer.AwayUntil = starDate;
                 officer.ReturnTold = true;
-                Note(empire, $"{officer.Name} {log} from the {captor.data.Traits.Plural}", officer);
+                Record(empire, officer, line, captor.data.Traits.Plural);
                 Notify(empire, null, string.Format(Localizer.Token(text), officer.Name, captor.data.Traits.Plural));
                 Changed = true;
             }
@@ -216,7 +215,7 @@ namespace Ship_Game.Officers
         // the admiral of the fleet moved aboard its new flagship
         public static void Boarded(Fleet fleet, Ship flagship)
         {
-            Note(fleet.Owner, $"{fleet.Admiral.Name}: flagship of {fleet.Name} changed to {flagship.Name}", fleet.Admiral);
+            Record(fleet.Owner, fleet.Admiral, GameText.RecBoarded, fleet.Name, flagship.Name);
             Notify(fleet.Owner, fleet, string.Format(Localizer.Token(GameText.AdmiralBoardsNotify), fleet.Admiral.FullName, fleet.Name, flagship.Name));
         }
 
@@ -232,7 +231,7 @@ namespace Ship_Game.Officers
 
         // an officer event for the debug page's log, with the star date, and for the service record of each admiral it is
         // about (a, b); from the sim thread, read by the UI thread
-        public static void Note(Empire empire, string text, Officer a = null, Officer b = null)
+        public static void Note(Empire empire, string text)
         {
             if (empire?.Officers is not { } officers)
                 return;
@@ -243,10 +242,27 @@ namespace Ship_Game.Officers
                 if (officers.Events.Count > MaxEvents)
                     officers.Events.RemoveAt(0);
             }
-            a?.AddRecord(line);
-            if (b != a)
-                b?.AddRecord(line);
             ++officers.Version;
+        }
+
+        // a line of the officer's service record (a text id and its arguments, shown in the player's language), and of
+        // the debug page's event log
+        public static void Record(Empire empire, Officer officer, GameText text, params string[] args)
+        {
+            if (officer == null)
+                return;
+            var line = new RecordLine(empire.Universe.StarDate, text, args);
+            officer.AddRecord(line);
+            Note(empire, $"{officer.Name}: {line.Words()}");
+        }
+
+        public static void Record(Empire empire, Cadet cadet, GameText text, params string[] args)
+        {
+            if (cadet == null)
+                return;
+            var line = new RecordLine(empire.Universe.StarDate, text, args);
+            cadet.AddRecord(line);
+            Note(empire, $"cadet {cadet.Name}: {line.Words()}");
         }
 
         // goes up at each officer event, so the Officers screen shows the admirals again only when something changed
@@ -292,8 +308,8 @@ namespace Ship_Game.Officers
                 RefreshBonus(led);
             }
             Officer before = fleet.Admiral;
-            Note(empire, $"{admiral.Name} assigned to {fleet.Name} by you{(before != null ? $", {before.Name} to the pool" : "")}",
-                 admiral, before);
+            Record(empire, admiral, GameText.RecAssignedByYou, fleet.Name);
+            Record(empire, before, GameText.RecReplacedBy, fleet.Name, admiral.Name);
             Unseat(fleet); // the admiral it had goes to the pool unlocked
             Seat(fleet, admiral, starDate, log: false);
             admiral.Locked = true;
@@ -309,7 +325,7 @@ namespace Ship_Game.Officers
             if (FleetOf(empire, admiral) is not { } fleet)
                 return false;
             SetLocked(fleet, locked);
-            Note(empire, $"{admiral.Name} {(locked ? "locked to" : "unlocked from")} {fleet.Name} by you", admiral);
+            Record(empire, admiral, locked ? GameText.RecLockedByYou : GameText.RecUnlockedByYou, fleet.Name);
             return true;
         }
 
@@ -321,9 +337,9 @@ namespace Ship_Game.Officers
                 return false;
             admiral.Held = true;
             Fleet fleet = FleetOf(empire, admiral);
-            Note(empire, $"{admiral.Name} sent to the pool{(fleet != null ? $" from {fleet.Name}" : "")} by you, held there", admiral);
+            Record(empire, admiral, GameText.RecHeldByYou);
             if (fleet != null)
-                Release(fleet, why: null, evenLocked: true);
+                Release(fleet, evenLocked: true, record: false);
             FleetChanged(empire);
             return true;
         }
@@ -334,7 +350,7 @@ namespace Ship_Game.Officers
             if (!admiral.Held)
                 return false;
             admiral.Held = false;
-            Note(empire, $"{admiral.Name} back on duty", admiral);
+            Record(empire, admiral, GameText.RecBackOnDuty);
             FleetChanged(empire);
             return true;
         }
@@ -359,10 +375,10 @@ namespace Ship_Game.Officers
             admiral.AssignedAt = starDate;
             ++admiral.FleetsLed; // its record
             admiral.Locked = false; // a lock is to one fleet
-            string from = before != null ? $" from {before.Name} (to the pool)" : "";
             if (log)
             {
-                Note(fleet.Owner, $"{admiral.Name} takes {fleet.Name}{from} (flagship {fleet.CommandShip?.Name ?? "none yet"})", admiral, before);
+                Record(fleet.Owner, admiral, GameText.RecTookFleet, fleet.Name);
+                Record(fleet.Owner, before, GameText.RecReplacedBy, fleet.Name, admiral.Name);
                 Notify(fleet.Owner, fleet, string.Format(Localizer.Token(GameText.AdmiralTakesFleetNotify), admiral.FullName, admiral.Rank, fleet.Name));
             }
             if (fleet.CommandShip is { Active: true } flagship && flagship.Fleet == fleet && !flagship.IsDeadOrDying)
@@ -485,7 +501,7 @@ namespace Ship_Game.Officers
                 {
                     admiral.PerkChoiceSince = starDate;
                     int picks = AdmiralPerks.PicksAt(rank) - AdmiralPerks.TakenAt(admiral, rank);
-                    Note(empire, $"{admiral.Name} can choose {picks} rank {rank} perk{(picks > 1 ? "s" : "")} (auto in {turns} turns)", admiral);
+                    Record(empire, admiral, picks > 1 ? GameText.RecPerkChoiceTwo : GameText.RecPerkChoice, rank.ToString());
                     GameText text = picks > 1 ? GameText.AdmiralPerkChoiceTwoNotify : GameText.AdmiralPerkChoiceNotify;
                     Notify(empire, fleet, string.Format(Localizer.Token(text), admiral.FullName, rank, turns) + " " + Localizer.Token(GameText.OfficerPerksReach),
                            openOfficersOn: admiral); // a click opens the Officers screen on the admiral, to choose
@@ -528,7 +544,7 @@ namespace Ship_Game.Officers
             admiral.Perks.Add(perk.Id);
             if (AdmiralPerks.NextChoiceRank(admiral) != rank)
                 admiral.PerkChoiceSince = 0f; // the rank's choice is made; the second pick of a rank with two keeps its timer
-            Note(empire, $"{admiral.Name} takes {perk.Id} ({perk.Branch}, rank {rank}){(auto ? ", picked for them" : "")}", admiral);
+            Record(empire, admiral, auto ? GameText.RecPerkPicked : GameText.RecPerkTaken, RecordLine.Perk(perk.Id));
             Notify(empire, fleet, string.Format(Localizer.Token(GameText.AdmiralPerkTakenNotify), admiral.FullName, perk.Name, perk.Description));
             TeachCadets(empire, admiral, perk, fleet);
             return true;
@@ -546,7 +562,7 @@ namespace Ship_Game.Officers
                 if (cadet.Fleet != fleet || cadet.InPool || !Trait.Learn(cadet.Traits, perk.Id, admiral.Name))
                     continue;
                 learned.Add(cadet.Name);
-                Note(empire, $"learns {perk.Id} from Adm. {admiral.Name} as a trait (works once promoted)", cadet);
+                Record(empire, cadet, GameText.RecCadetLearned, RecordLine.Perk(perk.Id), admiral.Name);
             }
             if (learned.Count == 1)
                 Notify(empire, fleet, string.Format(Localizer.Token(GameText.CadetLearnedTraitNotify), learned[0], perk.Name, admiral.Name));
@@ -560,7 +576,7 @@ namespace Ship_Game.Officers
             if (fleet.Admiral is { } admiral && xp > 0f && fleet.Owner.Officers is { } officers && officers.Gain(admiral, xp))
             {
                 RefreshBonus(fleet);
-                Note(fleet.Owner, $"{admiral.Name} of {fleet.Name} reaches rank {admiral.Rank}", admiral);
+                Record(fleet.Owner, admiral, GameText.RecPromoted, RecordLine.Rank(admiral.Rank));
                 Notify(fleet.Owner, fleet, string.Format(Localizer.Token(GameText.AdmiralPromotedNotify), admiral.FullName, fleet.Name, admiral.Rank),
                        openOfficersOn: admiral); // a click opens the rank-up popup on the admiral
                 FleetChanged(fleet.Owner); // the new rank's perk choice, on the next sim step
@@ -604,7 +620,7 @@ namespace Ship_Game.Officers
                 for (int i = cap; i < holders.Count; ++i)
                 {
                     holders[i].Rank = rank - 1;
-                    Note(empire, $"{holders[i].Name} steps down to rank {rank - 1}: rank {rank} is full", holders[i]);
+                    Record(empire, holders[i], GameText.RecSteppedDown, RecordLine.Rank(rank - 1));
                 }
                 Changed = true;
             }
@@ -644,7 +660,7 @@ namespace Ship_Game.Officers
                 {
                     officer.AwayUntil = 0f; // back: told once
                     officer.HeldBy = null; // a prisoner too: free
-                    Note(empire, $"{officer.Name} is back", officer);
+                    Record(empire, officer, GameText.RecBack);
                     if (!officer.ReturnTold) // an escape or release told already
                         Notify(empire, null, string.Format(Localizer.Token(GameText.AdmiralBackNotify), officer.Name));
                     officer.ReturnTold = false;
@@ -678,7 +694,7 @@ namespace Ship_Game.Officers
                 if (!Qualifies(fleet))
                 {
                     if (fleet.Admiral != null)
-                        Note(empire, $"{fleet.Name} has no warship left -> {fleet.Admiral.Name} to the pool", fleet.Admiral);
+                        Record(empire, fleet.Admiral, GameText.RecLeftFleet, fleet.Name, RecordLine.Text(GameText.ReasonNoWarship));
                     Unseat(fleet);
                     fleet.OfficerImportanceRank = 0;
                     continue;
@@ -748,7 +764,7 @@ namespace Ship_Game.Officers
                     Fleet from = byImportance[j];
                     if (from.Admiral is { Locked: false } admiral && target.OfficerImportance >= from.OfficerImportance * (1f + margin))
                     {
-                        Note(target.Owner, $"{admiral.Name} leaves {from.Name} for the more important {target.Name}", admiral);
+                        Record(target.Owner, admiral, GameText.RecMoved, from.Name, target.Name);
                         Notify(target.Owner, target, string.Format(Localizer.Token(GameText.AdmiralMovesNotify), admiral.FullName, from.Name, target.Name));
                         Unseat(from);
                         Seat(target, admiral, starDate, log: false);
@@ -775,7 +791,8 @@ namespace Ship_Game.Officers
                         if (byImportance[j].Admiral is { Locked: false } higher && higher.Rank - lower.Rank >= gap
                             && starDate >= higher.AssignedAt + cooldown)
                         {
-                            Note(byImportance[i].Owner, $"{higher.Name} and {lower.Name} trade places: {higher.Name} to the more important {byImportance[i].Name}", higher, lower);
+                            Record(byImportance[i].Owner, higher, GameText.RecTradedPlaces, lower.Name, byImportance[i].Name);
+                            Record(byImportance[i].Owner, lower, GameText.RecTradedPlaces, higher.Name, byImportance[j].Name);
                             Notify(byImportance[i].Owner, byImportance[i], string.Format(Localizer.Token(GameText.AdmiralsTradeNotify),
                                    higher.Name, lower.Name, byImportance[i].Name, byImportance[j].Name));
                             Seat(byImportance[i], higher, starDate, log: false);
@@ -796,7 +813,7 @@ namespace Ship_Game.Officers
         // between the two go home first, with no trust for it
         public static void TakeIn(Empire empire, Empire joining)
         {
-            ReturnAll(empire, joining, "joined");
+            ReturnAll(empire, joining, GameText.ReasonEmpiresJoined);
             if (joining.Officers == null || !Serve(empire))
                 return;
 
@@ -825,7 +842,7 @@ namespace Ship_Game.Officers
                 empire.Officers.Cadets.Add(cadet);
             }
             foreach (Fleet fleet in joining.ActiveFleets)
-                Release(fleet, "of an empire that joined another", evenLocked: true); // the joining empire is gone
+                Release(fleet, GameText.ReasonEmpireJoined, evenLocked: true); // the joining empire is gone
             joining.Officers = null;
         }
 

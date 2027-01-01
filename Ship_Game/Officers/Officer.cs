@@ -63,7 +63,7 @@ namespace Ship_Game.Officers
         // its nature, drawn when it is made (or, from a save before temperaments, when loaded): its perk picks follow it
         [StarData] public Temperament Temperament;
         // its service record: its latest events, with their star dates, newest last; a save from before has none
-        [StarData] public Array<string> Record = new();
+        [StarData] public Array<RecordLine> ServiceRecord = new(); // its service record, newest last
 
         // its career in numbers, for its description; saved by name, so a save from before starts them at 0
         [StarData] public int FleetsLed;      // each time it took command of a fleet
@@ -99,21 +99,21 @@ namespace Ship_Game.Officers
         public Trait[] TraitsCopy() => Trait.Copy(Traits);
 
         // an event of the admiral's service, from the sim thread; the Officers screen reads a copy on the UI thread
-        public void AddRecord(string line)
+        public void AddRecord(RecordLine line)
         {
-            lock (Record)
+            lock (ServiceRecord)
             {
-                Record.Add(line);
-                if (Record.Count > MaxRecord)
-                    Record.RemoveAt(0);
+                ServiceRecord.Add(line);
+                if (ServiceRecord.Count > MaxRecord)
+                    ServiceRecord.RemoveAt(0);
             }
         }
 
         // a copy of its service record, newest last
-        public string[] RecordCopy()
+        public RecordLine[] RecordCopy()
         {
-            lock (Record)
-                return Record.ToArray();
+            lock (ServiceRecord)
+                return ServiceRecord.ToArray();
         }
 
         public Officer()

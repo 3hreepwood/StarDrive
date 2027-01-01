@@ -54,7 +54,8 @@ public class OfficerGrantTests : StarDriveTest
         Assert.IsTrue(joined.Name.NotEmpty(), "a name from the race's list, as usual");
         Assert.IsNull(EmpireOfficers.FleetOf(Player, joined), "in the pool");
         AssertEqual(1, joined.Rank);
-        Assert.IsTrue(joined.RecordCopy().Any(r => r.EndsWith("Joined from Escape Pod")), "its record says where it came from");
+        Assert.IsTrue(joined.RecordCopy().Any(r => r.Words() == string.Format(Localizer.Token(GameText.RecJoinedFrom), "Escape Pod")),
+                      "its record says where it came from");
         string told = string.Format(Localizer.Token(GameText.AdmiralJoinedNotify), joined.Name);
         Assert.IsTrue(Notifications.Any(n => n.Message == told), "Adm. <name> has joined your service");
     }
@@ -68,7 +69,7 @@ public class OfficerGrantTests : StarDriveTest
         AssertEqual(cadets + 1, Player.Officers.Cadets.Count, "a cadet joined");
         Cadet joined = Player.Officers.Cadets[^1];
         Assert.IsTrue(joined.InPool, "in the cadet pool");
-        Assert.IsTrue(joined.RecordCopy().Any(r => r.EndsWith("Joined from Escape Pod")));
+        Assert.IsTrue(joined.RecordCopy().Any(r => r.Words() == string.Format(Localizer.Token(GameText.RecJoinedFrom), "Escape Pod")));
         Assert.IsTrue(Notifications.Any(n => n.Message == string.Format(Localizer.Token(GameText.CadetJoinedNotify), joined.Name)));
     }
 

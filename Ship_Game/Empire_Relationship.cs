@@ -44,7 +44,7 @@ namespace Ship_Game
                 if (value && type is TreatyType.NonAggression or TreatyType.Peace)
                     StopTargetingEachOther(them);
                 if (value && type == TreatyType.Peace) // the prisoners between them go home, no trust for it
-                    Ship_Game.Officers.EmpireOfficers.ReturnAll(this, them, "peace signed");
+                    Ship_Game.Officers.EmpireOfficers.ReturnAll(this, them, GameText.ReasonPeace);
             }
         }
 

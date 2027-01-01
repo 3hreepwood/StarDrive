@@ -3153,7 +3153,7 @@ namespace Ship_Game.Fleets
             FlankPlansTask = null;
             Key = 0;
             CheckAdmiralShip(); // the admiral's ship, its last, was destroyed or captured
-            Officers.EmpireOfficers.Release(this, "disbanded", evenLocked: true);
+            Officers.EmpireOfficers.Release(this, GameText.ReasonFleetDisbanded, evenLocked: true);
         }
 
         /// <summary>
@@ -3363,7 +3363,7 @@ namespace Ship_Game.Fleets
             if (AdmiralShip == null && CommandShip is { Active: true } leader && leader.Fleet == this && !leader.IsDeadOrDying)
             {
                 AdmiralShip = leader;
-                Officers.EmpireOfficers.Note(Owner, $"{Admiral.Name} boards {leader.Name}, flagship of {Name}", Admiral);
+                Officers.EmpireOfficers.Record(Owner, Admiral, GameText.RecBoarded, Name, leader.Name);
             }
         }
 

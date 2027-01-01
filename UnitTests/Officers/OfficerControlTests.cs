@@ -170,24 +170,48 @@ public class OfficerControlTests : StarDriveTest
     }
 
     [TestMethod]
+    public void AServiceRecordLineIsShownInThePlayersLanguage()
+    {
+        Fleet fleet = FleetOf(Player, 1, 2);
+        Officer a = Admirals(1)[0];
+        EmpireOfficers.Record(Player, a, GameText.RecLeftFleet, fleet.Name, RecordLine.Text(GameText.ReasonFleetSplit));
+        EmpireOfficers.Record(Player, a, GameText.RecPerkTaken, RecordLine.Perk("FocusedFire"));
+        RecordLine left = a.RecordCopy()[^2], perk = a.RecordCopy()[^1];
+        AssertEqual($"Left {fleet.Name}: the fleet was split.", left.Words(), "in English while the game is");
+        AssertEqual($"Took the perk {AdmiralPerks.Find("FocusedFire").Name}.", perk.Words(), "the perk by its name, not its id");
+        try
+        {
+            ResourceManager.LoadLanguage(Language.Russian);
+            AssertEqual($"Покинул {fleet.Name}: флот разделён.", left.Words(), "the same saved line in Russian, reason and all");
+            StringAssert.StartsWith(perk.Words(), "Получил навык «");
+            StringAssert.Contains(perk.Words(), AdmiralPerks.Find("FocusedFire").Name, "the perk's Russian name");
+        }
+        finally
+        {
+            ResourceManager.LoadLanguage(Language.English);
+        }
+    }
+
+    [TestMethod]
     public void EachAdmiralKeepsItsOwnServiceRecordOfTheLatestEvents()
     {
         Fleet fleet = FleetOf(Player, 1, 2);
         Officer[] a = Admirals(2, 1);
         EmpireOfficers.UpdateTurn(Player);
-        StringAssert.Contains(a[0].RecordCopy().Last(), $"{a[0].Name} takes {fleet.Name}");
+        AssertEqual(string.Format(Localizer.Token(GameText.RecTookFleet), fleet.Name), a[0].RecordCopy().Last().Words());
         AssertEqual(0, a[1].RecordCopy().Length, "the other admiral's record has nothing of it");
 
         EmpireOfficers.AssignToFleet(Player, a[1], fleet);
-        StringAssert.Contains(a[1].RecordCopy().Last(), "assigned to", "an event about two admirals is in both records");
-        StringAssert.Contains(a[0].RecordCopy().Last(), "assigned to");
+        AssertEqual(string.Format(Localizer.Token(GameText.RecAssignedByYou), fleet.Name), a[1].RecordCopy().Last().Words(),
+                    "each admiral of an event has its own line");
+        AssertEqual(string.Format(Localizer.Token(GameText.RecReplacedBy), fleet.Name, a[1].Name), a[0].RecordCopy().Last().Words());
 
         for (int i = 0; i < 20; ++i)
-            EmpireOfficers.Note(Player, $"event {i}", a[0]);
-        string[] record = a[0].RecordCopy();
+            EmpireOfficers.Record(Player, a[0], GameText.RecPromoted, RecordLine.Rank(1 + i % 3));
+        RecordLine[] record = a[0].RecordCopy();
         AssertEqual(Officer.MaxRecord, record.Length, "the latest 15 events");
-        StringAssert.EndsWith(record.Last(), "event 19");
-        StringAssert.StartsWith(record.Last(), $"{UState.StarDate:0.0}", "with the star date");
+        AssertEqual(string.Format(Localizer.Token(GameText.RecPromoted), EmpireOfficers.RankName(1 + 19 % 3)), record.Last().Words());
+        StringAssert.StartsWith(record.Last().Sentence(), $"{UState.StarDate:0.0}", "with the star date");
     }
 
     [TestMethod]
