@@ -68,6 +68,8 @@ Globals:
   EnableHullPlates: true # hull plates that ships lose in battle, on hulls whose models are cut into plates; mods do not inherit it and set it themselves
   AIUsesPlayerDesigns: true
   EnableRandomizedAIFleetSizes: false # Allows Ai to slightly alter fleet sizes within range specified in FleetBuildRatios.yaml
+  EnableOfficers: false # the default of the Admirals rule in a new game: named admirals lead the empires' fleets
+  # the admirals' and cadets' settings are in Officers/OfficerSettings.yaml
 
   # visuals modifiers
   SpaceportScale: 0.5

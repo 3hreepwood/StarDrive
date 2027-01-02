@@ -3,6 +3,7 @@ using System.Collections.Generic;
 using System.Diagnostics;
 using System.Globalization;
 using System.IO;
+using System.Linq;
 using System.Reflection;
 using System.Text;
 using Microsoft.VisualStudio.TestTools.UnitTesting;
@@ -27,7 +28,9 @@ namespace UnitTests.Probes;
 ///   PROBE_GALAXY (Medium), PROBE_DIFFICULTY (Brutal)
 /// PROBE_MODE=run: PROBE_ARM (base, new, ...: starts every file name), PROBE_OUT (folder), PROBE_SAVES (folder) or
 ///   PROBE_SAVE (file), PROBE_ONLY (galaxy names, comma separated), PROBE_TURNS (1500), PROBE_FPS (20 sim steps per
-///   game second), PROBE_SAMPLE (10 turns), PROBE_LIMIT (900 wall seconds per game, 0 for none), PROBE_REPEAT (1)
+///   game second), PROBE_SAMPLE (10 turns), PROBE_LIMIT (900 wall seconds per game, 0 for none), PROBE_REPEAT (1),
+///   PROBE_OFFICERS (1 turns the Admirals rule on in the loaded game and writes officers.tsv at each sample,
+///   officer_losses.tsv and officer_unfilled.tsv each turn, officer_perks.tsv every 250 turns), PROBE_ADMIRALS (1: each AI empire starts with this many)
 ///   Files: summary.tsv, samples.tsv, progress.tsv, errors.tsv and warnings.tsv (each distinct message and its count)
 /// Both: PROBE_MOD (folder under game/Mods; unset for the base game), PROBE_THREADS (4)
 /// </summary>
@@ -208,6 +211,77 @@ public class AiGameProbe : StarDriveTest
             w.Write($"{arm}\t{galaxy}\t{kv.Value}\t{OneLine(kv.Key)}\r\n");
     }
 
+    // each AI empire's admirals: how many, how many lead a fleet, how many fleets could have one, the top rank and experience
+    static void WriteOfficers(RunSettings run, string galaxy, int turn, UniverseState u)
+    {
+        foreach (Empire e in u.Empires)
+        {
+            if (e.isPlayer || e.IsDefeated)
+                continue;
+            int admirals = e.Officers?.All.Count ?? 0, leading = 0, qualifying = 0, topRank = 0, away = 0, mostImportantRank = 0;
+            float topXp = 0f;
+            foreach (Fleet f in e.ActiveFleets)
+            {
+                if (Ship_Game.Officers.EmpireOfficers.Qualifies(f)) ++qualifying;
+                if (f.Admiral != null) ++leading;
+                if (f.OfficerImportanceRank == 1 && f.Admiral != null) mostImportantRank = f.Admiral.Rank; // the rank leading the most important fleet
+            }
+            if (e.Officers != null)
+                foreach (Ship_Game.Officers.Officer o in e.Officers.All)
+                {
+                    topRank = Math.Max(topRank, o.Rank);
+                    topXp = Math.Max(topXp, o.Experience);
+                    if (!Ship_Game.Officers.EmpireOfficers.IsAvailable(o, u.StarDate)) ++away;
+                }
+            Append(run.PathOf("officers.tsv"), "arm\tgalaxy\tturn\tempire\tadmirals\tleading\tqualifying_fleets\tactive_fleets\ttop_rank\ttop_xp\taway\tmost_important_fleet_rank",
+                   $"{run.Arm}\t{galaxy}\t{turn}\t{e.Name}\t{admirals}\t{leading}\t{qualifying}\t{e.ActiveFleets.ToArrayList().Count}\t{topRank}\t{F(topXp)}\t{away}\t{mostImportantRank}");
+        }
+    }
+
+    // each AI admiral's perks and their branches, beside its empire's personality and the branch the rule gives it
+    static void WritePerks(RunSettings run, string galaxy, int turn, UniverseState u)
+    {
+        foreach (Empire e in u.Empires)
+        {
+            if (e.isPlayer || e.IsDefeated || e.Officers == null)
+                continue;
+            foreach (Ship_Game.Officers.Officer o in e.Officers.All)
+            {
+                string[] branches = o.Perks.ToArray().Select(id => Ship_Game.Officers.AdmiralPerks.Find(id)?.Branch.ToString() ?? "?").ToArray();
+                Append(run.PathOf("officer_perks.tsv"), "arm\tgalaxy\tturn\tempire\tpersonality\teconomy\ttemperament\tadmiral\trank\tperks\tbranches\tcadets",
+                       $"{run.Arm}\t{galaxy}\t{turn}\t{e.Name}\t{e.Personality}\t{e.data.EconomicPersonality?.Name ?? "-"}\t" +
+                       $"{o.Temperament}\t{o.Name}\t{o.Rank}\t{string.Join(",", o.Perks.ToArray())}\t{string.Join(",", branches)}\t" +
+                       $"{e.Officers.Cadets.Count} ({e.Officers.Cadets.Count(c => !c.InPool)} aboard)");
+            }
+        }
+    }
+
+    // every turn: each admiral that lost its flagship since the last turn, and each fleet left without an admiral while a
+    // free one was there to take it (the next sim step should fill it, so none should be seen at a turn)
+    static void CheckOfficersEveryTurn(RunSettings run, string galaxy, int turn, UniverseState u, Dictionary<Ship_Game.Officers.Officer, float> awayUntil)
+    {
+        foreach (Empire e in u.Empires)
+        {
+            if (e.isPlayer || e.IsDefeated || e.Officers == null)
+                continue;
+            int free = 0;
+            foreach (Ship_Game.Officers.Officer o in e.Officers.All)
+            {
+                bool leads = e.ActiveFleets.ToArrayList().Any(f => f.Admiral == o);
+                if (!leads && Ship_Game.Officers.EmpireOfficers.IsAvailable(o, u.StarDate))
+                    ++free;
+                if (o.AwayUntil > (awayUntil.TryGetValue(o, out float was) ? was : 0f))
+                    Append(run.PathOf("officer_losses.tsv"), "arm\tgalaxy\tturn\tempire\tadmiral\trank",
+                           $"{run.Arm}\t{galaxy}\t{turn}\t{e.Name}\t{o.Name}\t{o.Rank}");
+                awayUntil[o] = o.AwayUntil;
+            }
+            foreach (Fleet f in e.ActiveFleets)
+                if (free > 0 && f.Admiral == null && Ship_Game.Officers.EmpireOfficers.Qualifies(f))
+                    Append(run.PathOf("officer_unfilled.tsv"), "arm\tgalaxy\tturn\tempire\tfleet\tfree_admirals",
+                           $"{run.Arm}\t{galaxy}\t{turn}\t{e.Name}\t{f.Name}\t{free}");
+        }
+    }
+
     static void Append(string path, string header, string line)
     {
         bool isNew = !File.Exists(path);
@@ -232,6 +306,19 @@ public class AiGameProbe : StarDriveTest
         {
             UniverseState u = us.UState;
             u.CanShowDiplomacyScreen = false;
+            bool officers = EnvInt("PROBE_OFFICERS", 0) == 1;
+            if (officers)
+                u.P.EnableOfficers = true;
+            int extraAdmirals = officers ? EnvInt("PROBE_ADMIRALS", 1) : 0; // each AI empire starts with this many, ranks 1, 2, 3, 1, ...
+            if (extraAdmirals > 1)
+                foreach (Empire e in u.Empires)
+                    if (!e.isPlayer && Ship_Game.Officers.EmpireOfficers.Serve(e) && e.Officers == null)
+                    {
+                        e.Officers = new Ship_Game.Officers.EmpireOfficers();
+                        for (int i = 0; i < extraAdmirals; ++i)
+                            e.Officers.Recruit(e).Rank = 1 + i % 3;
+                    }
+            var awayUntil = new Dictionary<Ship_Game.Officers.Officer, float>(); // each admiral's away date at the last turn
             var tracker = new GameTracker(u);
             var step = new FixedSimTime(1f / run.Fps);
             float start = u.StarDate;
@@ -250,8 +337,16 @@ public class AiGameProbe : StarDriveTest
                 {
                     lastTurn = turn;
                     tracker.OnTurn(turn);
+                    if (officers)
+                        CheckOfficersEveryTurn(run, galaxy, turn, u, awayUntil);
                     if (turn % run.SampleEvery == 0)
+                    {
                         tracker.WriteSamples(run, galaxy, turn, u.StarDate, wall.Elapsed.TotalSeconds);
+                        if (officers)
+                            WriteOfficers(run, galaxy, turn, u);
+                    }
+                    if (officers && (turn % 250 == 0 || turn >= run.Turns))
+                        WritePerks(run, galaxy, turn, u);
                     if (turn % 50 == 0)
                         Append(run.PathOf("progress.tsv"), "arm\tgalaxy\tturn\twall_s\tships_in_universe\tai_warships",
                             $"{run.Arm}\t{galaxy}\t{turn}\t{F(wall.Elapsed.TotalSeconds)}\t{u.Objects.NumShips}\t{tracker.TotalWarships}");

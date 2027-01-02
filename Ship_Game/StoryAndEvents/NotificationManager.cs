@@ -1269,6 +1269,63 @@ namespace Ship_Game
             Screen.SnapViewShip(s);
         }
 
+        // a click on an admiral notification shows the fleet, while it still has ships
+        public void SnapToFleet(Fleet fleet)
+        {
+            GameAudio.SubBassWhoosh();
+            if (fleet is { Ships.Count: > 0 })
+                Screen.SnapViewFleet(fleet);
+        }
+
+        // a click on an admiral's rank-up or perk choice opens the rank-up popup on that admiral while a choice waits
+        public void OpenOfficers(Officers.Officer admiral)
+        {
+            GameAudio.AcceptClick();
+            if (Screen.UState.P.EnableOfficers)
+                RankUpPopup.Open(Screen, opener: null, admiral);
+        }
+
+        // a click on a cadet's promotion opens the promotion popup on the new admiral
+        public void OpenPromotion(Officers.Officer admiral)
+        {
+            GameAudio.AcceptClick();
+            if (Screen.UState.P.EnableOfficers && admiral != null)
+                ScreenManager.AddScreen(new PromotionPopup(Screen, admiral));
+        }
+
+        // one of the player's cadets is promoted to admiral
+        public void AddPromotionNotification(string message, Fleet fleet, Officers.Officer admiral)
+        {
+            AddNotification(new Notification
+            {
+                Message         = message,
+                Action          = "PromotionPopup",
+                ReferencedItem1 = admiral,
+                RelevantEmpire  = fleet?.Owner ?? Screen.Player,
+                IconPath        = (fleet?.AdmiralShip ?? fleet?.CommandShip)?.BaseHull.IconPath,
+                Pause           = false,
+            });
+        }
+
+        // one of the player's admirals took, left or traded a fleet, lost a flagship, is back or ranks up
+        public void AddAdmiralNotification(string message, Fleet fleet, bool flagshipLost = false, Officers.Officer openOfficersOn = null)
+        {
+            Ship ship = fleet?.AdmiralShip ?? fleet?.CommandShip;
+            var notify = new Notification
+            {
+                Message         = message,
+                Action          = openOfficersOn != null ? "OfficersScreen" : fleet != null ? "SnapToFleet" : "",
+                ReferencedItem1 = (object)openOfficersOn ?? fleet,
+                RelevantEmpire  = fleet?.Owner, // its flag
+                IconPath        = ship?.BaseHull.IconPath,
+                Pause           = false,
+            };
+            if (flagshipLost)
+                AddNotification(notify, "sd_ui_notification_encounter");
+            else
+                AddNotification(notify);
+        }
+
         // a click on a ship no longer in play, or no longer the player's, shows its system
         public void SnapToShipOrSystem(Ship ship, SolarSystem system)
         {

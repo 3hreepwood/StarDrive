@@ -500,3 +500,9 @@ HabitatPopulationTip: expansion_orbital_habitats
 HabitatFoodTip: expansion_orbital_habitats
 HabitatCreditsTip: expansion_orbital_habitats
 HabitatResearchTip: expansion_orbital_habitats
+
+# Admirals rule and Officers screen
+OfficersRuleTip: warfare_admirals
+OfficerAssignTip: warfare_admirals
+OfficerLockTip: warfare_admirals
+OfficerGoTip: warfare_admirals

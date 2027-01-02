@@ -329,10 +329,13 @@ namespace Ship_Game.Ships
         {
             // only amplify dedicated shields
             float actualAmplify = ModuleType == ShipModuleType.Shield ? shieldAmplify : 0;
-            ActualShieldPowerMax = ShieldPowerMax*Bonuses.ShieldMod + actualAmplify;
+            ActualShieldPowerMax = ShieldPowerMax*Bonuses.ShieldMod*OfficerShieldMod + actualAmplify;
         }
 
-        public bool IsAmplified => ActualShieldPowerMax-0.1f > ShieldPowerMax * Bonuses.ShieldMod;
+        // Hold the line: the fleet admiral's perk strengthens the shields of its ships
+        float OfficerShieldMod => 1f + (Parent?.OfficerBonus?.ShieldPower ?? 0f);
+
+        public bool IsAmplified => ActualShieldPowerMax-0.1f > ShieldPowerMax * Bonuses.ShieldMod * OfficerShieldMod;
 
         [Pure] public Ship GetParent() => Parent;
         [Pure] public RandomBase Random => Parent.Loyalty.Random;
@@ -848,6 +851,9 @@ namespace Ship_Game.Ships
                 IDamageModifier mod = source.DamageMod;
                 bool hitsShields = HitsShields(source, moduleExplosion);
                 damageModifier = hitsShields ? mod.GetShieldDamageMod(this) : mod.GetArmorDamageMod(this);
+                // Reinforced hulls: the fleet admiral's perk
+                if (!hitsShields && Parent?.OfficerBonus is { Hull: > 0f } officer)
+                    damageModifier /= 1f + officer.Hull;
                 // a module's blast meets deflection with its raw damage, whatever weapon set it off
                 if (!moduleExplosion)
                     weaponEffect = hitsShields ? mod.GetShieldEffect(this) : mod.GetArmorEffect(this);
@@ -1287,7 +1293,7 @@ namespace Ship_Game.Ships
             }
 
             if (Active && Is(ShipModuleType.Hangar))
-                HangarTimer -= timeStep.FixedTime;
+                HangarTimer -= timeStep.FixedTime * (1f + (Parent?.OfficerBonus?.HangarSpeed ?? 0f)); // Flight deck drills: the fleet admiral's perk
 
             // Shield Recharge / Discharge, down while its ship comes apart
             if (Is(ShipModuleType.Shield))
@@ -1310,6 +1316,7 @@ namespace Ship_Game.Ships
             float rechargeRate = timeStep.FixedTime * (Parent.ShieldRechargeTimer > ShieldRechargeDelay 
                                                         ? ShieldRechargeRate 
                                                         : ShieldRechargeCombatRate);
+            rechargeRate *= 1f + (Parent.OfficerBonus?.ShieldRecharge ?? 0f); // Shields up: the fleet admiral's perk
 
             Parent.Loyalty.AddExoticConsumption(ExoticBonusType.ShieldRecharge, rechargeRate);
             float rechargeExoticBonus = Parent.Loyalty.GetDynamicExoticBonusMuliplier(ExoticBonusType.ShieldRecharge);

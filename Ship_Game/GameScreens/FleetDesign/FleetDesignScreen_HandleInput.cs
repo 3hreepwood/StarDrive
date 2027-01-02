@@ -48,13 +48,28 @@ namespace Ship_Game
                 return true;
             }
 
+            // O opens the Officers screen under the Admirals rule, as a click on an officer's row does
+            if (OfficersToggle.Visible && input.KeyPressed(SDGraphics.Input.Keys.O) && !GlobalStats.TakingInput)
+            {
+                OpenOfficers();
+                return true;
+            }
+
             if (EmpireUI.HandleInput(input, caller:this))
+                return true;
+
+            // Officers mode: an officer's row pressed and let go without moving opens the Officers screen on it
+            if (OfficersMode && HandleOfficerRowClick(input))
                 return true;
 
             if (SelectedNodeList.Count != 1 && FleetNameEntry.HandleInput(input))
                 return true;
 
             if (base.HandleInput(input))
+                return true;
+
+            // Officers mode: the flagship's star and the cadets' chevrons are picked up and dropped on the fleet or the list
+            if (OfficersMode && HandleOfficersMapInput(input))
                 return true;
 
             if (SelectedNodeList.Count > 0 && Input.RightMouseClick)
@@ -218,6 +233,47 @@ namespace Ship_Game
                 if (node.Ship == null && node.Goal == null && node.ShipName == ship.Name)
                     return node;
             return null;
+        }
+
+        // the one selected ship, when it is a ship of the fleet the player may choose as its flagship
+        Ship SelectedFlagshipCandidate()
+        {
+            if (!Universe.UState.P.EnableOfficers || SelectedFleet == null || SelectedNodeList.Count != 1)
+                return null;
+            Ship ship = SelectedNodeList[0].Ship;
+            return SelectedFleet.CanBeChosenFlagship(ship) ? ship : null;
+        }
+
+        // the Make flagship button: on a warship of the fleet under the Admirals rule, "Back to automatic" on the chosen one
+        internal void UpdateFlagshipButton()
+        {
+            Ship ship = SelectedFlagshipCandidate();
+            FlagshipButton.Visible = ship != null;
+            if (ship != null)
+                FlagshipButton.Text = SelectedFleet.ChosenFlagship == ship ? GameText.FleetFlagshipAutomaticButton : GameText.FleetMakeFlagship;
+        }
+
+        // on the sim thread, which updates the fleet
+        internal void ToggleChosenFlagship()
+        {
+            Ship ship = SelectedFlagshipCandidate();
+            Fleets.Fleet fleet = SelectedFleet;
+            if (ship == null)
+                return;
+            if (fleet.ChosenFlagship == ship)
+                Universe.RunOnSimThread(fleet.ClearChosenFlagship);
+            else
+                Universe.RunOnSimThread(() => fleet.ChooseFlagship(ship));
+        }
+
+        // "Flagship: <ship> (automatic / chosen)", under the Admirals rule while the fleet has one
+        internal string FlagshipLine(Fleets.Fleet fleet)
+        {
+            if (!Universe.UState.P.EnableOfficers || fleet?.CommandShip is not { } flagship)
+                return null;
+            string name = flagship.VanityName.NotEmpty() ? flagship.VanityName : flagship.Name;
+            bool chosen = fleet.ChosenFlagship == flagship;
+            return string.Format(Localizer.Token(chosen ? GameText.FleetFlagshipChosen : GameText.FleetFlagshipAutomatic), name);
         }
 
         // delete all selected ships

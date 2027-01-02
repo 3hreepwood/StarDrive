@@ -18,6 +18,7 @@ namespace Ship_Game
             SetViewMatrix(cameraMatrix);
 
             UpdateClickableSquads();
+            UpdateOfficers(); // the officers list again, only when the officers changed
             SelectedFleet.AssembleFleet(SelectedFleet.FinalPosition, SelectedFleet.FinalDirection, true);
             base.Update(fixedDeltaTime);
         }

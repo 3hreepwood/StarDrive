@@ -6446,6 +6446,596 @@ namespace Ship_Game
         CouldNotPlaceThisHabitat = 7637,
         /// <summary>Habitat</summary>
         HabitatRole = 7638,
+        /// <summary>Admirals</summary>
+        OfficersRule = 5410,
+        /// <summary>Named admirals lead the fleets of every empire from their flagships. Every empire, the AI's as well as yours, starts with one admiral.</summary>
+        OfficersRuleTip = 5411,
+        /// <summary>Admiral {0} (rank {1}) takes command of {2}.</summary>
+        AdmiralTakesFleetNotify = 5412,
+        /// <summary>Admiral {0} leaves {1} to command the more important {2}.</summary>
+        AdmiralMovesNotify = 5413,
+        /// <summary>Admirals {0} and {1} trade places: {0} now commands {2}, {1} commands {3}.</summary>
+        AdmiralsTradeNotify = 5414,
+        /// <summary>Admiral {0} moves the flag of {1} to {2}.</summary>
+        AdmiralBoardsNotify = 5415,
+        /// <summary>{0}: flagship {1} {2}. Admiral {3} is away for {4} turns.</summary>
+        AdmiralFlagshipLostNotify = 5416,
+        /// <summary>destroyed</summary>
+        FlagshipDestroyed = 5417,
+        /// <summary>captured</summary>
+        FlagshipCaptured = 5418,
+        /// <summary>left a derelict</summary>
+        FlagshipBecameDerelict = 5419,
+        /// <summary>Admiral {0} is back and ready to command a fleet.</summary>
+        AdmiralBackNotify = 5420,
+        /// <summary>Admiral {0} of {1} reaches rank {2}.</summary>
+        AdmiralPromotedNotify = 5421,
+        /// <summary>Adm. {0} (rank {1})</summary>
+        AdmiralLabel = 5422,
+        /// <summary>Admiral {0} can choose a rank {1} perk on the Officers page. One is chosen for them in {2} turns.</summary>
+        AdmiralPerkChoiceNotify = 5423,
+        /// <summary>Admiral {0} takes the perk {1}: {2}</summary>
+        AdmiralPerkTakenNotify = 5424,
+        /// <summary>{0}: flagship {1} was captured. Admiral {2} is a prisoner of the {3}, released in {4} turns.</summary>
+        AdmiralCapturedNotify = 5425,
+        /// <summary>Admiral {0} has escaped from the {1} and is back.</summary>
+        AdmiralEscapedNotify = 5426,
+        /// <summary>Admiral {0} is free: the {1} who held them are gone.</summary>
+        AdmiralReleasedNotify = 5427,
+        /// <summary>Prisoner of the {0}, released in {1} turns</summary>
+        OfficerStatusPrisoner = 5428,
+        /// <summary>Make flagship</summary>
+        FleetMakeFlagship = 5429,
+        /// <summary>Back to automatic</summary>
+        FleetFlagshipAutomaticButton = 5525,
+        /// <summary>Flagship: {0} (automatic)</summary>
+        FleetFlagshipAutomatic = 5528,
+        /// <summary>Flagship: {0} (chosen)</summary>
+        FleetFlagshipChosen = 5559,
+        /// <summary>This warship stays the fleet's flagship, with the admiral aboard once out of combat, even when a larger warship joins. Lost, captured or out of the fleet, the flagship is picked automatically again.</summary>
+        FleetMakeFlagshipTip = 5560,
+        /// <summary>Admirals</summary>
+        FleetOfficersTabAdmirals = 5562,
+        /// <summary>Admiral: {0}</summary>
+        FleetAdmiralLine = 5563,
+        /// <summary>Cadets: {0} of {1} flanks</summary>
+        FleetCadetsLine = 5564,
+        /// <summary>Flank: {0}</summary>
+        FleetFlankLine = 5565,
+        /// <summary>Cadet: {0} ({1})</summary>
+        FleetCadetLine = 5566,
+        /// <summary>This fleet has no warship for an admiral to lead</summary>
+        FleetDropNoWarship = 5567,
+        /// <summary>Drop on a ship of the fleet, not on an empty or planned slot</summary>
+        FleetDropOnAShip = 5568,
+        /// <summary>Away or a prisoner: cannot be moved now</summary>
+        FleetDropAway = 5569,
+        /// <summary>Show the officers here: drag an admiral onto the fleet, or a cadet onto a ship of a flank; drag them back to the list to send them to the pool.</summary>
+        FleetOfficersToggleTip = 5570,
+        /// <summary>Perks reach the flagship's flank and each flank with a cadet. Movement perks reach the whole fleet.</summary>
+        OfficerPerksReach = 5600,
+        /// <summary>combat repair</summary>
+        OfficerBonusCombatRepair = 5601,
+        /// <summary>Rank Up</summary>
+        OfficerPerkPopupTitle = 5602,
+        /// <summary>Confirm</summary>
+        OfficerPerkConfirm = 5603,
+        /// <summary>Later</summary>
+        OfficerPerkLater = 5604,
+        /// <summary>Auto-picks in {0} turns</summary>
+        OfficerAutoPicksIn = 5605,
+        /// <summary>Choose a rank {0} perk</summary>
+        OfficerPopupChoose = 5606,
+        /// <summary>Choose {1} rank {0} perks</summary>
+        OfficerPopupChooseTwo = 5607,
+        /// <summary>Favored by a {0} temperament</summary>
+        OfficerPerkFavored = 5608,
+        /// <summary>A bold commander</summary>
+        OfficerDescBold = 5609,
+        /// <summary>A cautious commander</summary>
+        OfficerDescCautious = 5610,
+        /// <summary>A methodical commander</summary>
+        OfficerDescMethodical = 5611,
+        /// <summary>A commander</summary>
+        OfficerDescCommander = 5612,
+        /// <summary>{0} who has not chosen a perk yet.</summary>
+        OfficerDescNoPerk = 5613,
+        /// <summary>{0} who favors {1} perks, such as {2}.</summary>
+        OfficerDescFavorsOne = 5614,
+        /// <summary>{0} who favors {1} perks, such as {2} and {3}.</summary>
+        OfficerDescFavorsTwo = 5615,
+        /// <summary>Fleets led: {0}; no battles fought yet.</summary>
+        OfficerDescNoRecord = 5616,
+        /// <summary>Fleets led: {0}, battles: {1}, enemy ships destroyed: {2}, flagships lost: {3}, times captured: {4}.</summary>
+        OfficerDescRecord = 5617,
+        /// <summary>A bold cadet, eager to see action.</summary>
+        CadetDescBold = 5618,
+        /// <summary>A cautious cadet who weighs every move.</summary>
+        CadetDescCautious = 5619,
+        /// <summary>A methodical cadet who follows the drills to the letter.</summary>
+        CadetDescMethodical = 5620,
+        /// <summary>A cadet in training.</summary>
+        CadetDescPlain = 5621,
+        /// <summary>Traits</summary>
+        OfficerTraitsTitle = 5622,
+        /// <summary>Traits (active once promoted)</summary>
+        CadetTraitsInactive = 5623,
+        /// <summary>{0} ({1}% strength), learned from Adm. {2}</summary>
+        OfficerTraitLine = 5624,
+        /// <summary>{0}: +{1}% {2}, learned from Adm. {3}</summary>
+        OfficerTraitLineAs = 5625,
+        /// <summary>Trained under Adm. {0}.</summary>
+        OfficerDescTrainedUnder = 5626,
+        /// <summary>Cadet {0} learned {1} from Admiral {2} as a trait; it works once {0} is promoted.</summary>
+        CadetLearnedTraitNotify = 5627,
+        /// <summary>Cadets {0} learned {1} from Admiral {2} as a trait; it works once they are promoted.</summary>
+        CadetsLearnedTraitNotify = 5628,
+        /// <summary>the Lion of {0}</summary>
+        NicknameLion = 5629,
+        /// <summary>the Hammer of {0}</summary>
+        NicknameHammer = 5630,
+        /// <summary>the Blade of {0}</summary>
+        NicknameBlade = 5631,
+        /// <summary>the Shield of {0}</summary>
+        NicknameShield = 5632,
+        /// <summary>the Wall of {0}</summary>
+        NicknameWall = 5633,
+        /// <summary>the Bulwark of {0}</summary>
+        NicknameBulwark = 5634,
+        /// <summary>the Ghost of {0}</summary>
+        NicknameGhost = 5635,
+        /// <summary>After the battle, the crews of {2} call Admiral {0} {1}.</summary>
+        AdmiralNicknameNotify = 5636,
+        /// <summary>Promotion</summary>
+        PromotionPopupTitle = 5637,
+        /// <summary>{0} {1} is promoted to {2}</summary>
+        PromotionPopupLine = 5638,
+        /// <summary>Temperament: {0}</summary>
+        PromotionPopupTemperament = 5639,
+        /// <summary>View in Officers screen</summary>
+        PromotionPopupView = 5640,
+        /// <summary>unknown</summary>
+        EnemyAdmiralUnknown = 5641,
+        /// <summary>perks: {0}</summary>
+        EnemyAdmiralPerks = 5642,
+        /// <summary>nemesis of your Adm. {0}</summary>
+        EnemyAdmiralNemesis = 5643,
+        /// <summary>Admiral {0} and the fleet {2} meet their nemesis, Admiral {1}, again.</summary>
+        NemesisMetNotify = 5644,
+        /// <summary>Prisoners</summary>
+        TradePrisoners = 5645,
+        /// <summary>{0} - {1} turns left</summary>
+        TradePrisonerLine = 5646,
+        /// <summary>We will return these admirals of yours: </summary>
+        OfferWeReturnPrisoners = 5647,
+        /// <summary>You would return these admirals of ours: </summary>
+        OfferYouReturnPrisoners = 5648,
+        /// <summary>Admiral {0} is back home, returned by the {1}.</summary>
+        PrisonerReturnedNotify = 5649,
+        /// <summary>We have returned Admiral {0} to the {1}.</summary>
+        PrisonerHandedBackNotify = 5650,
+        /// <summary>Adm. {0} has joined your service.</summary>
+        AdmiralJoinedNotify = 5651,
+        /// <summary>Cadet {0} has joined your service.</summary>
+        CadetJoinedNotify = 5652,
+        /// <summary>Took command of {0}.</summary>
+        RecTookFleet = 5653,
+        /// <summary>Replaced in command of {0} by {1}.</summary>
+        RecReplacedBy = 5654,
+        /// <summary>Left {0}: {1}.</summary>
+        RecLeftFleet = 5655,
+        /// <summary>the fleet was split</summary>
+        ReasonFleetSplit = 5656,
+        /// <summary>the fleet merged with another</summary>
+        ReasonFleetMerged = 5657,
+        /// <summary>the fleet was disbanded</summary>
+        ReasonFleetDisbanded = 5658,
+        /// <summary>the fleet was replaced</summary>
+        ReasonFleetReplaced = 5659,
+        /// <summary>its empire joined another</summary>
+        ReasonEmpireJoined = 5660,
+        /// <summary>released</summary>
+        ReasonReleased = 5661,
+        /// <summary>no warship left</summary>
+        ReasonNoWarship = 5662,
+        /// <summary>{0}: flagship {1} {2}. Away for {3} turns.</summary>
+        RecFlagshipLost = 5663,
+        /// <summary>{0}: flagship {1} captured. Prisoner of the {2} for {3} turns.</summary>
+        RecCaptured = 5664,
+        /// <summary>Escaped from the {0}.</summary>
+        RecEscaped = 5665,
+        /// <summary>Freed: the {0} are gone.</summary>
+        RecFreed = 5666,
+        /// <summary>Moved the flag of {0} to {1}.</summary>
+        RecBoarded = 5667,
+        /// <summary>Assigned to {0} by you.</summary>
+        RecAssignedByYou = 5668,
+        /// <summary>Locked to {0} by you.</summary>
+        RecLockedByYou = 5669,
+        /// <summary>Unlocked from {0} by you.</summary>
+        RecUnlockedByYou = 5670,
+        /// <summary>Sent to the pool by you.</summary>
+        RecHeldByYou = 5671,
+        /// <summary>Back on duty.</summary>
+        RecBackOnDuty = 5672,
+        /// <summary>Can choose a rank {0} perk.</summary>
+        RecPerkChoice = 5673,
+        /// <summary>Can choose two rank {0} perks.</summary>
+        RecPerkChoiceTwo = 5674,
+        /// <summary>Took the perk {0}.</summary>
+        RecPerkTaken = 5675,
+        /// <summary>The perk {0} was picked for them.</summary>
+        RecPerkPicked = 5676,
+        /// <summary>Promoted to {0}.</summary>
+        RecPromoted = 5677,
+        /// <summary>Stepped down to {0}: the rank above was full.</summary>
+        RecSteppedDown = 5678,
+        /// <summary>Back and ready to command.</summary>
+        RecBack = 5679,
+        /// <summary>Left {0} for the more important {1}.</summary>
+        RecMoved = 5680,
+        /// <summary>Traded places with {0} and took {1}.</summary>
+        RecTradedPlaces = 5681,
+        /// <summary>Adm. {0} of the {1} took the flagship {2}: a nemesis.</summary>
+        RecNemesisMade = 5682,
+        /// <summary>Met the nemesis Adm. {0} again.</summary>
+        RecNemesisMet = 5683,
+        /// <summary>Earned the nickname {0}.</summary>
+        RecNickname = 5684,
+        /// <summary>Back home from the {0}: {1}.</summary>
+        RecReturnedHome = 5685,
+        /// <summary>returned in a trade</summary>
+        ReasonTrade = 5686,
+        /// <summary>peace was signed</summary>
+        ReasonPeace = 5687,
+        /// <summary>the two empires joined</summary>
+        ReasonEmpiresJoined = 5688,
+        /// <summary>Joined from {0}.</summary>
+        RecJoinedFrom = 5689,
+        /// <summary>Promoted from cadet to admiral.</summary>
+        RecPromotedFromCadet = 5690,
+        /// <summary>Trained at {0}.</summary>
+        RecCadetTrained = 5691,
+        /// <summary>Became {0}.</summary>
+        RecCadetRank = 5692,
+        /// <summary>Joined the {0} flank of {1}, aboard {2}.</summary>
+        RecCadetAssigned = 5693,
+        /// <summary>Placed on the {0} flank of {1}, aboard {2}, by you.</summary>
+        RecCadetPlacedByYou = 5694,
+        /// <summary>Back to the cadet pool: {0}.</summary>
+        RecCadetToPool = 5695,
+        /// <summary>sent to the pool</summary>
+        ReasonSentToPool = 5696,
+        /// <summary>sent by you</summary>
+        ReasonSentByYou = 5697,
+        /// <summary>replaced by hand</summary>
+        ReasonReplacedByHand = 5698,
+        /// <summary>Locked in place by you.</summary>
+        RecCadetLocked = 5699,
+        /// <summary>Unlocked by you.</summary>
+        RecCadetUnlocked = 5700,
+        /// <summary>{0} {1}: survived, back to the cadet pool.</summary>
+        RecCadetSurvived = 5701,
+        /// <summary>{0} left {1}: back to the cadet pool.</summary>
+        RecCadetShipLeft = 5702,
+        /// <summary>Moved to the {0} flank of {1}, aboard {2}.</summary>
+        RecCadetMoved = 5703,
+        /// <summary>Every flank of {0} has a cadet: back to the cadet pool.</summary>
+        RecCadetFlanksFull = 5704,
+        /// <summary>Learned {0} from Adm. {1} as a trait.</summary>
+        RecCadetLearned = 5705,
+        /// <summary>the fleet gave ships to another</summary>
+        ReasonGaveShips = 5706,
+        /// <summary>the fleet took ships from another</summary>
+        ReasonTookShips = 5707,
+        /// <summary>Target Lock</summary>
+        PerkTargetLock = 5430,
+        /// <summary>The fleet's weapons aim better: 25% less aiming error.</summary>
+        PerkTargetLockDesc = 5431,
+        /// <summary>Shields Up</summary>
+        PerkShieldsUp = 5432,
+        /// <summary>The fleet's shields recharge 25% faster.</summary>
+        PerkShieldsUpDesc = 5433,
+        /// <summary>Academy Mentor</summary>
+        PerkAcademyMentor = 5434,
+        /// <summary>The fleet's ships earn experience 25% faster.</summary>
+        PerkAcademyMentorDesc = 5435,
+        /// <summary>Focused Fire</summary>
+        PerkFocusedFire = 5436,
+        /// <summary>The fleet's weapons deal 10% more damage.</summary>
+        PerkFocusedFireDesc = 5437,
+        /// <summary>Damage Control Teams</summary>
+        PerkDamageControl = 5438,
+        /// <summary>The fleet's ships repair 25% faster out of combat.</summary>
+        PerkDamageControlDesc = 5439,
+        /// <summary>Tight Formation</summary>
+        PerkTightFormation = 5440,
+        /// <summary>The fleet's ships move 10% faster at sub-light speed.</summary>
+        PerkTightFormationDesc = 5441,
+        /// <summary>Long Range Targeting</summary>
+        PerkLongRange = 5442,
+        /// <summary>The fleet's weapons reach 10% farther.</summary>
+        PerkLongRangeDesc = 5443,
+        /// <summary>Reinforced Hulls</summary>
+        PerkReinforcedHulls = 5444,
+        /// <summary>The fleet's ships take damage past their shields as if they had 15% more hit points.</summary>
+        PerkReinforcedHullsDesc = 5445,
+        /// <summary>Veteran Crews</summary>
+        PerkVeteranCrews = 5446,
+        /// <summary>Each ship in a flank the perks reach gains one level, once in its life.</summary>
+        PerkVeteranCrewsDesc = 5447,
+        /// <summary>Rapid Fire</summary>
+        PerkRapidFire = 5448,
+        /// <summary>The fleet's weapons fire 10% faster.</summary>
+        PerkRapidFireDesc = 5449,
+        /// <summary>Hold the Line</summary>
+        PerkHoldTheLine = 5450,
+        /// <summary>The fleet's shields are 15% stronger.</summary>
+        PerkHoldTheLineDesc = 5451,
+        /// <summary>Rapid Response</summary>
+        PerkRapidResponse = 5452,
+        /// <summary>The fleet's ships travel 15% faster at warp.</summary>
+        PerkRapidResponseDesc = 5453,
+        /// <summary>Tactical Genius</summary>
+        PerkTacticalGenius = 5454,
+        /// <summary>The admiral's Tactical perks count double.</summary>
+        PerkTacticalGeniusDesc = 5455,
+        /// <summary>Last Stand</summary>
+        PerkLastStand = 5456,
+        /// <summary>The fleet's ships below half health deal 25% more damage.</summary>
+        PerkLastStandDesc = 5457,
+        /// <summary>Inspiring Leader</summary>
+        PerkInspiringLeader = 5458,
+        /// <summary>The admiral's rank experience bonus for the fleet is doubled.</summary>
+        PerkInspiringLeaderDesc = 5459,
+        /// <summary>Officers</summary>
+        OfficersScreenTitle = 5460,
+        /// <summary>Admirals: {0} / {1}</summary>
+        OfficersCount = 5463,
+        /// <summary>Next cadet: {0}</summary>
+        OfficersNextCadet = 5464,
+        /// <summary>All</summary>
+        OfficersTabAll = 5468,
+        /// <summary>Commanding</summary>
+        OfficersTabCommanding = 5469,
+        /// <summary>Pool</summary>
+        OfficersTabPool = 5470,
+        /// <summary>Away</summary>
+        OfficersTabAway = 5471,
+        /// <summary>{0} ({1} ships)</summary>
+        OfficerStatusFleet = 5472,
+        /// <summary>in the pool</summary>
+        OfficerStatusPool = 5473,
+        /// <summary>in the pool, held by you</summary>
+        OfficerStatusHeld = 5474,
+        /// <summary>away, back in {0} turns</summary>
+        OfficerStatusAway = 5475,
+        /// <summary>Portrait</summary>
+        OfficerPortrait = 5476,
+        /// <summary>{0}, rank {1}</summary>
+        OfficerRankLine = 5477,
+        /// <summary>Commodore</summary>
+        OfficerRank1 = 5478,
+        /// <summary>Rear Admiral (lower half)</summary>
+        OfficerRank2 = 5479,
+        /// <summary>Rear Admiral</summary>
+        OfficerRank3 = 5480,
+        /// <summary>Vice Admiral</summary>
+        OfficerRank4 = 5481,
+        /// <summary>Admiral</summary>
+        OfficerRank5 = 5482,
+        /// <summary>XP {0} / {1} to rank {2}</summary>
+        OfficerXp = 5483,
+        /// <summary>XP {0}, top rank</summary>
+        OfficerXpTop = 5484,
+        /// <summary>Command</summary>
+        OfficerCommand = 5485,
+        /// <summary>Fleet: {0}</summary>
+        OfficerFleet = 5486,
+        /// <summary>Aboard: {0}</summary>
+        OfficerAboard = 5487,
+        /// <summary>Fleet bonuses: {0}</summary>
+        OfficerBonuses = 5488,
+        /// <summary>none</summary>
+        OfficerNone = 5489,
+        /// <summary>Perks</summary>
+        OfficerPerks = 5490,
+        /// <summary>Choose a rank {0} perk (picked for you in {1} turns)</summary>
+        OfficerChoosePerk = 5491,
+        /// <summary>Assign to fleet</summary>
+        OfficerAssign = 5492,
+        /// <summary>Lock</summary>
+        OfficerLock = 5493,
+        /// <summary>Unlock</summary>
+        OfficerUnlock = 5494,
+        /// <summary>Send to pool</summary>
+        OfficerSendToPool = 5495,
+        /// <summary>Return to duty</summary>
+        OfficerReturnToDuty = 5496,
+        /// <summary>Go to fleet</summary>
+        OfficerGoToFleet = 5497,
+        /// <summary>Service record</summary>
+        OfficerServiceRecord = 5498,
+        /// <summary>Choose a fleet:</summary>
+        OfficerChooseFleet = 5499,
+        /// <summary>Give this admiral one of your fleets. It is locked to that fleet; unlock it to let admirals be moved automatically again.</summary>
+        OfficerAssignTip = 5500,
+        /// <summary>A locked officer stays where it is and is never moved automatically.</summary>
+        OfficerLockTip = 5501,
+        /// <summary>The admiral leaves its fleet and stays in the pool until you assign it or return it to duty.</summary>
+        OfficerPoolTip = 5502,
+        /// <summary>The admiral may lead a fleet again; it gets one as other free admirals do.</summary>
+        OfficerReturnTip = 5503,
+        /// <summary>Close this screen and show the admiral's fleet.</summary>
+        OfficerGoTip = 5504,
+        /// <summary>Tactical</summary>
+        PerkBranchTactical = 5505,
+        /// <summary>Defensive</summary>
+        PerkBranchDefensive = 5506,
+        /// <summary>{0} +{1}%</summary>
+        OfficerBonusPercent = 5508,
+        /// <summary>weapon damage</summary>
+        OfficerBonusDamage = 5509,
+        /// <summary>weapon range</summary>
+        OfficerBonusRange = 5510,
+        /// <summary>aim</summary>
+        OfficerBonusAim = 5511,
+        /// <summary>fire rate</summary>
+        OfficerBonusFireRate = 5512,
+        /// <summary>repair</summary>
+        OfficerBonusRepair = 5513,
+        /// <summary>sub-light speed</summary>
+        OfficerBonusStl = 5514,
+        /// <summary>warp speed</summary>
+        OfficerBonusFtl = 5515,
+        /// <summary>shield strength</summary>
+        OfficerBonusShields = 5516,
+        /// <summary>shield recharge</summary>
+        OfficerBonusRecharge = 5517,
+        /// <summary>armor</summary>
+        OfficerBonusHull = 5518,
+        /// <summary>ship experience</summary>
+        OfficerBonusXp = 5519,
+        /// <summary>damage when badly hit</summary>
+        OfficerBonusLastStand = 5520,
+        /// <summary>veteran crews +{0} level</summary>
+        OfficerBonusVeteran = 5521,
+        /// <summary>No admirals</summary>
+        OfficersNoAdmirals = 5523,
+        /// <summary>No fleet with a warship to lead</summary>
+        OfficerNoFleetToAssign = 5524,
+        /// <summary>Fleet Admiral</summary>
+        OfficerRank7 = 5526,
+        /// <summary>Grand Admiral</summary>
+        OfficerRank8 = 5527,
+        /// <summary>Legendary Admiral</summary>
+        OfficerRank10 = 5529,
+        /// <summary>Admiral {0} can choose two rank {1} perks on the Officers page. They are chosen for them in {2} turns.</summary>
+        AdmiralPerkChoiceTwoNotify = 5530,
+        /// <summary>Choose {2} of the rank {0} perks (picked for you in {1} turns)</summary>
+        OfficerChoosePerkTwo = 5531,
+        /// <summary>sensor range</summary>
+        OfficerBonusSensors = 5532,
+        /// <summary>turn rate</summary>
+        OfficerBonusTurn = 5533,
+        /// <summary>missile evasion</summary>
+        OfficerBonusEcm = 5534,
+        /// <summary>ordnance capacity</summary>
+        OfficerBonusOrdnance = 5535,
+        /// <summary>ordnance resupply</summary>
+        OfficerBonusResupply = 5536,
+        /// <summary>boarding defense</summary>
+        OfficerBonusBoarding = 5537,
+        /// <summary>hangar speed</summary>
+        OfficerBonusHangar = 5538,
+        /// <summary>warp spool time</summary>
+        OfficerBonusSpool = 5539,
+        /// <summary>{0} -{1}%</summary>
+        OfficerBonusMinusPercent = 5540,
+        /// <summary>Sensor Sweep</summary>
+        PerkSensorSweep = 5541,
+        /// <summary>The fleet sees farther: +25% sensor range.</summary>
+        PerkSensorSweepDesc = 5542,
+        /// <summary>Countermeasures</summary>
+        PerkCountermeasures = 5543,
+        /// <summary>+15% chance that missiles aimed at the fleet's ships lose their lock.</summary>
+        PerkCountermeasuresDesc = 5544,
+        /// <summary>Supply Lines</summary>
+        PerkSupplyLines = 5545,
+        /// <summary>The fleet's ships make their own ordnance 25% faster.</summary>
+        PerkSupplyLinesDesc = 5546,
+        /// <summary>Evasive Maneuvers</summary>
+        PerkEvasiveManeuvers = 5547,
+        /// <summary>The fleet's ships turn 25% faster.</summary>
+        PerkEvasiveManeuversDesc = 5548,
+        /// <summary>Repel Boarders</summary>
+        PerkRepelBoarders = 5549,
+        /// <summary>The defenders of the fleet's ships hit boarders 50% harder.</summary>
+        PerkRepelBoardersDesc = 5550,
+        /// <summary>Flight Deck Drills</summary>
+        PerkFlightDeckDrills = 5551,
+        /// <summary>The fleet's hangars ready their next fighter or shuttle 25% faster.</summary>
+        PerkFlightDeckDrillsDesc = 5552,
+        /// <summary>Heavy Ordnance</summary>
+        PerkHeavyOrdnance = 5553,
+        /// <summary>The fleet's ships carry 25% more ordnance.</summary>
+        PerkHeavyOrdnanceDesc = 5554,
+        /// <summary>Emergency Repairs</summary>
+        PerkEmergencyRepairs = 5555,
+        /// <summary>In combat the fleet's ships also repair, at 25% of their normal rate.</summary>
+        PerkEmergencyRepairsDesc = 5556,
+        /// <summary>Quick Jump</summary>
+        PerkQuickJump = 5557,
+        /// <summary>The fleet's warp drives spool up in 25% less time.</summary>
+        PerkQuickJumpDesc = 5558,
+        /// <summary>flagship's flank</summary>
+        CadetFlagshipFlank = 5507,
+        /// <summary>has a cadet</summary>
+        CadetHasCadet = 5522,
+        /// <summary>A new cadet, {0} ({1}), joins the cadet pool.</summary>
+        CadetTrainedNotify = 5571,
+        /// <summary>Cadet {0} is promoted to admiral.</summary>
+        CadetPromotedNotify = 5572,
+        /// <summary>Cadet {0} was lost: {1} {2}.</summary>
+        CadetLostNotify = 5573,
+        /// <summary>Cadet {0} survived ({1} {2}) and returns to the cadet pool.</summary>
+        CadetReturnedNotify = 5574,
+        /// <summary>Cadet {0} returns to the cadet pool: {1} left {2}.</summary>
+        CadetToPoolNotify = 5575,
+        /// <summary>Cadet {0} moves to the {1} flank of {2}.</summary>
+        CadetMovedNotify = 5576,
+        /// <summary>Cadet {0} returns to the cadet pool: every flank of {1} has a cadet.</summary>
+        CadetNoFlankNotify = 5577,
+        /// <summary>Bold</summary>
+        TemperamentBold = 5578,
+        /// <summary>Cautious</summary>
+        TemperamentCautious = 5579,
+        /// <summary>Methodical</summary>
+        TemperamentMethodical = 5580,
+        /// <summary>center</summary>
+        FlankCenter = 5581,
+        /// <summary>left</summary>
+        FlankLeft = 5582,
+        /// <summary>right</summary>
+        FlankRight = 5583,
+        /// <summary>screen</summary>
+        FlankScreen = 5584,
+        /// <summary>rear</summary>
+        FlankRear = 5585,
+        /// <summary>Cadets</summary>
+        OfficersTabCadets = 5586,
+        /// <summary>XP {0} / {1} to {2}</summary>
+        CadetXp = 5588,
+        /// <summary>XP {0}: promoted to admiral when there is room for another</summary>
+        CadetXpReady = 5589,
+        /// <summary>Assign to flank</summary>
+        CadetAssign = 5590,
+        /// <summary>Choose a fleet's flank:</summary>
+        CadetChooseFlank = 5591,
+        /// <summary>{0}: {1} flank ({2} ships)</summary>
+        CadetFlankRow = 5592,
+        /// <summary>{0}, {1} flank, aboard {2}</summary>
+        CadetStatusAboard = 5593,
+        /// <summary>in the cadet pool</summary>
+        CadetStatusPool = 5594,
+        /// <summary>Cadets in the pool: {0} / {1}</summary>
+        OfficersCadetsCount = 5595,
+        /// <summary>in {0} turns</summary>
+        OfficersInTurns = 5596,
+        /// <summary>Training: 1 cadet / {0} turns</summary>
+        OfficersTraining = 5597,
+        /// <summary>Cadet</summary>
+        CadetRank1 = 5465,
+        /// <summary>Ensign</summary>
+        CadetRank2 = 5466,
+        /// <summary>Lieutenant</summary>
+        CadetRank3 = 5467,
+        /// <summary>Lieutenant Commander</summary>
+        CadetRank4 = 5587,
+        /// <summary>Commander</summary>
+        CadetRank5 = 5598,
+        /// <summary>Captain</summary>
+        CadetRank6 = 5599,
         /// <summary>At this resolution a UI Scale of {0}x lays the screens out as if the display were {1}x{2}, but they are made for at least {3}x{4}, so some may be cramped or overlap.</summary>
         UIScaleBelowSupportedTip = 7676,
         /// <summary>Windows scaling is {0}%. With Enable UI Scale off the game is drawn at {0}%, as Windows draws everything else, so the largest resolution is {1}x{2} on your {3}x{4} display. Tick Enable UI Scale to play at your display's own {3}x{4} and pick the size of menus and text in the list beside it; at 1x they are drawn at their own pixel size.</summary>

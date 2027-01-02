@@ -2,6 +2,7 @@ using System;
 using SDGraphics;
 using SDUtils;
 using Ship_Game.Gameplay;
+using Ship_Game.Officers;
 using Vector2 = SDGraphics.Vector2;
 using Rectangle = SDGraphics.Rectangle;
 
@@ -86,6 +87,10 @@ namespace Ship_Game.GameScreens.DiplomacyScreen
                 case "Tech":        ourItem.ChangeSpecialInquiry(OurOffer.TechnologiesOffered); break;
                 case "Artifacts":   ourItem.ChangeSpecialInquiry(OurOffer.ArtifactsOffered);    break;
                 case "Colony":      ourItem.ChangeSpecialInquiry(OurOffer.ColoniesOffered);     break;
+                case "Prisoner":
+                    if (ourItem.Selected) OurOffer.PrisonersOffered.AddUniqueRef(ourItem.Prisoner);
+                    else                  OurOffer.PrisonersOffered.RemoveRef(ourItem.Prisoner);
+                    break;
                 case "TradeTreaty":
                     OurOffer.TradeTreaty = TheirOffer.TradeTreaty = selected;
                     SelectTheirItem("TradeTreaty", selected);
@@ -124,6 +129,21 @@ namespace Ship_Game.GameScreens.DiplomacyScreen
             foreach (Artifact artifact in Us.data.OwnedArtifacts)
             {
                 artifacts.AddSubItem(new ItemToOffer(artifact.NameText, "Artifacts") { SpecialInquiry = artifact.Name });
+            }
+
+            // under the Admirals rule: the other side's admirals this side holds, which it can return in the deal
+            if (Us.Universe.P.EnableOfficers)
+            {
+                Array<Officer> prisoners = EmpireOfficers.PrisonersHeld(captor: Us, owner: Them);
+                ItemToOffer held = AddHeader(LocalizedText.Parse($"{{TradePrisoners}} ({prisoners.Count})"));
+                float now = Us.Universe.StarDate;
+                foreach (Officer p in prisoners)
+                {
+                    string turns = string.Format(Localizer.Token(GameText.TradePrisonerLine), EmpireOfficers.RankName(p.Rank),
+                                                 EmpireOfficers.TurnsLeft(p, now));
+                    held.AddSubItem(new ItemToOffer(p, $"{p.Name}, {EmpireOfficers.TemperamentName(p.Temperament)}", turns,
+                                                    OfficerPortraits.Of(Them, p.Name, p.Race)));
+                }
             }
 
             var offerableColonies = new Array<Planet>();

@@ -151,6 +151,7 @@ namespace Ship_Game.AI
             GiveTechs(us, them, ourOffer.TechnologiesOffered, attitude, offerValueRatioToThem);
             GiveArtifacts(us, them, ourOffer.ArtifactsOffered, attitude, offerValueRatioToThem);
             GiveColonies(us, them, ourOffer.ColoniesOffered, attitude, offerValueRatioToThem);
+            Officers.EmpireOfficers.HandOver(us, them, ourOffer.PrisonersOffered); // their admirals we held go home
         }
 
         void AcceptPeaceTreaty(Empire us, Empire them)
@@ -382,6 +383,12 @@ namespace Ship_Game.AI
             for (int i = 0; i < theirOffer.ArtifactsOffered.Count; ++i)
                 goodsTheyGive.Add(ArtifactValue);
 
+            // prisoners: ours they return are worth a little more to us than theirs we return cost us
+            float[] prisonersTheyReturn = Officers.EmpireOfficers.PrisonerValues(them, us, theirOffer.PrisonersOffered, toOwner: true);
+            float prisonersToUs = prisonersTheyReturn.Sum();
+            valueToUs   += prisonersToUs;
+            valueToThem += Officers.EmpireOfficers.PrisonerValues(us, them, ourOffer.PrisonersOffered, toOwner: false).Sum();
+
             foreach (string planetName in ourOffer.ColoniesOffered)
             {
                 foreach (Planet p in us.GetPlanets())
@@ -416,7 +423,8 @@ namespace Ship_Game.AI
             // the goods they give with a treaty, beyond what they ask back, are a gift
             bool withTreaty = openBorders || theirOffer.NAPact || ourOffer.NAPact || theirOffer.TradeTreaty || ourOffer.TradeTreaty;
             float giftValue = withTreaty ? (valueToUs - valueToThem).LowerBound(0) : 0;
-            (float giftTrust, float giftAngerRelief) = GiftRelations(giftValue);
+            float prisonerGift = prisonersToUs * (1 + them.data.Traits.DiplomacyMod);
+            (float giftTrust, float giftAngerRelief) = GiftRelations(giftValue, prisonerGift);
 
             // deciding, each good counts up to the cap; accepting earns the cap once
             float trustToDecide = 0, angerReliefToDecide = 0;
@@ -424,6 +432,12 @@ namespace Ship_Game.AI
             {
                 (float trust, float angerRelief) = GiftRelations(good * (1 + them.data.Traits.DiplomacyMod));
                 trustToDecide += trust;
+                angerReliefToDecide += angerRelief;
+            }
+            foreach (float prisoner in prisonersTheyReturn)
+            {
+                (float trust, float angerRelief) = GiftRelations(prisoner * (1 + them.data.Traits.DiplomacyMod));
+                trustToDecide += trust.UpperBound(ResourceManager.OfficerSettings.PrisonerGiftTrustCap);
                 angerReliefToDecide += angerRelief;
             }
             trustToDecide = trustToDecide.UpperBound(giftValue);
@@ -438,7 +452,7 @@ namespace Ship_Game.AI
 
             if (valueToThem.AlmostZero() && valueToUs > 0f)
             {
-                (float trust, float angerRelief) = GiftRelations(valueToUs);
+                (float trust, float angerRelief) = GiftRelations(valueToUs, prisonerGift);
                 usToThem.ImproveRelations(trust, angerRelief);
                 AcceptOffer(ourOffer, theirOffer, us, them, attitude, 0.2f);
                 ourOffer.AcceptDL = "OfferResponse_Accept_Gift";
@@ -607,6 +621,16 @@ namespace Ship_Game.AI
             return (giftValue.UpperBound(25 / divisor), giftValue.UpperBound(50 / divisor));
         }
 
+        // a gift of which prisonerValue is prisoners returned: their part earns at most PrisonerGiftTrustCap trust
+        (float Trust, float AngerRelief) GiftRelations(float giftValue, float prisonerValue)
+        {
+            float prisoners = prisonerValue.Clamped(0, giftValue.LowerBound(0));
+            (float whole, float angerRelief) = GiftRelations(giftValue);
+            float trust = GiftRelations(giftValue - prisoners).Trust
+                        + GiftRelations(prisoners).Trust.UpperBound(ResourceManager.OfficerSettings.PrisonerGiftTrustCap);
+            return (trust.UpperBound(whole), angerRelief);
+        }
+
         string RejectColoniesNearRivalsOrEnemies(Offer theirOffer, Empire them, Relationship usToThem)
         {
             bool nearRival = false;
@@ -665,6 +689,9 @@ namespace Ship_Game.AI
             const float peaceValue = 10;
             float valueToUs       = theirOffer.ArtifactsOffered.Count * ArtifactValue;
             float valueToThem     = peaceValue + ourOffer.ArtifactsOffered.Count * ArtifactValue;
+            // prisoners: ours back worth a little more to us than theirs cost us (peace sends them all home anyway)
+            valueToUs   += Officers.EmpireOfficers.PrisonerValues(them, us, theirOffer.PrisonersOffered, toOwner: true).Sum();
+            valueToThem += Officers.EmpireOfficers.PrisonerValues(us, them, ourOffer.PrisonersOffered, toOwner: false).Sum();
 
             if (usToThem.ActiveWar != null)
             {

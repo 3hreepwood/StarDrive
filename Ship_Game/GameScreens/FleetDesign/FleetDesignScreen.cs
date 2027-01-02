@@ -52,6 +52,8 @@ namespace Ship_Game
         BlueButton SaveDesign;
         BlueButton LoadDesign;
         BlueButton AutoArrange;
+        internal OfficersTitleToggle OfficersToggle; // under the Admirals rule: the Officers title box
+        internal BlueButton FlagshipButton; // under the Admirals rule
         RectF SelectedStuffRect;
         RectF OperationsRect;
         RectF PrioritiesRect;
@@ -225,6 +227,12 @@ namespace Ship_Game
             RemoveSceneObjects(SelectedFleet);
         }
 
+        internal void OpenOfficers() => ScreenManager.AddScreen(new OfficersScreen(Universe, opener: this));
+
+        // the Officers screen with this admiral or cadet selected, from a click on its row of the officers list
+        internal void OpenOfficersOn(object officer)
+            => ScreenManager.AddScreen(new OfficersScreen(Universe, opener: this, select: officer as Officers.Officer, selectCadet: officer as Officers.Cadet));
+
         public override void LoadContent()
         {
             Add(new CloseButton(ScreenWidth - 38, 97));
@@ -248,6 +256,7 @@ namespace Ship_Game
                 isSelected: (b) => SelectedFleet?.Key == b.FleetKey
             ));
 
+
             RectF shipRect = new(ScreenWidth - 282, 140, 280, 80);
             ShipDesigns = new Menu2(shipRect);
             ShipDesignsTitlePos = new(shipRect.CenterX - titleFont.TextWidth("Ship Designs") / 2f, shipRect.CenterY - titleFont.LineSpacing / 2);
@@ -259,6 +268,7 @@ namespace Ship_Game
             SubShips.SetBackground(Colors.TransparentBlackFill);
             SubShips.SelectedIndex = 0;
             SubShips.OnTabChange = OnSubShipsTabChanged;
+            CreateOfficerControls(titleRect, shipDesignsRect, shipRect); // Officers mode: its title box, its list in this place
 
             ShipSL = SubShips.List;
             ShipSL.OnClick = OnDesignShipItemClicked;
@@ -292,7 +302,13 @@ namespace Ship_Game
             RequisitionForces.OnClick = (b) => ScreenManager.AddScreen(new RequisitionScreen(this));
             SaveDesign.OnClick = (b) => ScreenManager.AddScreen(new SaveFleetDesignScreen(this, SelectedFleet));
             LoadDesign.OnClick = (b) => ScreenManager.AddScreen(new LoadFleetDesignScreen(this));
-            AutoArrange.OnClick = (b) => SelectedFleet.AutoArrange();   
+            AutoArrange.OnClick = (b) => SelectedFleet.AutoArrange();
+
+            // in the button column while one ship is selected
+            FlagshipButton = Add(new BlueButton(new(SelectedStuffRect.X + 240, SelectedStuffRect.Y + arial20.LineSpacing + 20 - 10), GameText.FleetMakeFlagship));
+            FlagshipButton.Tooltip = GameText.FleetMakeFlagshipTip;
+            FlagshipButton.Visible = false;
+            FlagshipButton.OnClick = (b) => ToggleChosenFlagship();   
 
             OperationsRect = new(SelectedStuffRect.Right + 2, SelectedStuffRect.Y + 30, 360, SelectedStuffRect.H - 30);
 

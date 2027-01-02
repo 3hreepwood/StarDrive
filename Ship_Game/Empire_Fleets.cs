@@ -156,6 +156,8 @@ public sealed partial class Empire
             Fleet replaced = Fleets[index];
             if (replaced != fleet && replaced.IsIdle) // a kept fleet with every ship away refitting: the refits go to the pool
                 AI?.RemoveFleetFromGoals(replaced);
+            if (replaced != fleet)
+                Ship_Game.Officers.EmpireOfficers.Release(replaced, GameText.ReasonFleetReplaced, evenLocked: true);
             Fleets[index] = fleet;
         }
         else
@@ -187,6 +189,8 @@ public sealed partial class Empire
         }
         if (FleetUpdateTimer < 0f)
             FleetUpdateTimer = 5f;
+
+        Ship_Game.Officers.EmpireOfficers.UpdateStep(this, timeStep.FixedTime);
 
         // the UI thread also writes the player's fleets, so only AI fleets are pruned on the sim thread
         if (!isPlayer)

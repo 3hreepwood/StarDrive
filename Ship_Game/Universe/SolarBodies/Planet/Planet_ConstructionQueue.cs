@@ -38,6 +38,9 @@ public partial class Planet
             // Reusing fountIt bool from above
             if (b.BuildOnlyOnce && IsBuiltOrQueuedWithinEmpire(b))
                 continue;
+            // a capital-only building, such as a mod's academy, only on the capital
+            if (b.CapitalOnly && Owner.Capital != this)
+                continue;
             // Terraformer Limit check
             if (b.IsTerraformer && (!Terraformable || TerraformersHere + ConstructionQueue.Count(i => i.isBuilding && i.Building.IsTerraformer) >= TerraformerLimit))
                 continue;

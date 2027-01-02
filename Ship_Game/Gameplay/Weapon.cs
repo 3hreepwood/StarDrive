@@ -64,10 +64,10 @@ namespace Ship_Game.Gameplay
             UpdateActualRange();
         }
 
-        // sets ActualRange from its ship's empire's range bonuses, or to its base range with no ship
+        // sets ActualRange from its ship's empire's range bonuses and its fleet admiral's Long range targeting
         public void UpdateActualRange()
         {
-            ActualRange = Owner?.Loyalty != null ? GetActualRange(Owner.Loyalty) : BaseRange;
+            ActualRange = Owner?.Loyalty != null ? GetActualRange(Owner.Loyalty) + BaseRange * (Owner.OfficerBonus?.Range ?? 0f) : BaseRange;
         }
 
         public void PlayToggleAndFireSfx(Audio.AudioEmitter emitter = null)
@@ -178,7 +178,8 @@ namespace Ship_Game.Gameplay
             // cooldown should start after all salvos have finished, so
             // increase the cooldown by SalvoTimer
             CombinedShots = ShotsOwed();
-            CooldownTimer += NetFireDelay * CombinedShots;
+            // Rapid fire: the fleet admiral's perk shortens the wait for the next shot
+            CooldownTimer += NetFireDelay * CombinedShots / (1f + (Owner.OfficerBonus?.FireRate ?? 0f));
 
             Owner.ChangeOrdnance(-OrdnancePerShot * CombinedShots);
             Owner.PowerCurrent -= PowerPerShot * CombinedShots;
@@ -352,7 +353,8 @@ namespace Ship_Game.Gameplay
             if (IsTurret) adjust    *= 0.5f;
             if (Tag_PD) adjust      *= 0.5f;
             if (TruePD) adjust      *= 0.5f;
-            return adjust * (1f - (Owner?.Loyalty?.data.Traits.TargetingModifier ?? 0));
+            // Target lock: the fleet admiral's perk takes a share off the aiming error
+            return adjust * (1f - (Owner?.Loyalty?.data.Traits.TargetingModifier ?? 0)) * (1f - (Owner?.OfficerBonus?.Accuracy ?? 0f));
         }
 
         // @note This is used for debugging
@@ -764,6 +766,13 @@ namespace Ship_Game.Gameplay
                 projectile.DamageAmount += projectile.DamageAmount * Owner.PackDamageModifier;
 
             ApplyEmpireModifiers(projectile, Owner.Loyalty);
+
+            // the fleet admiral's perks: Focused fire and Last stand (while badly damaged) add damage, Long range targeting range
+            if (Owner.OfficerBonus is { } officer)
+            {
+                projectile.DamageAmount += projectile.DamageAmount * officer.DamageFor(Owner);
+                projectile.Range        += officer.Range * BaseRange;
+            }
         }
 
         void ApplyEmpireModifiers(Projectile projectile, Empire empire)

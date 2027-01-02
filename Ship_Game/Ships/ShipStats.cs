@@ -126,8 +126,19 @@ namespace Ship_Game.Ships
 
             S.SensorRange *= e.data.SensorModifier;
 
+            // the fleet admiral's perks: sensor sweep, countermeasures, heavy ordnance and supply lines
+            if (S.OfficerBonus is { } officer)
+            {
+                S.SensorRange *= 1f + officer.SensorRange;
+                S.ECMValue = (S.ECMValue + officer.Ecm).Clamped(0f, 1f);
+                S.OrdinanceMax *= 1f + officer.OrdnanceCapacity;
+                S.OrdAddedPerSecond *= 1f + officer.OrdnanceResupply;
+            }
+
             // +percent based on level
             S.RepairRate += S.RepairRate * S.Level * GlobalStats.Defaults.BonusRepairPerCrewLevel;
+            // Damage control teams: the fleet admiral's perk
+            S.RepairRate *= 1f + (S.OfficerBonus?.Repair ?? 0f);
 
             S.SetActiveInternalSlotCount(activeInternalSlots);
         }
@@ -235,6 +246,7 @@ namespace Ship_Game.Ships
             if (level > 0)
                 radsPerSec += radsPerSec * level * 0.05f;
 
+            radsPerSec *= 1f + (S.OfficerBonus?.TurnRate ?? 0f); // Evasive maneuvers: the fleet admiral's perk
             radsPerSec *= (1 - S.TractorDamage / Mass).LowerBound(0);
             return Math.Min(radsPerSec, Ship.MaxTurnRadians);
         }
@@ -249,7 +261,8 @@ namespace Ship_Game.Ships
         {
             if (WarpThrust.AlmostZero())
                 return 0;
-            return Math.Max(WarpThrust / mass * e.data.FTLModifier, Ship.LightSpeedConstant);
+            // Rapid response: the fleet admiral's perk
+            return Math.Max(WarpThrust / mass * e.data.FTLModifier * (1f + (S.OfficerBonus?.FtlSpeed ?? 0f)), Ship.LightSpeedConstant);
         }
 
         public static float GetFTLSpeed(IShipDesign s, Empire e)
@@ -263,6 +276,7 @@ namespace Ship_Game.Ships
         {
             float thrustWeightRatio = Thrust / mass;
             float speed = thrustWeightRatio * e.data.SubLightModifier;
+            speed *= 1f + (S.OfficerBonus?.StlSpeed ?? 0f); // Tight formation: the fleet admiral's perk
             speed *= (1 - S.TractorDamage / mass).LowerBound(0);
             return Math.Min(speed, Ship.MaxSubLightSpeed);
         }
@@ -283,6 +297,7 @@ namespace Ship_Game.Ships
             spoolTime *= e.data.SpoolTimeModifier;
             if (spoolTime <= 0f)
                 spoolTime = 3f;
+            spoolTime *= (1f - (S.OfficerBonus?.FtlSpool ?? 0f)).LowerBound(0f); // Quick jump: the fleet admiral's perk
             return spoolTime;
         }
 

@@ -23475,6 +23475,2071 @@ CloudPeakSurfaceToSpace:
  RUS: "Ракеты \"Облачный пик\" с наведением \"земля-космос\".Эти ракеты обладают большой дальностью и способны обеспечить оборонительный контроль над большей частью всей звездной системы."
  UKR: "Керовані ракети MIRV класу земля-космос Cloud Peak мають надзвичайну дальність дії і здатні забезпечити оборонний контроль над більшою частиною цілої зоряної системи."
  PTB: "Mísseis MIRV guiados superfície-espaço Pico das Nuvens têm alcance extremo e são capazes de fornecer controle defensivo sobre a maior parte de um sistema estelar inteiro."
+OfficersRule:
+ Id: 5410
+ ENG: "Admirals"
+ RUS: "Адмиралы"
+ SPA: "Almirantes"
+ UKR: "Адмірали"
+ PTB: "Almirantes"
+OfficersRuleTip:
+ Id: 5411
+ ENG: "Named admirals lead the fleets of every empire from their flagships. Every empire, the AI's as well as yours, starts with one admiral."
+ RUS: "Именные адмиралы командуют флотами всех империй со своих флагманов. Каждая империя, и ИИ, и ваша, начинает с одним адмиралом."
+ SPA: "Almirantes con nombre dirigen las flotas de todos los imperios desde sus buques insignia. Cada imperio, tanto los de la IA como el tuyo, empieza con un almirante."
+ UKR: "Іменні адмірали командують флотами всіх імперій зі своїх флагманів. Кожна імперія, і ШІ, і ваша, починає з одним адміралом."
+ PTB: "Almirantes nomeados lideram as frotas de todos os impérios a partir de suas naus capitânias. Todo império, os da IA e o seu, começa com um almirante."
+AdmiralTakesFleetNotify:
+ Id: 5412
+ ENG: "Admiral {0} (rank {1}) takes command of {2}."
+ RUS: "Адмирал {0} (ранг {1}) принимает командование: {2}."
+ SPA: "El almirante {0} (rango {1}) toma el mando de {2}."
+ UKR: "Адмірал {0} (ранг {1}) бере командування: {2}."
+ PTB: "O almirante {0} (patente {1}) assume o comando de {2}."
+AdmiralMovesNotify:
+ Id: 5413
+ ENG: "Admiral {0} leaves {1} to command the more important {2}."
+ RUS: "Адмирал {0} покидает {1}, чтобы командовать более важным флотом: {2}."
+ SPA: "El almirante {0} deja {1} para mandar la flota más importante {2}."
+ UKR: "Адмірал {0} залишає {1}, щоб командувати важливішим флотом: {2}."
+ PTB: "O almirante {0} deixa {1} para comandar a frota mais importante {2}."
+AdmiralsTradeNotify:
+ Id: 5414
+ ENG: "Admirals {0} and {1} trade places: {0} now commands {2}, {1} commands {3}."
+ RUS: "Адмиралы {0} и {1} меняются местами: {0} теперь командует {2}, {1} командует {3}."
+ SPA: "Los almirantes {0} y {1} intercambian puestos: {0} manda ahora {2} y {1} manda {3}."
+ UKR: "Адмірали {0} і {1} міняються місцями: {0} тепер командує {2}, {1} командує {3}."
+ PTB: "Os almirantes {0} e {1} trocam de lugar: {0} agora comanda {2} e {1} comanda {3}."
+AdmiralBoardsNotify:
+ Id: 5415
+ ENG: "Admiral {0} moves the flag of {1} to {2}."
+ RUS: "Адмирал {0} переносит флаг {1} на {2}."
+ SPA: "El almirante {0} traslada la insignia de {1} a {2}."
+ UKR: "Адмірал {0} переносить прапор {1} на {2}."
+ PTB: "O almirante {0} transfere a insígnia de {1} para {2}."
+AdmiralFlagshipLostNotify:
+ Id: 5416
+ ENG: "{0}: flagship {1} {2}. Admiral {3} is away for {4} turns."
+ RUS: "{0}: флагман {1} {2}. Адмирал {3} выбывает на {4} ход(ов)."
+ SPA: "{0}: buque insignia {1} {2}. El almirante {3} estará ausente {4} turnos."
+ UKR: "{0}: флагман {1} {2}. Адмірал {3} вибуває на {4} ход(ів)."
+ PTB: "{0}: nau capitânia {1} {2}. O almirante {3} fica afastado por {4} turnos."
+FlagshipDestroyed:
+ Id: 5417
+ ENG: "destroyed"
+ RUS: "уничтожен"
+ SPA: "destruido"
+ UKR: "знищено"
+ PTB: "destruída"
+FlagshipCaptured:
+ Id: 5418
+ ENG: "captured"
+ RUS: "захвачен"
+ SPA: "capturado"
+ UKR: "захоплено"
+ PTB: "capturada"
+FlagshipBecameDerelict:
+ Id: 5419
+ ENG: "left a derelict"
+ RUS: "остался обломком"
+ SPA: "quedó a la deriva"
+ UKR: "залишився уламком"
+ PTB: "ficou à deriva"
+AdmiralBackNotify:
+ Id: 5420
+ ENG: "Admiral {0} is back and ready to command a fleet."
+ RUS: "Адмирал {0} вернулся и готов командовать флотом."
+ SPA: "El almirante {0} ha vuelto y está listo para mandar una flota."
+ UKR: "Адмірал {0} повернувся і готовий командувати флотом."
+ PTB: "O almirante {0} voltou e está pronto para comandar uma frota."
+AdmiralPromotedNotify:
+ Id: 5421
+ ENG: "Admiral {0} of {1} reaches rank {2}."
+ RUS: "Адмирал {0} ({1}) получает ранг {2}."
+ SPA: "El almirante {0} de {1} alcanza el rango {2}."
+ UKR: "Адмірал {0} ({1}) отримує ранг {2}."
+ PTB: "O almirante {0} de {1} alcança a patente {2}."
+AdmiralLabel:
+ Id: 5422
+ ENG: "Adm. {0} (rank {1})"
+ RUS: "Адм. {0} (ранг {1})"
+ SPA: "Alm. {0} (rango {1})"
+ UKR: "Адм. {0} (ранг {1})"
+ PTB: "Alm. {0} (patente {1})"
+AdmiralPerkChoiceNotify:
+ Id: 5423
+ ENG: "Admiral {0} can choose a rank {1} perk on the Officers page. One is chosen for them in {2} turns."
+ RUS: "Адмирал {0} может выбрать умение ранга {1} на странице офицеров. Через {2} ход(ов) оно будет выбрано автоматически."
+ SPA: "El almirante {0} puede elegir una habilidad de rango {1} en la página de oficiales. Se elegirá una por él en {2} turnos."
+ UKR: "Адмірал {0} може обрати вміння рангу {1} на сторінці офіцерів. Через {2} ход(ів) його буде обрано автоматично."
+ PTB: "O almirante {0} pode escolher uma habilidade de patente {1} na página de oficiais. Uma será escolhida em {2} turnos."
+AdmiralPerkTakenNotify:
+ Id: 5424
+ ENG: "Admiral {0} takes the perk {1}: {2}"
+ RUS: "Адмирал {0} получает умение «{1}»: {2}"
+ SPA: "El almirante {0} obtiene la habilidad {1}: {2}"
+ UKR: "Адмірал {0} отримує вміння «{1}»: {2}"
+ PTB: "O almirante {0} recebe a habilidade {1}: {2}"
+AdmiralCapturedNotify:
+ Id: 5425
+ ENG: "{0}: flagship {1} was captured. Admiral {2} is a prisoner of the {3}, released in {4} turns."
+ RUS: "{0}: флагман {1} захвачен. Адмирал {2} в плену ({3}), освобождение через {4} ход."
+ SPA: "{0}: la nave insignia {1} fue capturada. El almirante {2} es prisionero de los {3}, liberado en {4} turnos."
+ UKR: "{0}: флагман {1} захоплено. Адмірал {2} у полоні ({3}), звільнення через {4} ход."
+ PTB: "{0}: a nau capitânia {1} foi capturada. O almirante {2} é prisioneiro dos {3}, libertado em {4} turnos."
+AdmiralEscapedNotify:
+ Id: 5426
+ ENG: "Admiral {0} has escaped from the {1} and is back."
+ RUS: "Адмирал {0} бежал из плена ({1}) и вернулся."
+ SPA: "El almirante {0} ha escapado de los {1} y ha vuelto."
+ UKR: "Адмірал {0} утік з полону ({1}) і повернувся."
+ PTB: "O almirante {0} escapou dos {1} e voltou."
+AdmiralReleasedNotify:
+ Id: 5427
+ ENG: "Admiral {0} is free: the {1} who held them are gone."
+ RUS: "Адмирал {0} свободен: державших его ({1}) больше нет."
+ SPA: "El almirante {0} está libre: los {1} que lo retenían ya no existen."
+ UKR: "Адмірал {0} вільний: тих, хто його тримав ({1}), більше немає."
+ PTB: "O almirante {0} está livre: os {1} que o mantinham já não existem."
+OfficerStatusPrisoner:
+ Id: 5428
+ ENG: "Prisoner of the {0}, released in {1} turns"
+ RUS: "В плену ({0}), освобождение через {1} ход."
+ SPA: "Prisionero de los {0}, liberado en {1} turnos"
+ UKR: "У полоні ({0}), звільнення через {1} ход."
+ PTB: "Prisioneiro dos {0}, libertado em {1} turnos"
+FleetMakeFlagship:
+ Id: 5429
+ ENG: "Make flagship"
+ RUS: "Сделать флагманом"
+ SPA: "Hacer nave insignia"
+ UKR: "Зробити флагманом"
+ PTB: "Tornar capitânia"
+FleetFlagshipAutomaticButton:
+ Id: 5525
+ ENG: "Back to automatic"
+ RUS: "Снова автоматически"
+ SPA: "Volver a automático"
+ UKR: "Знову автоматично"
+ PTB: "Voltar ao automático"
+FleetFlagshipAutomatic:
+ Id: 5528
+ ENG: "Flagship: {0} (automatic)"
+ RUS: "Флагман: {0} (автоматически)"
+ SPA: "Nave insignia: {0} (automática)"
+ UKR: "Флагман: {0} (автоматично)"
+ PTB: "Capitânia: {0} (automática)"
+FleetFlagshipChosen:
+ Id: 5559
+ ENG: "Flagship: {0} (chosen)"
+ RUS: "Флагман: {0} (выбран вами)"
+ SPA: "Nave insignia: {0} (elegida)"
+ UKR: "Флагман: {0} (обраний вами)"
+ PTB: "Capitânia: {0} (escolhida)"
+FleetMakeFlagshipTip:
+ Id: 5560
+ ENG: "This warship stays the fleet's flagship, with the admiral aboard once out of combat, even when a larger warship joins. Lost, captured or out of the fleet, the flagship is picked automatically again."
+ RUS: "Этот боевой корабль остаётся флагманом флота (адмирал переходит на борт вне боя), даже если в флот вступит более крупный. Если он потерян, захвачен или покинул флот, флагман снова выбирается автоматически."
+ SPA: "Esta nave de guerra sigue siendo la insignia de la flota, con el almirante a bordo fuera de combate, aunque se una una mayor. Perdida, capturada o fuera de la flota, la insignia vuelve a elegirse automáticamente."
+ UKR: "Цей бойовий корабель лишається флагманом флоту (адмірал переходить на борт поза боєм), навіть якщо до флоту приєднається більший. Якщо його втрачено, захоплено або він покинув флот, флагман знову обирається автоматично."
+ PTB: "Esta nave de guerra continua capitânia da frota, com o almirante a bordo fora de combate, mesmo quando uma maior se junta. Perdida, capturada ou fora da frota, a capitânia volta a ser escolhida automaticamente."
+FleetOfficersTabAdmirals:
+ Id: 5562
+ ENG: "Admirals"
+ RUS: "Адмиралы"
+ SPA: "Almirantes"
+ UKR: "Адмірали"
+ PTB: "Almirantes"
+FleetAdmiralLine:
+ Id: 5563
+ ENG: "Admiral: {0}"
+ RUS: "Адмирал: {0}"
+ SPA: "Almirante: {0}"
+ UKR: "Адмірал: {0}"
+ PTB: "Almirante: {0}"
+FleetCadetsLine:
+ Id: 5564
+ ENG: "Cadets: {0} of {1} flanks"
+ RUS: "Кадеты: {0} из {1} флангов"
+ SPA: "Cadetes: {0} de {1} flancos"
+ UKR: "Кадети: {0} з {1} флангів"
+ PTB: "Cadetes: {0} de {1} flancos"
+FleetFlankLine:
+ Id: 5565
+ ENG: "Flank: {0}"
+ RUS: "Фланг: {0}"
+ SPA: "Flanco: {0}"
+ UKR: "Фланг: {0}"
+ PTB: "Flanco: {0}"
+FleetCadetLine:
+ Id: 5566
+ ENG: "Cadet: {0} ({1})"
+ RUS: "Кадет: {0} ({1})"
+ SPA: "Cadete: {0} ({1})"
+ UKR: "Кадет: {0} ({1})"
+ PTB: "Cadete: {0} ({1})"
+FleetDropNoWarship:
+ Id: 5567
+ ENG: "This fleet has no warship for an admiral to lead"
+ RUS: "В этом флоте нет боевого корабля, которым мог бы командовать адмирал"
+ SPA: "Esta flota no tiene una nave de guerra que un almirante pueda mandar"
+ UKR: "У цьому флоті немає бойового корабля, яким міг би командувати адмірал"
+ PTB: "Esta frota não tem nave de guerra para um almirante comandar"
+FleetDropOnAShip:
+ Id: 5568
+ ENG: "Drop on a ship of the fleet, not on an empty or planned slot"
+ RUS: "Перетащите на корабль флота, а не на пустое или запланированное место"
+ SPA: "Suelta sobre una nave de la flota, no en un hueco vacío o previsto"
+ UKR: "Перетягніть на корабель флоту, а не на порожнє чи заплановане місце"
+ PTB: "Solte sobre uma nave da frota, não num espaço vazio ou planejado"
+FleetDropAway:
+ Id: 5569
+ ENG: "Away or a prisoner: cannot be moved now"
+ RUS: "Отсутствует или в плену: сейчас нельзя переместить"
+ SPA: "Ausente o prisionero: no se puede mover ahora"
+ UKR: "Відсутній або в полоні: зараз не можна перемістити"
+ PTB: "Ausente ou prisioneiro: não pode ser movido agora"
+FleetOfficersToggleTip:
+ Id: 5570
+ ENG: "Show the officers here: drag an admiral onto the fleet, or a cadet onto a ship of a flank; drag them back to the list to send them to the pool."
+ RUS: "Показать офицеров здесь: перетащите адмирала на флот или кадета на корабль фланга; перетащите обратно в список, чтобы отправить в резерв."
+ SPA: "Muestra aquí a los oficiales: arrastra un almirante a la flota, o un cadete a una nave de un flanco; arrástralos de vuelta a la lista para enviarlos a la reserva."
+ UKR: "Показати офіцерів тут: перетягніть адмірала на флот або кадета на корабель флангу; перетягніть назад до списку, щоб відправити в резерв."
+ PTB: "Mostra aqui os oficiais: arraste um almirante para a frota, ou um cadete para uma nave de um flanco; arraste-os de volta à lista para enviá-los à reserva."
+OfficerPerksReach:
+ Id: 5600
+ ENG: "Perks reach the flagship's flank and each flank with a cadet. Movement perks reach the whole fleet."
+ RUS: "Умения действуют на фланг флагмана и на каждый фланг с кадетом. Умения движения — на весь флот."
+ SPA: "Las habilidades llegan al flanco de la nave insignia y a cada flanco con un cadete. Las de movimiento, a toda la flota."
+ UKR: "Вміння діють на фланг флагмана й на кожен фланг із кадетом. Вміння руху — на весь флот."
+ PTB: "As habilidades alcançam o flanco da capitânia e cada flanco com um cadete. As de movimento, a frota inteira."
+OfficerBonusCombatRepair:
+ Id: 5601
+ ENG: "combat repair"
+ RUS: "ремонт в бою"
+ SPA: "reparación en combate"
+ UKR: "ремонт у бою"
+ PTB: "reparo em combate"
+OfficerPerkPopupTitle:
+ Id: 5602
+ ENG: "Rank Up"
+ RUS: "Новый ранг"
+ SPA: "Ascenso"
+ UKR: "Новий ранг"
+ PTB: "Promoção"
+OfficerPerkConfirm:
+ Id: 5603
+ ENG: "Confirm"
+ RUS: "Подтвердить"
+ SPA: "Confirmar"
+ UKR: "Підтвердити"
+ PTB: "Confirmar"
+OfficerPerkLater:
+ Id: 5604
+ ENG: "Later"
+ RUS: "Позже"
+ SPA: "Más tarde"
+ UKR: "Пізніше"
+ PTB: "Mais tarde"
+OfficerAutoPicksIn:
+ Id: 5605
+ ENG: "Auto-picks in {0} turns"
+ RUS: "Автовыбор через {0} ход(ов)"
+ SPA: "Se elige sola en {0} turnos"
+ UKR: "Автовибір через {0} ход(ів)"
+ PTB: "Escolha automática em {0} turnos"
+OfficerPopupChoose:
+ Id: 5606
+ ENG: "Choose a rank {0} perk"
+ RUS: "Выберите умение ранга {0}"
+ SPA: "Elige una habilidad de rango {0}"
+ UKR: "Оберіть вміння рангу {0}"
+ PTB: "Escolha uma habilidade de patente {0}"
+OfficerPopupChooseTwo:
+ Id: 5607
+ ENG: "Choose {1} rank {0} perks"
+ RUS: "Выберите {1} умения ранга {0}"
+ SPA: "Elige {1} habilidades de rango {0}"
+ UKR: "Оберіть {1} вміння рангу {0}"
+ PTB: "Escolha {1} habilidades de patente {0}"
+OfficerPerkFavored:
+ Id: 5608
+ ENG: "Favored by a {0} temperament"
+ RUS: "Предпочитается характером «{0}»"
+ SPA: "Preferida por un temperamento {0}"
+ UKR: "Бажане для вдачі «{0}»"
+ PTB: "Preferida por um temperamento {0}"
+OfficerDescBold:
+ Id: 5609
+ ENG: "A bold commander"
+ RUS: "Смелый командир"
+ SPA: "Un comandante audaz"
+ UKR: "Сміливий командир"
+ PTB: "Um comandante ousado"
+OfficerDescCautious:
+ Id: 5610
+ ENG: "A cautious commander"
+ RUS: "Осторожный командир"
+ SPA: "Un comandante prudente"
+ UKR: "Обережний командир"
+ PTB: "Um comandante cauteloso"
+OfficerDescMethodical:
+ Id: 5611
+ ENG: "A methodical commander"
+ RUS: "Методичный командир"
+ SPA: "Un comandante metódico"
+ UKR: "Методичний командир"
+ PTB: "Um comandante metódico"
+OfficerDescCommander:
+ Id: 5612
+ ENG: "A commander"
+ RUS: "Командир"
+ SPA: "Un comandante"
+ UKR: "Командир"
+ PTB: "Um comandante"
+OfficerDescNoPerk:
+ Id: 5613
+ ENG: "{0} who has not chosen a perk yet."
+ RUS: "{0}, ещё не выбравший ни одного умения."
+ SPA: "{0} que aún no ha elegido ninguna habilidad."
+ UKR: "{0}, який ще не обрав жодного вміння."
+ PTB: "{0} que ainda não escolheu nenhuma habilidade."
+OfficerDescFavorsOne:
+ Id: 5614
+ ENG: "{0} who favors {1} perks, such as {2}."
+ RUS: "{0}, предпочитающий умения ветви «{1}», например «{2}»."
+ SPA: "{0} que prefiere las habilidades de {1}, como {2}."
+ UKR: "{0}, що віддає перевагу вмінням гілки «{1}», як-от «{2}»."
+ PTB: "{0} que prefere as habilidades de {1}, como {2}."
+OfficerDescFavorsTwo:
+ Id: 5615
+ ENG: "{0} who favors {1} perks, such as {2} and {3}."
+ RUS: "{0}, предпочитающий умения ветви «{1}», например «{2}» и «{3}»."
+ SPA: "{0} que prefiere las habilidades de {1}, como {2} y {3}."
+ UKR: "{0}, що віддає перевагу вмінням гілки «{1}», як-от «{2}» і «{3}»."
+ PTB: "{0} que prefere as habilidades de {1}, como {2} e {3}."
+OfficerDescNoRecord:
+ Id: 5616
+ ENG: "Fleets led: {0}; no battles fought yet."
+ RUS: "Флотов под командованием: {0}; сражений пока не было."
+ SPA: "Flotas dirigidas: {0}; aún no ha librado batallas."
+ UKR: "Флотів під командуванням: {0}; битв ще не було."
+ PTB: "Frotas comandadas: {0}; ainda não travou batalhas."
+OfficerDescRecord:
+ Id: 5617
+ ENG: "Fleets led: {0}, battles: {1}, enemy ships destroyed: {2}, flagships lost: {3}, times captured: {4}."
+ RUS: "Флотов под командованием: {0}, сражений: {1}, уничтожено вражеских кораблей: {2}, потеряно флагманов: {3}, раз в плену: {4}."
+ SPA: "Flotas dirigidas: {0}, batallas: {1}, naves enemigas destruidas: {2}, naves insignia perdidas: {3}, veces capturado: {4}."
+ UKR: "Флотів під командуванням: {0}, битв: {1}, знищено ворожих кораблів: {2}, втрачено флагманів: {3}, разів у полоні: {4}."
+ PTB: "Frotas comandadas: {0}, batalhas: {1}, naves inimigas destruídas: {2}, capitânias perdidas: {3}, vezes capturado: {4}."
+CadetDescBold:
+ Id: 5618
+ ENG: "A bold cadet, eager to see action."
+ RUS: "Смелый кадет, рвущийся в бой."
+ SPA: "Un cadete audaz, ansioso por entrar en combate."
+ UKR: "Сміливий кадет, що рветься в бій."
+ PTB: "Um cadete ousado, ansioso por entrar em combate."
+CadetDescCautious:
+ Id: 5619
+ ENG: "A cautious cadet who weighs every move."
+ RUS: "Осторожный кадет, взвешивающий каждый шаг."
+ SPA: "Un cadete prudente que sopesa cada movimiento."
+ UKR: "Обережний кадет, що зважує кожен крок."
+ PTB: "Um cadete cauteloso que pondera cada movimento."
+CadetDescMethodical:
+ Id: 5620
+ ENG: "A methodical cadet who follows the drills to the letter."
+ RUS: "Методичный кадет, точно следующий уставу."
+ SPA: "Un cadete metódico que sigue la instrucción al pie de la letra."
+ UKR: "Методичний кадет, що точно дотримується статуту."
+ PTB: "Um cadete metódico que segue o treino à risca."
+CadetDescPlain:
+ Id: 5621
+ ENG: "A cadet in training."
+ RUS: "Кадет на обучении."
+ SPA: "Un cadete en formación."
+ UKR: "Кадет на навчанні."
+ PTB: "Um cadete em formação."
+OfficerTraitsTitle:
+ Id: 5622
+ ENG: "Traits"
+ RUS: "Черты"
+ SPA: "Rasgos"
+ UKR: "Риси"
+ PTB: "Traços"
+CadetTraitsInactive:
+ Id: 5623
+ ENG: "Traits (active once promoted)"
+ RUS: "Черты (действуют после повышения)"
+ SPA: "Rasgos (activos al ascender)"
+ UKR: "Риси (діють після підвищення)"
+ PTB: "Traços (ativos após a promoção)"
+OfficerTraitLine:
+ Id: 5624
+ ENG: "{0} ({1}% strength), learned from Adm. {2}"
+ RUS: "{0} ({1}% силы), перенято у адм. {2}"
+ SPA: "{0} ({1}% de fuerza), aprendido del alm. {2}"
+ UKR: "{0} ({1}% сили), перейнято в адм. {2}"
+ PTB: "{0} ({1}% de força), aprendido com o alm. {2}"
+OfficerTraitLineAs:
+ Id: 5625
+ ENG: "{0}: +{1}% {2}, learned from Adm. {3}"
+ RUS: "{0}: +{1}% ({2}), перенято у адм. {3}"
+ SPA: "{0}: +{1}% de {2}, aprendido del alm. {3}"
+ UKR: "{0}: +{1}% ({2}), перейнято в адм. {3}"
+ PTB: "{0}: +{1}% de {2}, aprendido com o alm. {3}"
+OfficerDescTrainedUnder:
+ Id: 5626
+ ENG: "Trained under Adm. {0}."
+ RUS: "Обучался у адм. {0}."
+ SPA: "Formado bajo el alm. {0}."
+ UKR: "Навчався в адм. {0}."
+ PTB: "Formado sob o alm. {0}."
+CadetLearnedTraitNotify:
+ Id: 5627
+ ENG: "Cadet {0} learned {1} from Admiral {2} as a trait; it works once {0} is promoted."
+ RUS: "Кадет {0} перенял умение «{1}» у адмирала {2}; оно заработает после повышения."
+ SPA: "El cadete {0} aprendió {1} del almirante {2} como rasgo; funcionará cuando ascienda."
+ UKR: "Кадет {0} перейняв уміння «{1}» в адмірала {2}; воно запрацює після підвищення."
+ PTB: "O cadete {0} aprendeu {1} com o almirante {2} como traço; funcionará após a promoção."
+CadetsLearnedTraitNotify:
+ Id: 5628
+ ENG: "Cadets {0} learned {1} from Admiral {2} as a trait; it works once they are promoted."
+ RUS: "Кадеты {0} переняли умение «{1}» у адмирала {2}; оно заработает после повышения."
+ SPA: "Los cadetes {0} aprendieron {1} del almirante {2} como rasgo; funcionará cuando asciendan."
+ UKR: "Кадети {0} перейняли вміння «{1}» в адмірала {2}; воно запрацює після підвищення."
+ PTB: "Os cadetes {0} aprenderam {1} com o almirante {2} como traço; funcionará após a promoção."
+NicknameLion:
+ Id: 5629
+ ENG: "the Lion of {0}"
+ RUS: "Лев {0}"
+ SPA: "el León de {0}"
+ UKR: "Лев {0}"
+ PTB: "o Leão de {0}"
+NicknameHammer:
+ Id: 5630
+ ENG: "the Hammer of {0}"
+ RUS: "Молот {0}"
+ SPA: "el Martillo de {0}"
+ UKR: "Молот {0}"
+ PTB: "o Martelo de {0}"
+NicknameBlade:
+ Id: 5631
+ ENG: "the Blade of {0}"
+ RUS: "Клинок {0}"
+ SPA: "la Espada de {0}"
+ UKR: "Клинок {0}"
+ PTB: "a Lâmina de {0}"
+NicknameShield:
+ Id: 5632
+ ENG: "the Shield of {0}"
+ RUS: "Щит {0}"
+ SPA: "el Escudo de {0}"
+ UKR: "Щит {0}"
+ PTB: "o Escudo de {0}"
+NicknameWall:
+ Id: 5633
+ ENG: "the Wall of {0}"
+ RUS: "Стена {0}"
+ SPA: "el Muro de {0}"
+ UKR: "Стіна {0}"
+ PTB: "a Muralha de {0}"
+NicknameBulwark:
+ Id: 5634
+ ENG: "the Bulwark of {0}"
+ RUS: "Оплот {0}"
+ SPA: "el Baluarte de {0}"
+ UKR: "Оплот {0}"
+ PTB: "o Baluarte de {0}"
+NicknameGhost:
+ Id: 5635
+ ENG: "the Ghost of {0}"
+ RUS: "Призрак {0}"
+ SPA: "el Fantasma de {0}"
+ UKR: "Привид {0}"
+ PTB: "o Fantasma de {0}"
+AdmiralNicknameNotify:
+ Id: 5636
+ ENG: "After the battle, the crews of {2} call Admiral {0} {1}."
+ RUS: "После битвы экипажи {2} называют адмирала {0} «{1}»."
+ SPA: "Tras la batalla, las tripulaciones de {2} llaman al almirante {0} {1}."
+ UKR: "Після битви екіпажі {2} називають адмірала {0} «{1}»."
+ PTB: "Após a batalha, as tripulações de {2} chamam o almirante {0} de {1}."
+PromotionPopupTitle:
+ Id: 5637
+ ENG: "Promotion"
+ RUS: "Повышение"
+ SPA: "Ascenso"
+ UKR: "Підвищення"
+ PTB: "Promoção"
+PromotionPopupLine:
+ Id: 5638
+ ENG: "{0} {1} is promoted to {2}"
+ RUS: "{0} {1} повышен до звания «{2}»"
+ SPA: "{0} {1} asciende a {2}"
+ UKR: "{0} {1} отримує звання «{2}»"
+ PTB: "{0} {1} é promovido a {2}"
+PromotionPopupTemperament:
+ Id: 5639
+ ENG: "Temperament: {0}"
+ RUS: "Характер: {0}"
+ SPA: "Temperamento: {0}"
+ UKR: "Вдача: {0}"
+ PTB: "Temperamento: {0}"
+PromotionPopupView:
+ Id: 5640
+ ENG: "View in Officers screen"
+ RUS: "Открыть на экране офицеров"
+ SPA: "Ver en la pantalla de oficiales"
+ UKR: "Відкрити на екрані офіцерів"
+ PTB: "Ver na tela de oficiais"
+EnemyAdmiralUnknown:
+ Id: 5641
+ ENG: "unknown"
+ RUS: "неизвестен"
+ SPA: "desconocido"
+ UKR: "невідомий"
+ PTB: "desconhecido"
+EnemyAdmiralPerks:
+ Id: 5642
+ ENG: "perks: {0}"
+ RUS: "умения: {0}"
+ SPA: "habilidades: {0}"
+ UKR: "вміння: {0}"
+ PTB: "habilidades: {0}"
+EnemyAdmiralNemesis:
+ Id: 5643
+ ENG: "nemesis of your Adm. {0}"
+ RUS: "заклятый враг вашего адм. {0}"
+ SPA: "némesis de tu alm. {0}"
+ UKR: "заклятий ворог вашого адм. {0}"
+ PTB: "nêmesis do seu alm. {0}"
+NemesisMetNotify:
+ Id: 5644
+ ENG: "Admiral {0} and the fleet {2} meet their nemesis, Admiral {1}, again."
+ RUS: "Адмирал {0} и флот {2} снова встречают своего заклятого врага, адмирала {1}."
+ SPA: "El almirante {0} y la flota {2} vuelven a encontrarse con su némesis, el almirante {1}."
+ UKR: "Адмірал {0} і флот {2} знову зустрічають свого заклятого ворога, адмірала {1}."
+ PTB: "O almirante {0} e a frota {2} reencontram seu nêmesis, o almirante {1}."
+TradePrisoners:
+ Id: 5645
+ ENG: "Prisoners"
+ RUS: "Пленные"
+ SPA: "Prisioneros"
+ UKR: "Полонені"
+ PTB: "Prisioneiros"
+TradePrisonerLine:
+ Id: 5646
+ ENG: "{0} - {1} turns left"
+ RUS: "{0} — осталось ходов: {1}"
+ SPA: "{0} - quedan {1} turnos"
+ UKR: "{0} — залишилось ходів: {1}"
+ PTB: "{0} - faltam {1} turnos"
+OfferWeReturnPrisoners:
+ Id: 5647
+ ENG: "We will return these admirals of yours: "
+ RUS: "Мы вернём вам этих адмиралов: "
+ SPA: "Le devolveremos a estos almirantes suyos: "
+ UKR: "Ми повернемо вам цих адміралів: "
+ PTB: "Devolveremos estes almirantes seus: "
+OfferYouReturnPrisoners:
+ Id: 5648
+ ENG: "You would return these admirals of ours: "
+ RUS: "Вы вернёте нам этих адмиралов: "
+ SPA: "Usted nos devolvería a estos almirantes nuestros: "
+ UKR: "Ви повернете нам цих адміралів: "
+ PTB: "Vocês nos devolveriam estes almirantes nossos: "
+PrisonerReturnedNotify:
+ Id: 5649
+ ENG: "Admiral {0} is back home, returned by the {1}."
+ RUS: "Адмирал {0} снова дома: {1} вернули пленного."
+ SPA: "El almirante {0} está de vuelta en casa, devuelto por los {1}."
+ UKR: "Адмірал {0} знову вдома: {1} повернули полоненого."
+ PTB: "O almirante {0} está de volta, devolvido pelos {1}."
+PrisonerHandedBackNotify:
+ Id: 5650
+ ENG: "We have returned Admiral {0} to the {1}."
+ RUS: "Мы вернули адмирала {0}: {1} получили его обратно."
+ SPA: "Hemos devuelto al almirante {0} a los {1}."
+ UKR: "Ми повернули адмірала {0}: {1} отримали його назад."
+ PTB: "Devolvemos o almirante {0} aos {1}."
+AdmiralJoinedNotify:
+ Id: 5651
+ ENG: "Adm. {0} has joined your service."
+ RUS: "Адм. {0} поступил к вам на службу."
+ SPA: "El Alm. {0} se ha unido a su servicio."
+ UKR: "Адм. {0} вступив до вашої служби."
+ PTB: "O Alm. {0} juntou-se ao seu serviço."
+CadetJoinedNotify:
+ Id: 5652
+ ENG: "Cadet {0} has joined your service."
+ RUS: "Кадет {0} поступил к вам на службу."
+ SPA: "El cadete {0} se ha unido a su servicio."
+ UKR: "Кадет {0} вступив до вашої служби."
+ PTB: "O cadete {0} juntou-se ao seu serviço."
+RecTookFleet:
+ Id: 5653
+ ENG: "Took command of {0}."
+ RUS: "Принял командование: {0}."
+ SPA: "Tomó el mando de {0}."
+ UKR: "Прийняв командування: {0}."
+ PTB: "Assumiu o comando de {0}."
+RecReplacedBy:
+ Id: 5654
+ ENG: "Replaced in command of {0} by {1}."
+ RUS: "Сменён на посту командира {0}: его место занял {1}."
+ SPA: "Relevado del mando de {0} por {1}."
+ UKR: "Змінений на посту командира {0}: його місце зайняв {1}."
+ PTB: "Substituído no comando de {0} por {1}."
+RecLeftFleet:
+ Id: 5655
+ ENG: "Left {0}: {1}."
+ RUS: "Покинул {0}: {1}."
+ SPA: "Dejó {0}: {1}."
+ UKR: "Покинув {0}: {1}."
+ PTB: "Deixou {0}: {1}."
+ReasonFleetSplit:
+ Id: 5656
+ ENG: "the fleet was split"
+ RUS: "флот разделён"
+ SPA: "la flota se dividió"
+ UKR: "флот розділено"
+ PTB: "a frota foi dividida"
+ReasonFleetMerged:
+ Id: 5657
+ ENG: "the fleet merged with another"
+ RUS: "флот объединён с другим"
+ SPA: "la flota se unió a otra"
+ UKR: "флот об'єднано з іншим"
+ PTB: "a frota se uniu a outra"
+ReasonFleetDisbanded:
+ Id: 5658
+ ENG: "the fleet was disbanded"
+ RUS: "флот расформирован"
+ SPA: "la flota fue disuelta"
+ UKR: "флот розформовано"
+ PTB: "a frota foi dissolvida"
+ReasonFleetReplaced:
+ Id: 5659
+ ENG: "the fleet was replaced"
+ RUS: "флот заменён"
+ SPA: "la flota fue reemplazada"
+ UKR: "флот замінено"
+ PTB: "a frota foi substituída"
+ReasonEmpireJoined:
+ Id: 5660
+ ENG: "its empire joined another"
+ RUS: "его империя присоединилась к другой"
+ SPA: "su imperio se unió a otro"
+ UKR: "його імперія приєдналася до іншої"
+ PTB: "seu império se uniu a outro"
+ReasonReleased:
+ Id: 5661
+ ENG: "released"
+ RUS: "освобождён от командования"
+ SPA: "relevado"
+ UKR: "звільнений від командування"
+ PTB: "dispensado"
+ReasonNoWarship:
+ Id: 5662
+ ENG: "no warship left"
+ RUS: "не осталось боевых кораблей"
+ SPA: "no quedan naves de guerra"
+ UKR: "не лишилося бойових кораблів"
+ PTB: "não restam naves de guerra"
+RecFlagshipLost:
+ Id: 5663
+ ENG: "{0}: flagship {1} {2}. Away for {3} turns."
+ RUS: "{0}: флагман {1} — {2}. Отсутствует {3} ходов."
+ SPA: "{0}: nave insignia {1} {2}. Ausente {3} turnos."
+ UKR: "{0}: флагман {1} — {2}. Відсутній {3} ходів."
+ PTB: "{0}: nau capitânia {1} {2}. Ausente por {3} turnos."
+RecCaptured:
+ Id: 5664
+ ENG: "{0}: flagship {1} captured. Prisoner of the {2} for {3} turns."
+ RUS: "{0}: флагман {1} захвачен. В плену у {2} на {3} ходов."
+ SPA: "{0}: nave insignia {1} capturada. Prisionero de los {2} durante {3} turnos."
+ UKR: "{0}: флагман {1} захоплено. У полоні в {2} на {3} ходів."
+ PTB: "{0}: nau capitânia {1} capturada. Prisioneiro dos {2} por {3} turnos."
+RecEscaped:
+ Id: 5665
+ ENG: "Escaped from the {0}."
+ RUS: "Бежал из плена у {0}."
+ SPA: "Escapó de los {0}."
+ UKR: "Утік із полону в {0}."
+ PTB: "Fugiu dos {0}."
+RecFreed:
+ Id: 5666
+ ENG: "Freed: the {0} are gone."
+ RUS: "Освобождён: {0} больше нет."
+ SPA: "Liberado: los {0} ya no existen."
+ UKR: "Звільнений: {0} більше немає."
+ PTB: "Libertado: os {0} já não existem."
+RecBoarded:
+ Id: 5667
+ ENG: "Moved the flag of {0} to {1}."
+ RUS: "Перенёс флаг {0} на {1}."
+ SPA: "Trasladó la insignia de {0} a {1}."
+ UKR: "Переніс прапор {0} на {1}."
+ PTB: "Transferiu a insígnia de {0} para {1}."
+RecAssignedByYou:
+ Id: 5668
+ ENG: "Assigned to {0} by you."
+ RUS: "Назначен вами в {0}."
+ SPA: "Asignado a {0} por usted."
+ UKR: "Призначений вами до {0}."
+ PTB: "Designado para {0} por você."
+RecLockedByYou:
+ Id: 5669
+ ENG: "Locked to {0} by you."
+ RUS: "Закреплён вами за {0}."
+ SPA: "Fijado a {0} por usted."
+ UKR: "Закріплений вами за {0}."
+ PTB: "Fixado em {0} por você."
+RecUnlockedByYou:
+ Id: 5670
+ ENG: "Unlocked from {0} by you."
+ RUS: "Откреплён вами от {0}."
+ SPA: "Liberado de {0} por usted."
+ UKR: "Відкріплений вами від {0}."
+ PTB: "Liberado de {0} por você."
+RecHeldByYou:
+ Id: 5671
+ ENG: "Sent to the pool by you."
+ RUS: "Отправлен вами в резерв."
+ SPA: "Enviado a la reserva por usted."
+ UKR: "Відправлений вами до резерву."
+ PTB: "Enviado à reserva por você."
+RecBackOnDuty:
+ Id: 5672
+ ENG: "Back on duty."
+ RUS: "Вернулся к службе."
+ SPA: "De vuelta al servicio."
+ UKR: "Повернувся до служби."
+ PTB: "De volta ao serviço."
+RecPerkChoice:
+ Id: 5673
+ ENG: "Can choose a rank {0} perk."
+ RUS: "Может выбрать навык ранга {0}."
+ SPA: "Puede elegir una habilidad de rango {0}."
+ UKR: "Може обрати навичку рангу {0}."
+ PTB: "Pode escolher uma habilidade de patente {0}."
+RecPerkChoiceTwo:
+ Id: 5674
+ ENG: "Can choose two rank {0} perks."
+ RUS: "Может выбрать два навыка ранга {0}."
+ SPA: "Puede elegir dos habilidades de rango {0}."
+ UKR: "Може обрати дві навички рангу {0}."
+ PTB: "Pode escolher duas habilidades de patente {0}."
+RecPerkTaken:
+ Id: 5675
+ ENG: "Took the perk {0}."
+ RUS: "Получил навык «{0}»."
+ SPA: "Obtuvo la habilidad {0}."
+ UKR: "Отримав навичку «{0}»."
+ PTB: "Adquiriu a habilidade {0}."
+RecPerkPicked:
+ Id: 5676
+ ENG: "The perk {0} was picked for them."
+ RUS: "Навык «{0}» выбран автоматически."
+ SPA: "La habilidad {0} se eligió automáticamente."
+ UKR: "Навичку «{0}» обрано автоматично."
+ PTB: "A habilidade {0} foi escolhida automaticamente."
+RecPromoted:
+ Id: 5677
+ ENG: "Promoted to {0}."
+ RUS: "Повышен до звания: {0}."
+ SPA: "Ascendido a {0}."
+ UKR: "Підвищений до звання: {0}."
+ PTB: "Promovido a {0}."
+RecSteppedDown:
+ Id: 5678
+ ENG: "Stepped down to {0}: the rank above was full."
+ RUS: "Понижен до звания {0}: высшее звание занято."
+ SPA: "Bajó a {0}: el rango superior estaba completo."
+ UKR: "Понижений до звання {0}: вище звання зайняте."
+ PTB: "Rebaixado a {0}: a patente acima estava completa."
+RecBack:
+ Id: 5679
+ ENG: "Back and ready to command."
+ RUS: "Вернулся и готов командовать."
+ SPA: "De vuelta y listo para el mando."
+ UKR: "Повернувся і готовий командувати."
+ PTB: "De volta e pronto para comandar."
+RecMoved:
+ Id: 5680
+ ENG: "Left {0} for the more important {1}."
+ RUS: "Покинул {0} ради более важного флота {1}."
+ SPA: "Dejó {0} por la flota más importante {1}."
+ UKR: "Покинув {0} заради важливішого флоту {1}."
+ PTB: "Deixou {0} pela frota mais importante {1}."
+RecTradedPlaces:
+ Id: 5681
+ ENG: "Traded places with {0} and took {1}."
+ RUS: "Поменялся местами с {0} и принял {1}."
+ SPA: "Intercambió puestos con {0} y tomó {1}."
+ UKR: "Помінявся місцями з {0} і прийняв {1}."
+ PTB: "Trocou de lugar com {0} e assumiu {1}."
+RecNemesisMade:
+ Id: 5682
+ ENG: "Adm. {0} of the {1} took the flagship {2}: a nemesis."
+ RUS: "Адм. {0} ({1}) захватил флагман {2}: заклятый враг."
+ SPA: "El Alm. {0} de los {1} tomó la nave insignia {2}: una némesis."
+ UKR: "Адм. {0} ({1}) захопив флагман {2}: заклятий ворог."
+ PTB: "O Alm. {0} dos {1} tomou a nau capitânia {2}: um nêmesis."
+RecNemesisMet:
+ Id: 5683
+ ENG: "Met the nemesis Adm. {0} again."
+ RUS: "Снова встретил заклятого врага, адм. {0}."
+ SPA: "Volvió a encontrarse con su némesis, el Alm. {0}."
+ UKR: "Знову зустрів заклятого ворога, адм. {0}."
+ PTB: "Reencontrou o nêmesis, o Alm. {0}."
+RecNickname:
+ Id: 5684
+ ENG: "Earned the nickname {0}."
+ RUS: "Заслужил прозвище {0}."
+ SPA: "Se ganó el apodo {0}."
+ UKR: "Заслужив прізвисько {0}."
+ PTB: "Ganhou o apelido {0}."
+RecReturnedHome:
+ Id: 5685
+ ENG: "Back home from the {0}: {1}."
+ RUS: "Вернулся домой из плена у {0}: {1}."
+ SPA: "De vuelta en casa desde los {0}: {1}."
+ UKR: "Повернувся додому з полону в {0}: {1}."
+ PTB: "De volta para casa, vindo dos {0}: {1}."
+ReasonTrade:
+ Id: 5686
+ ENG: "returned in a trade"
+ RUS: "возвращён по договору"
+ SPA: "devuelto en un intercambio"
+ UKR: "повернений за угодою"
+ PTB: "devolvido em uma troca"
+ReasonPeace:
+ Id: 5687
+ ENG: "peace was signed"
+ RUS: "заключён мир"
+ SPA: "se firmó la paz"
+ UKR: "укладено мир"
+ PTB: "a paz foi assinada"
+ReasonEmpiresJoined:
+ Id: 5688
+ ENG: "the two empires joined"
+ RUS: "две империи объединились"
+ SPA: "los dos imperios se unieron"
+ UKR: "дві імперії об'єдналися"
+ PTB: "os dois impérios se uniram"
+RecJoinedFrom:
+ Id: 5689
+ ENG: "Joined from {0}."
+ RUS: "Поступил на службу: {0}."
+ SPA: "Se unió desde {0}."
+ UKR: "Вступив до служби: {0}."
+ PTB: "Juntou-se a partir de {0}."
+RecPromotedFromCadet:
+ Id: 5690
+ ENG: "Promoted from cadet to admiral."
+ RUS: "Произведён из кадетов в адмиралы."
+ SPA: "Ascendido de cadete a almirante."
+ UKR: "Підвищений з кадетів до адміралів."
+ PTB: "Promovido de cadete a almirante."
+RecCadetTrained:
+ Id: 5691
+ ENG: "Trained at {0}."
+ RUS: "Обучен на планете {0}."
+ SPA: "Entrenado en {0}."
+ UKR: "Навчений на планеті {0}."
+ PTB: "Treinado em {0}."
+RecCadetRank:
+ Id: 5692
+ ENG: "Became {0}."
+ RUS: "Получил звание: {0}."
+ SPA: "Pasó a ser {0}."
+ UKR: "Отримав звання: {0}."
+ PTB: "Tornou-se {0}."
+RecCadetAssigned:
+ Id: 5693
+ ENG: "Joined the {0} flank of {1}, aboard {2}."
+ RUS: "Назначен на фланг «{0}» флота {1}, на борт {2}."
+ SPA: "Se unió al flanco {0} de {1}, a bordo de {2}."
+ UKR: "Призначений на фланг «{0}» флоту {1}, на борт {2}."
+ PTB: "Juntou-se ao flanco {0} de {1}, a bordo de {2}."
+RecCadetPlacedByYou:
+ Id: 5694
+ ENG: "Placed on the {0} flank of {1}, aboard {2}, by you."
+ RUS: "Назначен вами на фланг «{0}» флота {1}, на борт {2}."
+ SPA: "Colocado por usted en el flanco {0} de {1}, a bordo de {2}."
+ UKR: "Призначений вами на фланг «{0}» флоту {1}, на борт {2}."
+ PTB: "Colocado por você no flanco {0} de {1}, a bordo de {2}."
+RecCadetToPool:
+ Id: 5695
+ ENG: "Back to the cadet pool: {0}."
+ RUS: "Возвращён в резерв кадетов: {0}."
+ SPA: "De vuelta a la reserva de cadetes: {0}."
+ UKR: "Повернений до резерву кадетів: {0}."
+ PTB: "De volta à reserva de cadetes: {0}."
+ReasonSentToPool:
+ Id: 5696
+ ENG: "sent to the pool"
+ RUS: "отправлен в резерв"
+ SPA: "enviado a la reserva"
+ UKR: "відправлений до резерву"
+ PTB: "enviado à reserva"
+ReasonSentByYou:
+ Id: 5697
+ ENG: "sent by you"
+ RUS: "отправлен вами"
+ SPA: "enviado por usted"
+ UKR: "відправлений вами"
+ PTB: "enviado por você"
+ReasonReplacedByHand:
+ Id: 5698
+ ENG: "replaced by hand"
+ RUS: "заменён вручную"
+ SPA: "reemplazado a mano"
+ UKR: "замінений вручну"
+ PTB: "substituído manualmente"
+RecCadetLocked:
+ Id: 5699
+ ENG: "Locked in place by you."
+ RUS: "Закреплён вами на месте."
+ SPA: "Fijado en su puesto por usted."
+ UKR: "Закріплений вами на місці."
+ PTB: "Fixado no lugar por você."
+RecCadetUnlocked:
+ Id: 5700
+ ENG: "Unlocked by you."
+ RUS: "Откреплён вами."
+ SPA: "Liberado por usted."
+ UKR: "Відкріплений вами."
+ PTB: "Liberado por você."
+RecCadetSurvived:
+ Id: 5701
+ ENG: "{0} {1}: survived, back to the cadet pool."
+ RUS: "{0} — {1}: выжил, возвращён в резерв кадетов."
+ SPA: "{0} {1}: sobrevivió, de vuelta a la reserva de cadetes."
+ UKR: "{0} — {1}: вижив, повернений до резерву кадетів."
+ PTB: "{0} {1}: sobreviveu, de volta à reserva de cadetes."
+RecCadetShipLeft:
+ Id: 5702
+ ENG: "{0} left {1}: back to the cadet pool."
+ RUS: "{0} покинул {1}: возвращён в резерв кадетов."
+ SPA: "{0} dejó {1}: de vuelta a la reserva de cadetes."
+ UKR: "{0} покинув {1}: повернений до резерву кадетів."
+ PTB: "{0} deixou {1}: de volta à reserva de cadetes."
+RecCadetMoved:
+ Id: 5703
+ ENG: "Moved to the {0} flank of {1}, aboard {2}."
+ RUS: "Переведён на фланг «{0}» флота {1}, на борт {2}."
+ SPA: "Trasladado al flanco {0} de {1}, a bordo de {2}."
+ UKR: "Переведений на фланг «{0}» флоту {1}, на борт {2}."
+ PTB: "Transferido para o flanco {0} de {1}, a bordo de {2}."
+RecCadetFlanksFull:
+ Id: 5704
+ ENG: "Every flank of {0} has a cadet: back to the cadet pool."
+ RUS: "На всех флангах {0} есть кадеты: возвращён в резерв."
+ SPA: "Todos los flancos de {0} tienen cadete: de vuelta a la reserva."
+ UKR: "На всіх флангах {0} є кадети: повернений до резерву."
+ PTB: "Todos os flancos de {0} têm cadete: de volta à reserva."
+RecCadetLearned:
+ Id: 5705
+ ENG: "Learned {0} from Adm. {1} as a trait."
+ RUS: "Перенял навык «{0}» у адм. {1} как черту."
+ SPA: "Aprendió {0} del Alm. {1} como rasgo."
+ UKR: "Перейняв навичку «{0}» в адм. {1} як рису."
+ PTB: "Aprendeu {0} com o Alm. {1} como traço."
+ReasonGaveShips:
+ Id: 5706
+ ENG: "the fleet gave ships to another"
+ RUS: "флот передал корабли другому"
+ SPA: "la flota cedió naves a otra"
+ UKR: "флот передав кораблі іншому"
+ PTB: "a frota cedeu naves a outra"
+ReasonTookShips:
+ Id: 5707
+ ENG: "the fleet took ships from another"
+ RUS: "флот забрал корабли у другого"
+ SPA: "la flota tomó naves de otra"
+ UKR: "флот забрав кораблі в іншого"
+ PTB: "a frota tomou naves de outra"
+PerkTargetLock:
+ Id: 5430
+ ENG: "Target Lock"
+ RUS: "Захват цели"
+ SPA: "Fijación de blanco"
+ UKR: "Захоплення цілі"
+ PTB: "Travamento de alvo"
+PerkTargetLockDesc:
+ Id: 5431
+ ENG: "The fleet's weapons aim better: 25% less aiming error."
+ RUS: "Оружие флота целится лучше: ошибка прицеливания на 25% меньше."
+ SPA: "Las armas de la flota apuntan mejor: un 25% menos de error de puntería."
+ UKR: "Зброя флоту цілиться краще: похибка прицілювання на 25% менша."
+ PTB: "As armas da frota miram melhor: 25% menos erro de mira."
+PerkShieldsUp:
+ Id: 5432
+ ENG: "Shields Up"
+ RUS: "Щиты наготове"
+ SPA: "Escudos arriba"
+ UKR: "Щити напоготові"
+ PTB: "Escudos ativos"
+PerkShieldsUpDesc:
+ Id: 5433
+ ENG: "The fleet's shields recharge 25% faster."
+ RUS: "Щиты флота перезаряжаются на 25% быстрее."
+ SPA: "Los escudos de la flota se recargan un 25% más rápido."
+ UKR: "Щити флоту перезаряджаються на 25% швидше."
+ PTB: "Os escudos da frota recarregam 25% mais rápido."
+PerkAcademyMentor:
+ Id: 5434
+ ENG: "Academy Mentor"
+ RUS: "Наставник академии"
+ SPA: "Mentor de la academia"
+ UKR: "Наставник академії"
+ PTB: "Mentor da academia"
+PerkAcademyMentorDesc:
+ Id: 5435
+ ENG: "The fleet's ships earn experience 25% faster."
+ RUS: "Корабли флота получают опыт на 25% быстрее."
+ SPA: "Las naves de la flota ganan experiencia un 25% más rápido."
+ UKR: "Кораблі флоту отримують досвід на 25% швидше."
+ PTB: "As naves da frota ganham experiência 25% mais rápido."
+PerkFocusedFire:
+ Id: 5436
+ ENG: "Focused Fire"
+ RUS: "Сосредоточенный огонь"
+ SPA: "Fuego concentrado"
+ UKR: "Зосереджений вогонь"
+ PTB: "Fogo concentrado"
+PerkFocusedFireDesc:
+ Id: 5437
+ ENG: "The fleet's weapons deal 10% more damage."
+ RUS: "Оружие флота наносит на 10% больше урона."
+ SPA: "Las armas de la flota causan un 10% más de daño."
+ UKR: "Зброя флоту завдає на 10% більше шкоди."
+ PTB: "As armas da frota causam 10% mais dano."
+PerkDamageControl:
+ Id: 5438
+ ENG: "Damage Control Teams"
+ RUS: "Аварийные команды"
+ SPA: "Equipos de control de daños"
+ UKR: "Аварійні команди"
+ PTB: "Equipes de controle de danos"
+PerkDamageControlDesc:
+ Id: 5439
+ ENG: "The fleet's ships repair 25% faster out of combat."
+ RUS: "Корабли флота ремонтируются на 25% быстрее вне боя."
+ SPA: "Las naves de la flota se reparan un 25% más rápido fuera de combate."
+ UKR: "Кораблі флоту ремонтуються на 25% швидше поза боєм."
+ PTB: "As naves da frota se reparam 25% mais rápido fora de combate."
+PerkTightFormation:
+ Id: 5440
+ ENG: "Tight Formation"
+ RUS: "Плотный строй"
+ SPA: "Formación cerrada"
+ UKR: "Щільний стрій"
+ PTB: "Formação cerrada"
+PerkTightFormationDesc:
+ Id: 5441
+ ENG: "The fleet's ships move 10% faster at sub-light speed."
+ RUS: "Корабли флота движутся на досветовой скорости на 10% быстрее."
+ SPA: "Las naves de la flota se mueven un 10% más rápido a velocidad sublumínica."
+ UKR: "Кораблі флоту рухаються на досвітловій швидкості на 10% швидше."
+ PTB: "As naves da frota se movem 10% mais rápido em velocidade sub-luz."
+PerkLongRange:
+ Id: 5442
+ ENG: "Long Range Targeting"
+ RUS: "Дальнее наведение"
+ SPA: "Puntería de largo alcance"
+ UKR: "Далеке наведення"
+ PTB: "Mira de longo alcance"
+PerkLongRangeDesc:
+ Id: 5443
+ ENG: "The fleet's weapons reach 10% farther."
+ RUS: "Дальность оружия флота на 10% больше."
+ SPA: "Las armas de la flota alcanzan un 10% más lejos."
+ UKR: "Дальність зброї флоту на 10% більша."
+ PTB: "As armas da frota alcançam 10% mais longe."
+PerkReinforcedHulls:
+ Id: 5444
+ ENG: "Reinforced Hulls"
+ RUS: "Усиленные корпуса"
+ SPA: "Cascos reforzados"
+ UKR: "Посилені корпуси"
+ PTB: "Cascos reforçados"
+PerkReinforcedHullsDesc:
+ Id: 5445
+ ENG: "The fleet's ships take damage past their shields as if they had 15% more hit points."
+ RUS: "Корабли флота получают урон за щитами так, будто у них на 15% больше прочности."
+ SPA: "Las naves de la flota reciben el daño que atraviesa sus escudos como si tuvieran un 15% más de puntos de vida."
+ UKR: "Кораблі флоту отримують шкоду за щитами так, ніби мають на 15% більше міцності."
+ PTB: "As naves da frota recebem o dano que passa dos escudos como se tivessem 15% mais pontos de vida."
+PerkVeteranCrews:
+ Id: 5446
+ ENG: "Veteran Crews"
+ RUS: "Опытные экипажи"
+ SPA: "Tripulaciones veteranas"
+ UKR: "Досвідчені екіпажі"
+ PTB: "Tripulações veteranas"
+PerkVeteranCrewsDesc:
+ Id: 5447
+ ENG: "Each ship in a flank the perks reach gains one level, once in its life."
+ RUS: "Каждый корабль во фланге, на который действуют умения, один раз получает уровень."
+ SPA: "Cada nave de un flanco al que llegan las habilidades gana un nivel, una sola vez."
+ UKR: "Кожен корабель у фланзі, на який діють вміння, один раз отримує рівень."
+ PTB: "Cada nave de um flanco alcançado pelas habilidades ganha um nível, uma única vez."
+PerkRapidFire:
+ Id: 5448
+ ENG: "Rapid Fire"
+ RUS: "Беглый огонь"
+ SPA: "Fuego rápido"
+ UKR: "Швидкий вогонь"
+ PTB: "Fogo rápido"
+PerkRapidFireDesc:
+ Id: 5449
+ ENG: "The fleet's weapons fire 10% faster."
+ RUS: "Оружие флота стреляет на 10% быстрее."
+ SPA: "Las armas de la flota disparan un 10% más rápido."
+ UKR: "Зброя флоту стріляє на 10% швидше."
+ PTB: "As armas da frota disparam 10% mais rápido."
+PerkHoldTheLine:
+ Id: 5450
+ ENG: "Hold the Line"
+ RUS: "Держать строй"
+ SPA: "Mantener la línea"
+ UKR: "Тримати стрій"
+ PTB: "Manter a linha"
+PerkHoldTheLineDesc:
+ Id: 5451
+ ENG: "The fleet's shields are 15% stronger."
+ RUS: "Щиты флота на 15% сильнее."
+ SPA: "Los escudos de la flota son un 15% más fuertes."
+ UKR: "Щити флоту на 15% сильніші."
+ PTB: "Os escudos da frota são 15% mais fortes."
+PerkRapidResponse:
+ Id: 5452
+ ENG: "Rapid Response"
+ RUS: "Быстрое реагирование"
+ SPA: "Respuesta rápida"
+ UKR: "Швидке реагування"
+ PTB: "Resposta rápida"
+PerkRapidResponseDesc:
+ Id: 5453
+ ENG: "The fleet's ships travel 15% faster at warp."
+ RUS: "Корабли флота летят в варпе на 15% быстрее."
+ SPA: "Las naves de la flota viajan un 15% más rápido en curvatura."
+ UKR: "Кораблі флоту летять у варпі на 15% швидше."
+ PTB: "As naves da frota viajam 15% mais rápido em dobra."
+PerkTacticalGenius:
+ Id: 5454
+ ENG: "Tactical Genius"
+ RUS: "Тактический гений"
+ SPA: "Genio táctico"
+ UKR: "Тактичний геній"
+ PTB: "Gênio tático"
+PerkTacticalGeniusDesc:
+ Id: 5455
+ ENG: "The admiral's Tactical perks count double."
+ RUS: "Тактические умения адмирала действуют вдвойне."
+ SPA: "Las habilidades tácticas del almirante cuentan el doble."
+ UKR: "Тактичні вміння адмірала діють удвічі."
+ PTB: "As habilidades táticas do almirante contam em dobro."
+PerkLastStand:
+ Id: 5456
+ ENG: "Last Stand"
+ RUS: "Последний рубеж"
+ SPA: "Última resistencia"
+ UKR: "Останній рубіж"
+ PTB: "Última resistência"
+PerkLastStandDesc:
+ Id: 5457
+ ENG: "The fleet's ships below half health deal 25% more damage."
+ RUS: "Корабли флота с прочностью ниже половины наносят на 25% больше урона."
+ SPA: "Las naves de la flota con menos de la mitad de vida causan un 25% más de daño."
+ UKR: "Кораблі флоту з міцністю нижче половини завдають на 25% більше шкоди."
+ PTB: "As naves da frota com menos da metade da vida causam 25% mais dano."
+PerkInspiringLeader:
+ Id: 5458
+ ENG: "Inspiring Leader"
+ RUS: "Вдохновляющий лидер"
+ SPA: "Líder inspirador"
+ UKR: "Надихаючий лідер"
+ PTB: "Líder inspirador"
+PerkInspiringLeaderDesc:
+ Id: 5459
+ ENG: "The admiral's rank experience bonus for the fleet is doubled."
+ RUS: "Бонус опыта за ранг адмирала для флота удваивается."
+ SPA: "La bonificación de experiencia por rango del almirante para la flota se duplica."
+ UKR: "Бонус досвіду за ранг адмірала для флоту подвоюється."
+ PTB: "O bônus de experiência por patente do almirante para a frota é dobrado."
+OfficersScreenTitle:
+ Id: 5460
+ ENG: "Officers"
+ RUS: "Офицеры"
+ SPA: "Oficiales"
+ UKR: "Офіцери"
+ PTB: "Oficiais"
+OfficersCount:
+ Id: 5463
+ ENG: "Admirals: {0} / {1}"
+ RUS: "Адмиралы: {0} / {1}"
+ SPA: "Almirantes: {0} / {1}"
+ UKR: "Адмірали: {0} / {1}"
+ PTB: "Almirantes: {0} / {1}"
+OfficersNextCadet:
+ Id: 5464
+ ENG: "Next cadet: {0}"
+ RUS: "Следующий кадет: {0}"
+ SPA: "Próximo cadete: {0}"
+ UKR: "Наступний кадет: {0}"
+ PTB: "Próximo cadete: {0}"
+OfficersTabAll:
+ Id: 5468
+ ENG: "All"
+ RUS: "Все"
+ SPA: "Todos"
+ UKR: "Усі"
+ PTB: "Todos"
+OfficersTabCommanding:
+ Id: 5469
+ ENG: "Commanding"
+ RUS: "Командуют"
+ SPA: "Al mando"
+ UKR: "Командують"
+ PTB: "No comando"
+OfficersTabPool:
+ Id: 5470
+ ENG: "Pool"
+ RUS: "Резерв"
+ SPA: "Reserva"
+ UKR: "Резерв"
+ PTB: "Reserva"
+OfficersTabAway:
+ Id: 5471
+ ENG: "Away"
+ RUS: "Отсутствуют"
+ SPA: "Ausentes"
+ UKR: "Відсутні"
+ PTB: "Ausentes"
+OfficerStatusFleet:
+ Id: 5472
+ ENG: "{0} ({1} ships)"
+ RUS: "{0} (кораблей: {1})"
+ SPA: "{0} ({1} naves)"
+ UKR: "{0} (кораблів: {1})"
+ PTB: "{0} ({1} naves)"
+OfficerStatusPool:
+ Id: 5473
+ ENG: "in the pool"
+ RUS: "в резерве"
+ SPA: "en la reserva"
+ UKR: "у резерві"
+ PTB: "na reserva"
+OfficerStatusHeld:
+ Id: 5474
+ ENG: "in the pool, held by you"
+ RUS: "в резерве, удерживается вами"
+ SPA: "en la reserva, retenido por ti"
+ UKR: "у резерві, утримується вами"
+ PTB: "na reserva, retido por você"
+OfficerStatusAway:
+ Id: 5475
+ ENG: "away, back in {0} turns"
+ RUS: "отсутствует, вернётся через {0} ход."
+ SPA: "ausente, vuelve en {0} turnos"
+ UKR: "відсутній, повернеться через {0} ход."
+ PTB: "ausente, volta em {0} turnos"
+OfficerPortrait:
+ Id: 5476
+ ENG: "Portrait"
+ RUS: "Портрет"
+ SPA: "Retrato"
+ UKR: "Портрет"
+ PTB: "Retrato"
+OfficerRankLine:
+ Id: 5477
+ ENG: "{0}, rank {1}"
+ RUS: "{0}, ранг {1}"
+ SPA: "{0}, rango {1}"
+ UKR: "{0}, ранг {1}"
+ PTB: "{0}, patente {1}"
+OfficerRank1:
+ Id: 5478
+ ENG: "Commodore"
+ RUS: "Коммодор"
+ SPA: "Comodoro"
+ UKR: "Комодор"
+ PTB: "Comodoro"
+OfficerRank2:
+ Id: 5479
+ ENG: "Rear Admiral (lower half)"
+ RUS: "Контр-адмирал (младший)"
+ SPA: "Contraalmirante (segunda)"
+ UKR: "Контрадмірал (молодший)"
+ PTB: "Contra-almirante (júnior)"
+OfficerRank3:
+ Id: 5480
+ ENG: "Rear Admiral"
+ RUS: "Контр-адмирал"
+ SPA: "Contraalmirante"
+ UKR: "Контрадмірал"
+ PTB: "Contra-almirante"
+OfficerRank4:
+ Id: 5481
+ ENG: "Vice Admiral"
+ RUS: "Вице-адмирал"
+ SPA: "Vicealmirante"
+ UKR: "Віцеадмірал"
+ PTB: "Vice-almirante"
+OfficerRank5:
+ Id: 5482
+ ENG: "Admiral"
+ RUS: "Адмирал"
+ SPA: "Almirante"
+ UKR: "Адмірал"
+ PTB: "Almirante"
+OfficerXp:
+ Id: 5483
+ ENG: "XP {0} / {1} to rank {2}"
+ RUS: "Опыт {0} / {1} до ранга {2}"
+ SPA: "XP {0} / {1} para el rango {2}"
+ UKR: "Досвід {0} / {1} до рангу {2}"
+ PTB: "XP {0} / {1} para a patente {2}"
+OfficerXpTop:
+ Id: 5484
+ ENG: "XP {0}, top rank"
+ RUS: "Опыт {0}, высший ранг"
+ SPA: "XP {0}, rango máximo"
+ UKR: "Досвід {0}, найвищий ранг"
+ PTB: "XP {0}, patente máxima"
+OfficerCommand:
+ Id: 5485
+ ENG: "Command"
+ RUS: "Командование"
+ SPA: "Mando"
+ UKR: "Командування"
+ PTB: "Comando"
+OfficerFleet:
+ Id: 5486
+ ENG: "Fleet: {0}"
+ RUS: "Флот: {0}"
+ SPA: "Flota: {0}"
+ UKR: "Флот: {0}"
+ PTB: "Frota: {0}"
+OfficerAboard:
+ Id: 5487
+ ENG: "Aboard: {0}"
+ RUS: "На борту: {0}"
+ SPA: "A bordo: {0}"
+ UKR: "На борту: {0}"
+ PTB: "A bordo: {0}"
+OfficerBonuses:
+ Id: 5488
+ ENG: "Fleet bonuses: {0}"
+ RUS: "Бонусы флота: {0}"
+ SPA: "Bonificaciones de la flota: {0}"
+ UKR: "Бонуси флоту: {0}"
+ PTB: "Bônus da frota: {0}"
+OfficerNone:
+ Id: 5489
+ ENG: "none"
+ RUS: "нет"
+ SPA: "ninguno"
+ UKR: "немає"
+ PTB: "nenhum"
+OfficerPerks:
+ Id: 5490
+ ENG: "Perks"
+ RUS: "Умения"
+ SPA: "Habilidades"
+ UKR: "Вміння"
+ PTB: "Habilidades"
+OfficerChoosePerk:
+ Id: 5491
+ ENG: "Choose a rank {0} perk (picked for you in {1} turns)"
+ RUS: "Выберите умение ранга {0} (будет выбрано за вас через {1} ход.)"
+ SPA: "Elige una habilidad de rango {0} (se elegirá por ti en {1} turnos)"
+ UKR: "Оберіть вміння рангу {0} (буде обрано за вас через {1} ход.)"
+ PTB: "Escolha uma habilidade da patente {0} (escolhida por você em {1} turnos)"
+OfficerAssign:
+ Id: 5492
+ ENG: "Assign to fleet"
+ RUS: "Назначить во флот"
+ SPA: "Asignar a flota"
+ UKR: "Призначити у флот"
+ PTB: "Designar à frota"
+OfficerLock:
+ Id: 5493
+ ENG: "Lock"
+ RUS: "Закрепить"
+ SPA: "Fijar"
+ UKR: "Закріпити"
+ PTB: "Fixar"
+OfficerUnlock:
+ Id: 5494
+ ENG: "Unlock"
+ RUS: "Открепить"
+ SPA: "Soltar"
+ UKR: "Відкріпити"
+ PTB: "Soltar"
+OfficerSendToPool:
+ Id: 5495
+ ENG: "Send to pool"
+ RUS: "В резерв"
+ SPA: "A la reserva"
+ UKR: "У резерв"
+ PTB: "Para a reserva"
+OfficerReturnToDuty:
+ Id: 5496
+ ENG: "Return to duty"
+ RUS: "Вернуть в строй"
+ SPA: "Volver al servicio"
+ UKR: "Повернути до строю"
+ PTB: "Voltar ao serviço"
+OfficerGoToFleet:
+ Id: 5497
+ ENG: "Go to fleet"
+ RUS: "К флоту"
+ SPA: "Ir a la flota"
+ UKR: "До флоту"
+ PTB: "Ir à frota"
+OfficerServiceRecord:
+ Id: 5498
+ ENG: "Service record"
+ RUS: "Послужной список"
+ SPA: "Hoja de servicio"
+ UKR: "Послужний список"
+ PTB: "Histórico de serviço"
+OfficerChooseFleet:
+ Id: 5499
+ ENG: "Choose a fleet:"
+ RUS: "Выберите флот:"
+ SPA: "Elige una flota:"
+ UKR: "Оберіть флот:"
+ PTB: "Escolha uma frota:"
+OfficerAssignTip:
+ Id: 5500
+ ENG: "Give this admiral one of your fleets. It is locked to that fleet; unlock it to let admirals be moved automatically again."
+ RUS: "Передать адмиралу один из ваших флотов. Он закрепляется за этим флотом; открепите его, чтобы адмиралов снова распределяли автоматически."
+ SPA: "Da a este almirante una de tus flotas. Queda fijado a esa flota; suéltalo para que los almirantes vuelvan a moverse automáticamente."
+ UKR: "Передати адміралові один із ваших флотів. Він закріплюється за цим флотом; відкріпіть його, щоб адміралів знову розподіляли автоматично."
+ PTB: "Dê a este almirante uma de suas frotas. Ele fica fixado nessa frota; solte-o para que os almirantes voltem a ser movidos automaticamente."
+OfficerLockTip:
+ Id: 5501
+ ENG: "A locked officer stays where it is and is never moved automatically."
+ RUS: "Закреплённый офицер остаётся на своём месте и никогда не перемещается автоматически."
+ SPA: "Un oficial fijado se queda donde está y nunca se mueve automáticamente."
+ UKR: "Закріплений офіцер залишається на своєму місці й ніколи не переміщується автоматично."
+ PTB: "Um oficial fixado fica onde está e nunca é movido automaticamente."
+OfficerPoolTip:
+ Id: 5502
+ ENG: "The admiral leaves its fleet and stays in the pool until you assign it or return it to duty."
+ RUS: "Адмирал покидает флот и остаётся в резерве, пока вы не назначите его или не вернёте в строй."
+ SPA: "El almirante deja su flota y se queda en la reserva hasta que lo asignes o lo devuelvas al servicio."
+ UKR: "Адмірал залишає флот і лишається в резерві, доки ви не призначите його або не повернете до строю."
+ PTB: "O almirante deixa sua frota e fica na reserva até que você o designe ou o devolva ao serviço."
+OfficerReturnTip:
+ Id: 5503
+ ENG: "The admiral may lead a fleet again; it gets one as other free admirals do."
+ RUS: "Адмирал снова может командовать флотом и получит его, как другие свободные адмиралы."
+ SPA: "El almirante puede volver a mandar una flota; recibe una como los demás almirantes libres."
+ UKR: "Адмірал знову може командувати флотом і отримає його, як інші вільні адмірали."
+ PTB: "O almirante pode comandar uma frota de novo; recebe uma como os outros almirantes livres."
+OfficerGoTip:
+ Id: 5504
+ ENG: "Close this screen and show the admiral's fleet."
+ RUS: "Закрыть этот экран и показать флот адмирала."
+ SPA: "Cierra esta pantalla y muestra la flota del almirante."
+ UKR: "Закрити цей екран і показати флот адмірала."
+ PTB: "Fecha esta tela e mostra a frota do almirante."
+PerkBranchTactical:
+ Id: 5505
+ ENG: "Tactical"
+ RUS: "Тактика"
+ SPA: "Táctica"
+ UKR: "Тактика"
+ PTB: "Tática"
+PerkBranchDefensive:
+ Id: 5506
+ ENG: "Defensive"
+ RUS: "Оборона"
+ SPA: "Defensa"
+ UKR: "Оборона"
+ PTB: "Defesa"
+OfficerBonusPercent:
+ Id: 5508
+ ENG: "{0} +{1}%"
+ RUS: "{0} +{1}%"
+ SPA: "{0} +{1}%"
+ UKR: "{0} +{1}%"
+ PTB: "{0} +{1}%"
+OfficerBonusDamage:
+ Id: 5509
+ ENG: "weapon damage"
+ RUS: "урон оружия"
+ SPA: "daño de armas"
+ UKR: "шкода зброї"
+ PTB: "dano das armas"
+OfficerBonusRange:
+ Id: 5510
+ ENG: "weapon range"
+ RUS: "дальность оружия"
+ SPA: "alcance de armas"
+ UKR: "дальність зброї"
+ PTB: "alcance das armas"
+OfficerBonusAim:
+ Id: 5511
+ ENG: "aim"
+ RUS: "точность"
+ SPA: "puntería"
+ UKR: "влучність"
+ PTB: "pontaria"
+OfficerBonusFireRate:
+ Id: 5512
+ ENG: "fire rate"
+ RUS: "скорострельность"
+ SPA: "cadencia de fuego"
+ UKR: "скорострільність"
+ PTB: "cadência de tiro"
+OfficerBonusRepair:
+ Id: 5513
+ ENG: "repair"
+ RUS: "ремонт"
+ SPA: "reparación"
+ UKR: "ремонт"
+ PTB: "reparo"
+OfficerBonusStl:
+ Id: 5514
+ ENG: "sub-light speed"
+ RUS: "досветовая скорость"
+ SPA: "velocidad sublumínica"
+ UKR: "досвітлова швидкість"
+ PTB: "velocidade sub-luz"
+OfficerBonusFtl:
+ Id: 5515
+ ENG: "warp speed"
+ RUS: "варп-скорость"
+ SPA: "velocidad warp"
+ UKR: "варп-швидкість"
+ PTB: "velocidade de dobra"
+OfficerBonusShields:
+ Id: 5516
+ ENG: "shield strength"
+ RUS: "мощность щитов"
+ SPA: "potencia de escudos"
+ UKR: "потужність щитів"
+ PTB: "força dos escudos"
+OfficerBonusRecharge:
+ Id: 5517
+ ENG: "shield recharge"
+ RUS: "перезарядка щитов"
+ SPA: "recarga de escudos"
+ UKR: "перезарядка щитів"
+ PTB: "recarga dos escudos"
+OfficerBonusHull:
+ Id: 5518
+ ENG: "armor"
+ RUS: "броня"
+ SPA: "blindaje"
+ UKR: "броня"
+ PTB: "blindagem"
+OfficerBonusXp:
+ Id: 5519
+ ENG: "ship experience"
+ RUS: "опыт кораблей"
+ SPA: "experiencia de naves"
+ UKR: "досвід кораблів"
+ PTB: "experiência das naves"
+OfficerBonusLastStand:
+ Id: 5520
+ ENG: "damage when badly hit"
+ RUS: "урон при тяжёлых повреждениях"
+ SPA: "daño con graves daños"
+ UKR: "шкода при важких пошкодженнях"
+ PTB: "dano quando muito avariada"
+OfficerBonusVeteran:
+ Id: 5521
+ ENG: "veteran crews +{0} level"
+ RUS: "ветераны +{0} ур."
+ SPA: "tripulaciones veteranas +{0} nivel"
+ UKR: "ветерани +{0} рів."
+ PTB: "tripulações veteranas +{0} nível"
+OfficersNoAdmirals:
+ Id: 5523
+ ENG: "No admirals"
+ RUS: "Нет адмиралов"
+ SPA: "Sin almirantes"
+ UKR: "Немає адміралів"
+ PTB: "Sem almirantes"
+OfficerNoFleetToAssign:
+ Id: 5524
+ ENG: "No fleet with a warship to lead"
+ RUS: "Нет флота с боевым кораблём"
+ SPA: "Ninguna flota con una nave de guerra"
+ UKR: "Немає флоту з бойовим кораблем"
+ PTB: "Nenhuma frota com nave de guerra"
+OfficerRank7:
+ Id: 5526
+ ENG: "Fleet Admiral"
+ RUS: "Адмирал флота"
+ SPA: "Almirante de la flota"
+ UKR: "Адмірал флоту"
+ PTB: "Almirante de frota"
+OfficerRank8:
+ Id: 5527
+ ENG: "Grand Admiral"
+ RUS: "Гранд-адмирал"
+ SPA: "Gran almirante"
+ UKR: "Гранд-адмірал"
+ PTB: "Grande almirante"
+OfficerRank10:
+ Id: 5529
+ ENG: "Legendary Admiral"
+ RUS: "Легендарный адмирал"
+ SPA: "Almirante legendario"
+ UKR: "Легендарний адмірал"
+ PTB: "Almirante lendário"
+AdmiralPerkChoiceTwoNotify:
+ Id: 5530
+ ENG: "Admiral {0} can choose two rank {1} perks on the Officers page. They are chosen for them in {2} turns."
+ RUS: "Адмирал {0} может выбрать два умения ранга {1} на странице офицеров. Через {2} ход(ов) они будут выбраны автоматически."
+ SPA: "El almirante {0} puede elegir dos habilidades de rango {1} en la página de oficiales. Se elegirán por él en {2} turnos."
+ UKR: "Адмірал {0} може обрати два вміння рангу {1} на сторінці офіцерів. Через {2} ход(ів) їх буде обрано автоматично."
+ PTB: "O almirante {0} pode escolher duas habilidades de patente {1} na página de oficiais. Serão escolhidas em {2} turnos."
+OfficerChoosePerkTwo:
+ Id: 5531
+ ENG: "Choose {2} of the rank {0} perks (picked for you in {1} turns)"
+ RUS: "Выберите умения ранга {0}: ещё {2} (будут выбраны за вас через {1} ход.)"
+ SPA: "Elige {2} habilidades de rango {0} (se elegirán por ti en {1} turnos)"
+ UKR: "Оберіть вміння рангу {0}: ще {2} (буде обрано за вас через {1} ход.)"
+ PTB: "Escolha {2} habilidades da patente {0} (escolhidas por você em {1} turnos)"
+OfficerBonusSensors:
+ Id: 5532
+ ENG: "sensor range"
+ RUS: "дальность сенсоров"
+ SPA: "alcance de sensores"
+ UKR: "дальність сенсорів"
+ PTB: "alcance dos sensores"
+OfficerBonusTurn:
+ Id: 5533
+ ENG: "turn rate"
+ RUS: "скорость поворота"
+ SPA: "velocidad de giro"
+ UKR: "швидкість повороту"
+ PTB: "velocidade de giro"
+OfficerBonusEcm:
+ Id: 5534
+ ENG: "missile evasion"
+ RUS: "уклонение от ракет"
+ SPA: "evasión de misiles"
+ UKR: "ухилення від ракет"
+ PTB: "evasão de mísseis"
+OfficerBonusOrdnance:
+ Id: 5535
+ ENG: "ordnance capacity"
+ RUS: "запас боеприпасов"
+ SPA: "capacidad de munición"
+ UKR: "запас боєприпасів"
+ PTB: "capacidade de munição"
+OfficerBonusResupply:
+ Id: 5536
+ ENG: "ordnance resupply"
+ RUS: "пополнение боеприпасов"
+ SPA: "reabastecimiento de munición"
+ UKR: "поповнення боєприпасів"
+ PTB: "reabastecimento de munição"
+OfficerBonusBoarding:
+ Id: 5537
+ ENG: "boarding defense"
+ RUS: "защита от абордажа"
+ SPA: "defensa contra abordajes"
+ UKR: "захист від абордажу"
+ PTB: "defesa contra abordagem"
+OfficerBonusHangar:
+ Id: 5538
+ ENG: "hangar speed"
+ RUS: "скорость ангаров"
+ SPA: "velocidad de hangares"
+ UKR: "швидкість ангарів"
+ PTB: "velocidade dos hangares"
+OfficerBonusSpool:
+ Id: 5539
+ ENG: "warp spool time"
+ RUS: "время разгона варп-двигателя"
+ SPA: "tiempo de carga warp"
+ UKR: "час розгону варп-двигуна"
+ PTB: "tempo de carga de dobra"
+OfficerBonusMinusPercent:
+ Id: 5540
+ ENG: "{0} -{1}%"
+ RUS: "{0} -{1}%"
+ SPA: "{0} -{1}%"
+ UKR: "{0} -{1}%"
+ PTB: "{0} -{1}%"
+PerkSensorSweep:
+ Id: 5541
+ ENG: "Sensor Sweep"
+ RUS: "Сканирование сенсорами"
+ SPA: "Barrido de sensores"
+ UKR: "Сканування сенсорами"
+ PTB: "Varredura de sensores"
+PerkSensorSweepDesc:
+ Id: 5542
+ ENG: "The fleet sees farther: +25% sensor range."
+ RUS: "Флот видит дальше: дальность сенсоров +25%."
+ SPA: "La flota ve más lejos: +25% de alcance de sensores."
+ UKR: "Флот бачить далі: дальність сенсорів +25%."
+ PTB: "A frota enxerga mais longe: +25% de alcance dos sensores."
+PerkCountermeasures:
+ Id: 5543
+ ENG: "Countermeasures"
+ RUS: "Контрмеры"
+ SPA: "Contramedidas"
+ UKR: "Контрзаходи"
+ PTB: "Contramedidas"
+PerkCountermeasuresDesc:
+ Id: 5544
+ ENG: "+15% chance that missiles aimed at the fleet's ships lose their lock."
+ RUS: "+15% к шансу, что ракеты, нацеленные на корабли флота, потеряют захват."
+ SPA: "+15% de probabilidad de que los misiles dirigidos a las naves de la flota pierdan el blanco."
+ UKR: "+15% до шансу, що ракети, націлені на кораблі флоту, втратять захоплення."
+ PTB: "+15% de chance de que mísseis mirados nas naves da frota percam o travamento."
+PerkSupplyLines:
+ Id: 5545
+ ENG: "Supply Lines"
+ RUS: "Линии снабжения"
+ SPA: "Líneas de suministro"
+ UKR: "Лінії постачання"
+ PTB: "Linhas de suprimento"
+PerkSupplyLinesDesc:
+ Id: 5546
+ ENG: "The fleet's ships make their own ordnance 25% faster."
+ RUS: "Корабли флота производят боеприпасы на 25% быстрее."
+ SPA: "Las naves de la flota fabrican su munición un 25% más rápido."
+ UKR: "Кораблі флоту виробляють боєприпаси на 25% швидше."
+ PTB: "As naves da frota produzem sua munição 25% mais rápido."
+PerkEvasiveManeuvers:
+ Id: 5547
+ ENG: "Evasive Maneuvers"
+ RUS: "Манёвры уклонения"
+ SPA: "Maniobras evasivas"
+ UKR: "Маневри ухилення"
+ PTB: "Manobras evasivas"
+PerkEvasiveManeuversDesc:
+ Id: 5548
+ ENG: "The fleet's ships turn 25% faster."
+ RUS: "Корабли флота поворачивают на 25% быстрее."
+ SPA: "Las naves de la flota giran un 25% más rápido."
+ UKR: "Кораблі флоту повертають на 25% швидше."
+ PTB: "As naves da frota giram 25% mais rápido."
+PerkRepelBoarders:
+ Id: 5549
+ ENG: "Repel Boarders"
+ RUS: "Отразить абордаж"
+ SPA: "Repeler abordajes"
+ UKR: "Відбити абордаж"
+ PTB: "Repelir abordagem"
+PerkRepelBoardersDesc:
+ Id: 5550
+ ENG: "The defenders of the fleet's ships hit boarders 50% harder."
+ RUS: "Защитники кораблей флота бьют абордажников на 50% сильнее."
+ SPA: "Los defensores de las naves de la flota golpean a los abordadores un 50% más fuerte."
+ UKR: "Захисники кораблів флоту б'ють абордажників на 50% сильніше."
+ PTB: "Os defensores das naves da frota atingem os invasores 50% mais forte."
+PerkFlightDeckDrills:
+ Id: 5551
+ ENG: "Flight Deck Drills"
+ RUS: "Учения лётной палубы"
+ SPA: "Ejercicios de cubierta de vuelo"
+ UKR: "Навчання льотної палуби"
+ PTB: "Treino de convés de voo"
+PerkFlightDeckDrillsDesc:
+ Id: 5552
+ ENG: "The fleet's hangars ready their next fighter or shuttle 25% faster."
+ RUS: "Ангары флота готовят следующий истребитель или шаттл на 25% быстрее."
+ SPA: "Los hangares de la flota preparan su siguiente caza o lanzadera un 25% más rápido."
+ UKR: "Ангари флоту готують наступний винищувач або шатл на 25% швидше."
+ PTB: "Os hangares da frota preparam o próximo caça ou nave auxiliar 25% mais rápido."
+PerkHeavyOrdnance:
+ Id: 5553
+ ENG: "Heavy Ordnance"
+ RUS: "Тяжёлые боеприпасы"
+ SPA: "Munición pesada"
+ UKR: "Важкі боєприпаси"
+ PTB: "Munição pesada"
+PerkHeavyOrdnanceDesc:
+ Id: 5554
+ ENG: "The fleet's ships carry 25% more ordnance."
+ RUS: "Корабли флота несут на 25% больше боеприпасов."
+ SPA: "Las naves de la flota llevan un 25% más de munición."
+ UKR: "Кораблі флоту несуть на 25% більше боєприпасів."
+ PTB: "As naves da frota carregam 25% mais munição."
+PerkEmergencyRepairs:
+ Id: 5555
+ ENG: "Emergency Repairs"
+ RUS: "Аварийный ремонт"
+ SPA: "Reparaciones de emergencia"
+ UKR: "Аварійний ремонт"
+ PTB: "Reparos de emergência"
+PerkEmergencyRepairsDesc:
+ Id: 5556
+ ENG: "In combat the fleet's ships also repair, at 25% of their normal rate."
+ RUS: "В бою корабли флота тоже ремонтируются, со скоростью 25% от обычной."
+ SPA: "En combate, las naves de la flota también se reparan, al 25% de su ritmo normal."
+ UKR: "У бою кораблі флоту теж ремонтуються, зі швидкістю 25% від звичайної."
+ PTB: "Em combate, as naves da frota também se reparam, a 25% do ritmo normal."
+PerkQuickJump:
+ Id: 5557
+ ENG: "Quick Jump"
+ RUS: "Быстрый прыжок"
+ SPA: "Salto rápido"
+ UKR: "Швидкий стрибок"
+ PTB: "Salto rápido"
+PerkQuickJumpDesc:
+ Id: 5558
+ ENG: "The fleet's warp drives spool up in 25% less time."
+ RUS: "Варп-двигателям флота нужно на 25% меньше времени на разгон."
+ SPA: "Los motores warp de la flota se cargan en un 25% menos de tiempo."
+ UKR: "Варп-двигунам флоту потрібно на 25% менше часу на розгін."
+ PTB: "Os motores de dobra da frota carregam em 25% menos tempo."
+CadetFlagshipFlank:
+ Id: 5507
+ ENG: "flagship's flank"
+ RUS: "фланг флагмана"
+ SPA: "flanco del buque insignia"
+ UKR: "фланг флагмана"
+ PTB: "flanco da nau capitânia"
+CadetHasCadet:
+ Id: 5522
+ ENG: "has a cadet"
+ RUS: "есть кадет"
+ SPA: "tiene un cadete"
+ UKR: "є кадет"
+ PTB: "tem um cadete"
+CadetTrainedNotify:
+ Id: 5571
+ ENG: "A new cadet, {0} ({1}), joins the cadet pool."
+ RUS: "Новый кадет {0} ({1}) пополняет резерв кадетов."
+ SPA: "Un nuevo cadete, {0} ({1}), se une a la reserva de cadetes."
+ UKR: "Новий кадет {0} ({1}) поповнює резерв кадетів."
+ PTB: "Um novo cadete, {0} ({1}), entra na reserva de cadetes."
+CadetPromotedNotify:
+ Id: 5572
+ ENG: "Cadet {0} is promoted to admiral."
+ RUS: "Кадет {0} произведён в адмиралы."
+ SPA: "El cadete {0} asciende a almirante."
+ UKR: "Кадета {0} підвищено до адмірала."
+ PTB: "O cadete {0} é promovido a almirante."
+CadetLostNotify:
+ Id: 5573
+ ENG: "Cadet {0} was lost: {1} {2}."
+ RUS: "Кадет {0} погиб: {1} {2}."
+ SPA: "El cadete {0} se ha perdido: {1} {2}."
+ UKR: "Кадет {0} загинув: {1} {2}."
+ PTB: "O cadete {0} foi perdido: {1} {2}."
+CadetReturnedNotify:
+ Id: 5574
+ ENG: "Cadet {0} survived ({1} {2}) and returns to the cadet pool."
+ RUS: "Кадет {0} выжил ({1} {2}) и возвращается в резерв кадетов."
+ SPA: "El cadete {0} sobrevivió ({1} {2}) y vuelve a la reserva de cadetes."
+ UKR: "Кадет {0} вижив ({1} {2}) і повертається до резерву кадетів."
+ PTB: "O cadete {0} sobreviveu ({1} {2}) e volta à reserva de cadetes."
+CadetToPoolNotify:
+ Id: 5575
+ ENG: "Cadet {0} returns to the cadet pool: {1} left {2}."
+ RUS: "Кадет {0} возвращается в резерв кадетов: {1} покинул {2}."
+ SPA: "El cadete {0} vuelve a la reserva de cadetes: {1} dejó {2}."
+ UKR: "Кадет {0} повертається до резерву кадетів: {1} покинув {2}."
+ PTB: "O cadete {0} volta à reserva de cadetes: {1} deixou {2}."
+CadetMovedNotify:
+ Id: 5576
+ ENG: "Cadet {0} moves to the {1} flank of {2}."
+ RUS: "Кадет {0} переходит на фланг «{1}» флота {2}."
+ SPA: "El cadete {0} pasa al flanco {1} de {2}."
+ UKR: "Кадет {0} переходить на фланг «{1}» флоту {2}."
+ PTB: "O cadete {0} passa para o flanco {1} de {2}."
+CadetNoFlankNotify:
+ Id: 5577
+ ENG: "Cadet {0} returns to the cadet pool: every flank of {1} has a cadet."
+ RUS: "Кадет {0} возвращается в резерв кадетов: на каждом фланге {1} уже есть кадет."
+ SPA: "El cadete {0} vuelve a la reserva de cadetes: cada flanco de {1} ya tiene un cadete."
+ UKR: "Кадет {0} повертається до резерву кадетів: на кожному фланзі {1} вже є кадет."
+ PTB: "O cadete {0} volta à reserva de cadetes: cada flanco de {1} já tem um cadete."
+TemperamentBold:
+ Id: 5578
+ ENG: "Bold"
+ RUS: "Смелый"
+ SPA: "Audaz"
+ UKR: "Сміливий"
+ PTB: "Ousado"
+TemperamentCautious:
+ Id: 5579
+ ENG: "Cautious"
+ RUS: "Осторожный"
+ SPA: "Prudente"
+ UKR: "Обережний"
+ PTB: "Cauteloso"
+TemperamentMethodical:
+ Id: 5580
+ ENG: "Methodical"
+ RUS: "Методичный"
+ SPA: "Metódico"
+ UKR: "Методичний"
+ PTB: "Metódico"
+FlankCenter:
+ Id: 5581
+ ENG: "center"
+ RUS: "центр"
+ SPA: "centro"
+ UKR: "центр"
+ PTB: "centro"
+FlankLeft:
+ Id: 5582
+ ENG: "left"
+ RUS: "левый"
+ SPA: "izquierdo"
+ UKR: "лівий"
+ PTB: "esquerdo"
+FlankRight:
+ Id: 5583
+ ENG: "right"
+ RUS: "правый"
+ SPA: "derecho"
+ UKR: "правий"
+ PTB: "direito"
+FlankScreen:
+ Id: 5584
+ ENG: "screen"
+ RUS: "заслон"
+ SPA: "pantalla"
+ UKR: "заслін"
+ PTB: "cobertura"
+FlankRear:
+ Id: 5585
+ ENG: "rear"
+ RUS: "тыл"
+ SPA: "retaguardia"
+ UKR: "тил"
+ PTB: "retaguarda"
+OfficersTabCadets:
+ Id: 5586
+ ENG: "Cadets"
+ RUS: "Кадеты"
+ SPA: "Cadetes"
+ UKR: "Кадети"
+ PTB: "Cadetes"
+CadetXp:
+ Id: 5588
+ ENG: "XP {0} / {1} to {2}"
+ RUS: "Опыт {0} / {1} до звания «{2}»"
+ SPA: "XP {0} / {1} para {2}"
+ UKR: "Досвід {0} / {1} до звання «{2}»"
+ PTB: "XP {0} / {1} para {2}"
+CadetXpReady:
+ Id: 5589
+ ENG: "XP {0}: promoted to admiral when there is room for another"
+ RUS: "Опыт {0}: станет адмиралом, когда освободится место"
+ SPA: "XP {0}: ascenderá a almirante cuando haya sitio para otro"
+ UKR: "Досвід {0}: стане адміралом, коли звільниться місце"
+ PTB: "XP {0}: será promovido a almirante quando houver vaga"
+CadetAssign:
+ Id: 5590
+ ENG: "Assign to flank"
+ RUS: "Назначить на фланг"
+ SPA: "Asignar a flanco"
+ UKR: "Призначити на фланг"
+ PTB: "Designar a flanco"
+CadetChooseFlank:
+ Id: 5591
+ ENG: "Choose a fleet's flank:"
+ RUS: "Выберите фланг флота:"
+ SPA: "Elige un flanco de una flota:"
+ UKR: "Оберіть фланг флоту:"
+ PTB: "Escolha um flanco de uma frota:"
+CadetFlankRow:
+ Id: 5592
+ ENG: "{0}: {1} flank ({2} ships)"
+ RUS: "{0}: фланг «{1}» (кораблей: {2})"
+ SPA: "{0}: flanco {1} ({2} naves)"
+ UKR: "{0}: фланг «{1}» (кораблів: {2})"
+ PTB: "{0}: flanco {1} ({2} naves)"
+CadetStatusAboard:
+ Id: 5593
+ ENG: "{0}, {1} flank, aboard {2}"
+ RUS: "{0}, фланг «{1}», на борту {2}"
+ SPA: "{0}, flanco {1}, a bordo de {2}"
+ UKR: "{0}, фланг «{1}», на борту {2}"
+ PTB: "{0}, flanco {1}, a bordo de {2}"
+CadetStatusPool:
+ Id: 5594
+ ENG: "in the cadet pool"
+ RUS: "в резерве кадетов"
+ SPA: "en la reserva de cadetes"
+ UKR: "у резерві кадетів"
+ PTB: "na reserva de cadetes"
+OfficersCadetsCount:
+ Id: 5595
+ ENG: "Cadets in the pool: {0} / {1}"
+ RUS: "Кадетов в резерве: {0} / {1}"
+ SPA: "Cadetes en la reserva: {0} / {1}"
+ UKR: "Кадетів у резерві: {0} / {1}"
+ PTB: "Cadetes na reserva: {0} / {1}"
+OfficersInTurns:
+ Id: 5596
+ ENG: "in {0} turns"
+ RUS: "через {0} ход."
+ SPA: "en {0} turnos"
+ UKR: "через {0} ход."
+ PTB: "em {0} turnos"
+OfficersTraining:
+ Id: 5597
+ ENG: "Training: 1 cadet / {0} turns"
+ RUS: "Подготовка: 1 кадет / {0} ход."
+ SPA: "Entrenamiento: 1 cadete / {0} turnos"
+ UKR: "Підготовка: 1 кадет / {0} ход."
+ PTB: "Treinamento: 1 cadete / {0} turnos"
+CadetRank1:
+ Id: 5465
+ ENG: "Cadet"
+ RUS: "Кадет"
+ SPA: "Cadete"
+ UKR: "Кадет"
+ PTB: "Cadete"
+CadetRank2:
+ Id: 5466
+ ENG: "Ensign"
+ RUS: "Энсин"
+ SPA: "Alférez"
+ UKR: "Енсин"
+ PTB: "Guarda-marinha"
+CadetRank3:
+ Id: 5467
+ ENG: "Lieutenant"
+ RUS: "Лейтенант"
+ SPA: "Teniente"
+ UKR: "Лейтенант"
+ PTB: "Tenente"
+CadetRank4:
+ Id: 5587
+ ENG: "Lieutenant Commander"
+ RUS: "Лейтенант-коммандер"
+ SPA: "Capitán de corbeta"
+ UKR: "Лейтенант-командер"
+ PTB: "Capitão-tenente"
+CadetRank5:
+ Id: 5598
+ ENG: "Commander"
+ RUS: "Коммандер"
+ SPA: "Capitán de fragata"
+ UKR: "Командер"
+ PTB: "Capitão de fragata"
+CadetRank6:
+ Id: 5599
+ ENG: "Captain"
+ RUS: "Капитан"
+ SPA: "Capitán"
+ UKR: "Капітан"
+ PTB: "Capitão"
 SolarArray:
  Id: 12005
  ENG: "Solar Array"
@@ -25902,6 +27967,27 @@ CodexWarfareHullPlatesShort:
 CodexWarfareHullPlatesText:
  Id: 100291
  ENG: "In a hard fight a ship can lose sections of its hull: whole pieces break away, taking whatever is fitted under them. Repairs grow them back.\n\n<color=Caption>Sections and the core</color>A hull is built from a core and the sections around it, each section covering some of the hull's slots. The core is never lost, and a hull made in one piece loses nothing.\n\n<color=Caption>Losing a section</color>A section holds until more than half of what is fitted under it, counted by the slots it takes up, is destroyed. From then on each new loss under it may knock it off, the likelier the less of it survives, and once nothing under it survives it goes for certain.\n\n<color=Caption>What goes with it</color>The modules still working under a lost section are destroyed with it, quietly, without exploding. That can destroy the ship by the usual rule; see Destruction. A section tied to the core only through lost sections goes as well, with everything on it, however whole it was.\n\n<color=Caption>The gap it leaves</color>The section tumbles away burning and breaks up, harming nothing. Where it was, the ship's burnt insides show, glowing at first and cooling as the section grows back. Thrusters on a lost section go dark, but only destroyed engines slow the ship.\n\n<color=Caption>Growing back</color>A lost section grows back as the modules under it are repaired, a little for each one that works again, but never ahead of the sections that join it to the core. It is whole again once they all work, as long as it still joins the core through sections that are whole. Its thrusters light again once most of it is back, and a loss under it meanwhile only sets it back. Regenerating modules under it do not regenerate until it is whole; the ship's own repair, a colony's and repair drones' work there as anywhere else. See Repair.\n\n<color=Caption>Wrecks</color>A derelict stays without the sections its ship had lost, and the killing blow may knock off more. A ship recovered from it comes back with every module under those sections destroyed, and the sections grow back as it is repaired; see Wrecks and Recovering.\n\n<color=Caption>Which ships</color>Every ship and station on a cut hull can lose sections, yours and every other empire's alike. Hull Sections is a game extension: switched off in Rule Options, every ship stays in one piece. A game started before hull sections came to the base game keeps its ships in one piece."
+CodexWarfareAdmirals:
+ Id: 100307
+ ENG: "Admirals"
+ RUS: "Адмиралы"
+ SPA: "Almirantes"
+ UKR: "Адмірали"
+ PTB: "Almirantes"
+CodexWarfareAdmiralsShort:
+ Id: 100308
+ ENG: "Named admirals and cadets who lead your fleets"
+ RUS: "Именные адмиралы и кадеты, которые ведут ваши флоты"
+ SPA: "Almirantes y cadetes con nombre que dirigen sus flotas"
+ UKR: "Іменні адмірали й кадети, які ведуть ваші флоти"
+ PTB: "Almirantes e cadetes com nome que lideram suas frotas"
+CodexWarfareAdmiralsText:
+ Id: 100309
+ ENG: "With the Admirals rule, named admirals lead your fleets, and cadets trained at your capital serve aboard them until they are ready to become admirals. Every empire, yours and the AI's, plays by the same rules.\n\n<color=Caption>Admirals</color>Each fleet with a warship can have one admiral. Free admirals go to your most important fleets first. On the Officers screen or the fleet screen you can assign an admiral yourself, lock one to its fleet, or hold one in the pool. An admiral of a higher rank takes over a fleet from a lower one once the lower one has led it for a while.\n\n<color=Caption>Ranks and perks</color>Admirals gain experience from the battles their fleets fight and the ships they destroy. Each rank makes the fleet's ships earn experience faster and lets the admiral choose a perk: Tactical, Defensive or Command. If you do not choose in time, the admiral's temperament chooses. The top ranks are rare: only a few admirals of an empire can hold them.\n\n<color=Caption>Flagships and flanks</color>The admiral commands from the flagship, the fleet's largest warship unless you choose another on the fleet screen. The perks reach the flagship's flank and every flank with a cadet aboard; the movement perks reach the whole fleet. A cadet learns its admiral's perks as traits, which work once it becomes an admiral.\n\n<color=Caption>Losing a flagship</color>If the flagship is destroyed or left a derelict, the admiral is injured and away for a while. If an empire captures it, the admiral becomes its prisoner for longer. A prisoner comes home when its time is up, if it escapes, when the two empires make peace, or when it is traded back on the diplomacy screen."
+ RUS: "По правилу «Адмиралы» вашими флотами командуют именные адмиралы, а кадеты, обученные в столице, служат на кораблях, пока не станут адмиралами. Все империи, и ваша, и ИИ, играют по одним правилам.\n\n<color=Caption>Адмиралы</color>У каждого флота с боевым кораблём может быть один адмирал. Свободные адмиралы сначала получают самые важные флоты. На экране офицеров или на экране флота можно самому назначить адмирала, закрепить его за флотом или оставить в резерве. Адмирал более высокого звания принимает флот у младшего, когда тот прокомандует им какое-то время.\n\n<color=Caption>Звания и навыки</color>Адмиралы получают опыт за бои своих флотов и уничтоженные корабли. Каждое звание ускоряет рост опыта кораблей флота и даёт выбрать навык: тактический, оборонительный или командный. Если не выбрать вовремя, выбор сделает характер адмирала. Высшие звания редки: их может носить лишь несколько адмиралов империи.\n\n<color=Caption>Флагманы и фланги</color>Адмирал командует с флагмана — самого крупного боевого корабля флота, если вы не выбрали другой на экране флота. Навыки действуют на фланг флагмана и на каждый фланг с кадетом на борту; навыки движения — на весь флот. Кадет перенимает навыки своего адмирала как черты, которые начинают действовать, когда он станет адмиралом.\n\n<color=Caption>Потеря флагмана</color>Если флагман уничтожен или брошен, адмирал ранен и какое-то время отсутствует. Если флагман захватит другая империя, адмирал надолго попадает в плен. Пленный возвращается по истечении срока, если сбежит, когда две империи заключат мир или если его вернут по договору на экране дипломатии."
+ SPA: "Con la regla de Almirantes, almirantes con nombre dirigen sus flotas, y los cadetes entrenados en su capital sirven a bordo hasta que están listos para ser almirantes. Todos los imperios, el suyo y los de la IA, siguen las mismas reglas.\n\n<color=Caption>Almirantes</color>Cada flota con una nave de guerra puede tener un almirante. Los almirantes libres van primero a sus flotas más importantes. En la pantalla de oficiales o en la de flota puede asignar un almirante usted mismo, fijarlo a su flota o dejarlo en la reserva. Un almirante de mayor rango toma el mando de una flota de uno menor cuando este la ha dirigido un tiempo.\n\n<color=Caption>Rangos y habilidades</color>Los almirantes ganan experiencia por las batallas de sus flotas y las naves que destruyen. Cada rango hace que las naves de la flota ganen experiencia más rápido y permite elegir una habilidad: táctica, defensiva o de mando. Si no elige a tiempo, elige el temperamento del almirante. Los rangos más altos son escasos: solo unos pocos almirantes de un imperio pueden tenerlos.\n\n<color=Caption>Naves insignia y flancos</color>El almirante manda desde la nave insignia, la nave de guerra más grande de la flota salvo que elija otra en la pantalla de flota. Las habilidades alcanzan el flanco de la nave insignia y cada flanco con un cadete a bordo; las de movimiento, a toda la flota. Un cadete aprende las habilidades de su almirante como rasgos, que funcionan cuando llega a almirante.\n\n<color=Caption>Perder la nave insignia</color>Si la nave insignia es destruida o queda a la deriva, el almirante queda herido y ausente un tiempo. Si un imperio la captura, el almirante es su prisionero durante más tiempo. Un prisionero vuelve a casa cuando se cumple su tiempo, si escapa, cuando los dos imperios firman la paz o cuando se devuelve en un intercambio en la pantalla de diplomacia."
+ UKR: "За правилом «Адмірали» вашими флотами командують іменні адмірали, а кадети, навчені в столиці, служать на кораблях, доки не стануть адміралами. Усі імперії, і ваша, і ШІ, грають за однаковими правилами.\n\n<color=Caption>Адмірали</color>У кожного флоту з бойовим кораблем може бути один адмірал. Вільні адмірали спершу отримують найважливіші флоти. На екрані офіцерів або на екрані флоту можна самому призначити адмірала, закріпити його за флотом або залишити в резерві. Адмірал вищого звання перебирає флот у молодшого, коли той покомандує ним якийсь час.\n\n<color=Caption>Звання та навички</color>Адмірали здобувають досвід за бої своїх флотів і знищені кораблі. Кожне звання пришвидшує зростання досвіду кораблів флоту й дає обрати навичку: тактичну, оборонну чи командну. Якщо не обрати вчасно, вибір зробить характер адмірала. Найвищі звання рідкісні: їх може мати лише кілька адміралів імперії.\n\n<color=Caption>Флагмани та фланги</color>Адмірал командує з флагмана — найбільшого бойового корабля флоту, якщо ви не обрали інший на екрані флоту. Навички діють на фланг флагмана й на кожен фланг із кадетом на борту; навички руху — на весь флот. Кадет переймає навички свого адмірала як риси, що починають діяти, коли він стане адміралом.\n\n<color=Caption>Втрата флагмана</color>Якщо флагман знищено або покинуто, адмірал поранений і якийсь час відсутній. Якщо флагман захопить інша імперія, адмірал надовго потрапляє в полон. Полонений повертається, коли мине строк, якщо втече, коли дві імперії укладуть мир або якщо його повернуть за угодою на екрані дипломатії."
+ PTB: "Com a regra de Almirantes, almirantes com nome lideram suas frotas, e cadetes treinados em sua capital servem a bordo até estarem prontos para se tornar almirantes. Todos os impérios, o seu e os da IA, seguem as mesmas regras.\n\n<color=Caption>Almirantes</color>Cada frota com uma nave de guerra pode ter um almirante. Almirantes livres vão primeiro para suas frotas mais importantes. Na tela de oficiais ou na de frota você pode designar um almirante, fixá-lo em sua frota ou mantê-lo na reserva. Um almirante de patente maior assume uma frota de um menor depois que este a comandou por algum tempo.\n\n<color=Caption>Patentes e habilidades</color>Almirantes ganham experiência com as batalhas de suas frotas e as naves que destroem. Cada patente faz as naves da frota ganharem experiência mais rápido e permite escolher uma habilidade: tática, defensiva ou de comando. Se você não escolher a tempo, o temperamento do almirante escolhe. As patentes mais altas são raras: apenas alguns almirantes de um império podem tê-las.\n\n<color=Caption>Naus capitânias e flancos</color>O almirante comanda da nau capitânia, a maior nave de guerra da frota, a menos que você escolha outra na tela de frota. As habilidades alcançam o flanco da nau capitânia e cada flanco com um cadete a bordo; as de movimento, a frota inteira. Um cadete aprende as habilidades de seu almirante como traços, que funcionam quando ele se torna almirante.\n\n<color=Caption>Perder a nau capitânia</color>Se a nau capitânia for destruída ou abandonada, o almirante fica ferido e ausente por um tempo. Se um império a capturar, o almirante se torna seu prisioneiro por mais tempo. Um prisioneiro volta para casa quando seu tempo acaba, se fugir, quando os dois impérios fizerem a paz ou quando for devolvido em uma troca na tela de diplomacia."
 CodexControlsSelectingShips:
  Id: 100292
  ENG: "Selecting Ships"

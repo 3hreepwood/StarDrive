@@ -139,7 +139,8 @@ namespace Ship_Game.GameScreens.DiplomacyScreen
             OurOffer = ourOffer;
             TheirOffer = theirOffer;
             EmpireToDiscuss = targetEmpire;
-            SetDialogText(GetDialogueByName(whichDialog), DialogState.TheirOffer);
+            // the admirals of ours they return with the offer, named after its words
+            SetDialogText(GetDialogueByName(whichDialog) + TheirOffer.PrisonersText(OurOffer), DialogState.TheirOffer);
         }
 
         DiplomacyScreen(Empire them, Empire us, string whichDialog, Planet p)

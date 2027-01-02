@@ -48,6 +48,32 @@ namespace Ship_Game.Fleets
         [StarData] readonly Array<Ship> RightShips   = new();
         [StarData] readonly Array<Ship> RearShips    = new();
         [StarData] readonly Array<Ship> ScreenShips  = new();
+
+        // Admirals rule: the flank a ship of the fleet is in, None while it is in none
+        public FleetFlank FlankOf(Ship ship)
+        {
+            if (ship == null) return FleetFlank.None;
+            if (CenterShips.ContainsRef(ship)) return FleetFlank.Center;
+            if (LeftShips.ContainsRef(ship))   return FleetFlank.Left;
+            if (RightShips.ContainsRef(ship))  return FleetFlank.Right;
+            if (ScreenShips.ContainsRef(ship)) return FleetFlank.Screen;
+            if (RearShips.ContainsRef(ship))   return FleetFlank.Rear;
+            return FleetFlank.None;
+        }
+
+        // the ships of a flank of the fleet
+        public IReadOnlyList<Ship> ShipsOf(FleetFlank flank) => flank switch
+        {
+            FleetFlank.Center => CenterShips,
+            FleetFlank.Left   => LeftShips,
+            FleetFlank.Right  => RightShips,
+            FleetFlank.Screen => ScreenShips,
+            FleetFlank.Rear   => RearShips,
+            _ => Empty<Ship>.Array,
+        };
+
+        // goes up each time ships are placed in flanks or leave them, so the officers' flanks are worked out again only then
+        public int FlanksVersion { get; private set; }
         [StarData] public Array<Squad> CenterFlank   = new();
         [StarData] public Array<Squad> LeftFlank     = new();
         [StarData] public Array<Squad> RightFlank    = new();
@@ -73,6 +99,61 @@ namespace Ship_Game.Fleets
         [StarData] public bool InFormationMove { get; private set; }
 
         [StarData] public FleetPatrol Patrol;
+
+        // the fleet's admiral, null when it has none or officers are off
+        [StarData] public Officers.Officer Admiral;
+
+        // the player's chosen flagship, from the fleet screen: it stays the flagship while it is alive, in the fleet
+        [StarData] public Ship ChosenFlagship;
+
+        // a ship the player may choose as the fleet's flagship
+        public bool CanBeChosenFlagship(Ship ship)
+            => Owner is { isPlayer: true } && ship is { Active: true } && !ship.IsDeadOrDying && ship.Fleet == this
+               && ship.Loyalty == Owner && Officers.EmpireOfficers.IsWarship(ship);
+
+        // the player chooses this warship as the flagship
+        public bool ChooseFlagship(Ship ship)
+        {
+            if (!CanBeChosenFlagship(ship))
+                return false;
+            ChosenFlagship = ship;
+            if (ship.CanTakeFleetMoveOrders())
+                SetCommandShip(ship); // the admiral moves aboard once out of combat (CheckAdmiralShip)
+            return true;
+        }
+
+        // back to the automatic pick of the flagship
+        public void ClearChosenFlagship() => ChosenFlagship = null;
+
+        // how much faster its ships earn experience for its admiral's rank, worked out when either changes, after a load too
+        public float OfficerXpBonus;
+
+        // the bonuses its admiral's perks give its ships, null with none, and what they were worked out for
+        public Officers.OfficerBonus OfficerBonus;
+        // its movement perks alone, for the ships of the flanks the perks do not reach (they move with the fleet)
+        public Officers.OfficerBonus OfficerMovementBonus;
+        public (int Admiral, int Rank, int Perks, int FlanksVersion, int Reached) OfficerBonusKey;
+
+        // the flanks with a cadet aboard one of their ships, as bits of 1 << (int)FleetFlank
+        public int CadetFlanks;
+        public int ReachedFlanks;
+        // the flanks that fought in the current battle
+        int FlanksFought;
+
+        // its place among the empire's fleets that can have an admiral, 1 the most important, and that importance
+        public int OfficerImportanceRank;
+        public float OfficerImportance;
+
+        // the ship the admiral is aboard, the flagship it took or moved to
+        public Ship AdmiralShip;
+        // the admiral's ship left the fleet whole, or is being captured
+        bool AdmiralShipLeft;
+
+        // how long the fleet has been in its current battle
+        float BattleSeconds;
+        const float BattleSecondsForXp = 10f;
+        // the battle measured once as it starts and once as it ends
+        float BattleOurStart, BattleEnemyStart, BattleEnemyLost;
 
         public bool HasPatrolPlan => Patrol != null;
 
@@ -194,9 +275,11 @@ namespace Ship_Game.Fleets
             }
 
             LongestSensorShip = null; // a ship that joins may see farther
+            Officers.EmpireOfficers.FleetChanged(Owner);
             UpdateOurFleetShip(newShip);
 
             SortIntoFlanks(newShip, TotalFleetAttributes.GetAveragedValues());
+            Officers.EmpireOfficers.JoinedFleet(this, newShip); // the admiral's perks, from the moment it joins
             AddShipToNodes(newShip);
             AssignPositionTo(newShip);
             return true;
@@ -228,6 +311,7 @@ namespace Ship_Game.Fleets
             if (Ships.Count == 1 && HasPatrolPlan)
                 ExecutePatrol(Patrol);
 
+            ++FlanksVersion; // the ship joins the flank of its squad
             for (int i = 0; i < AllFlanks.Count; i++)
             {
                 Array<Squad> flank = AllFlanks[i];
@@ -355,6 +439,7 @@ namespace Ship_Game.Fleets
 
         void ClearFlankList()
         {
+            ++FlanksVersion;
             CenterShips.Clear();
             LeftShips.Clear();
             RightShips.Clear();
@@ -396,6 +481,7 @@ namespace Ship_Game.Fleets
 
         void SortIntoFlanks(Ship ship, ShipAI.TargetParameterTotals fleetAverages)
         {
+            ++FlanksVersion;
             int leftCount = LeftShips.Count;
             var roleType = ship.DesignRoleType;
 
@@ -532,6 +618,7 @@ namespace Ship_Game.Fleets
 
         public void AutoArrange()
         {
+            Officers.EmpireOfficers.FleetChanged(Owner); // cadets in the same flank spread out, the perks follow the flanks
             ResetFlankLists(); // set up center, left, right, screen, rear...
             UpdateSpeedLimit();
 
@@ -2936,6 +3023,7 @@ namespace Ship_Game.Fleets
 
         void RemoveFromAllSquads(Ship ship)
         {
+            ++FlanksVersion;
             for (int i = 0; i < DataNodes.Count; ++i)
             {
                 FleetDataNode node = DataNodes[i];
@@ -2982,6 +3070,15 @@ namespace Ship_Game.Fleets
                 return false;
             }
 
+            if (ship == ChosenFlagship)
+                ChosenFlagship = null; // it left the fleet or was lost
+            if (ship == AdmiralShip && Admiral != null)
+            {
+                if (ship.IsDeadOrDying)
+                    AdmiralLost(ship); // the admiral's ship destroyed, removed before the fleet's next update
+                else
+                    AdmiralShipLeft = true; // it leaves whole (refit, scrap, another fleet) or is being captured
+            }
             RemoveFromAllSquads(ship);
             bool removed = Ships.RemoveRef(ship);
             if (LongestSensorShip == ship)
@@ -2990,6 +3087,9 @@ namespace Ship_Game.Fleets
             if (ship.Fleet == this)
             {
                 ship.Fleet = null;
+                Officers.EmpireOfficers.ApplyBonus(ship, null); // no admiral's perks once it leaves
+                ship.OfficerFlank = FleetFlank.None;
+                Officers.EmpireOfficers.FleetChanged(Owner); // a cadet aboard goes back to the pool
                 ship.CatchingUpToFleet = false; // don't carry catch-up state into the next fleet
                 if (ship.AI != null)
                     ship.AI.FleetRound = null;
@@ -3042,6 +3142,8 @@ namespace Ship_Game.Fleets
             DropFlankPlans();
             FlankPlansTask = null;
             Key = 0;
+            CheckAdmiralShip(); // the admiral's ship, its last, was destroyed or captured
+            Officers.EmpireOfficers.Release(this, GameText.ReasonFleetDisbanded, evenLocked: true);
         }
 
         /// <summary>
@@ -3218,10 +3320,116 @@ namespace Ship_Game.Fleets
             node.ShipName = name;
         }
 
+        // on the sim thread, before the fleet leads again and before the admirals are given out: the admiral's ship was
+        public void CheckAdmiralShip()
+        {
+            if (Admiral == null)
+            {
+                AdmiralShip = null;
+                AdmiralShipLeft = false;
+                return;
+            }
+            if (AdmiralShip is { } aboard)
+            {
+                if (aboard.Loyalty != Owner)
+                    AdmiralLost(aboard);
+                else if (AdmiralShipLeft)
+                    AdmiralShip = null;
+                else if (aboard.IsDeadOrDying)
+                    AdmiralLost(aboard);
+                else if (!aboard.InCombat && CommandShip is { Active: true } flagship && flagship != aboard && flagship.Fleet == this)
+                {
+                    AdmiralShip = flagship;
+                    Officers.EmpireOfficers.Boarded(this, flagship);
+                }
+                AdmiralShipLeft = false;
+                if (Admiral == null)
+                    return;
+            }
+            if (AdmiralShip == null && CommandShip is { Active: true } leader && leader.Fleet == this && !leader.IsDeadOrDying)
+            {
+                AdmiralShip = leader;
+                Officers.EmpireOfficers.Record(Owner, Admiral, GameText.RecBoarded, Name, leader.Name);
+            }
+        }
+
+        void AdmiralLost(Ship ship)
+        {
+            AdmiralShip = null;
+            AdmiralShipLeft = false;
+            Officers.EmpireOfficers.FlagshipLost(this, ship);
+        }
+
+        // its admiral gains part of its ships' kill experience, and more when it leaves a battle it fought for a while
+        void UpdateOfficerXp(float killXp, int kills, bool inBattle, FixedSimTime timeStep, Span<float> flankXp, int fought)
+        {
+            if (kills > 0 && Admiral != null)
+                Admiral.ShipsDestroyed += kills; // its record
+            if (killXp > 0f && Admiral != null)
+                Officers.EmpireOfficers.AddFleetXp(this, killXp * ResourceManager.OfficerSettings.AdmiralKillXpShare);
+            if (CadetFlanks != 0)
+                Officers.EmpireOfficers.AddCadetKillXp(this, flankXp);
+
+            if (inBattle)
+            {
+                if (BattleSeconds <= 0f)
+                    BattleStarted();
+                BattleSeconds += timeStep.FixedTime;
+                FlanksFought |= fought;
+                return;
+            }
+            if (BattleSeconds >= BattleSecondsForXp)
+            {
+                if (Admiral != null)
+                {
+                    bool defended = BattleSystemHasOurPlanet();
+                    Officers.EmpireOfficers.FleetLeftBattle(this, defended);
+                    float ourNow = 0f;
+                    foreach (Ship s in Ships)
+                        ourNow += s?.GetStrength() ?? 0f;
+                    Officers.EmpireOfficers.JudgeBattle(this, new Officers.BattleResult(
+                        BattleOurStart, BattleEnemyStart, BattleEnemyLost, (BattleOurStart - ourNow).LowerBound(0f), defended, BattleSystem()));
+                }
+                if (CadetFlanks != 0)
+                    Officers.EmpireOfficers.CadetFlanksLeftBattle(this, FlanksFought);
+            }
+            BattleSeconds = 0f;
+            FlanksFought = 0;
+        }
+
+        SolarSystem BattleSystem() => CommandShip?.System ?? (Ships.Count > 0 ? Ships[0]?.System : null);
+
+        bool BattleSystemHasOurPlanet()
+        {
+            SolarSystem system = BattleSystem();
+            return system != null && system.PlanetList.Any(p => p.Owner == Owner);
+        }
+
+        // a battle begins: our strength and that of the enemies our ships see, once
+        void BattleStarted()
+        {
+            BattleEnemyLost = 0f;
+            float ours = 0f, theirs = 0f;
+            var enemies = new HashSet<Ship>();
+            foreach (Ship ship in Ships)
+            {
+                if (ship == null)
+                    continue;
+                ours += ship.GetStrength();
+                foreach (Ship enemy in ship.AI.PotentialTargets)
+                    if (enemy != null && enemies.Add(enemy))
+                        theirs += enemy.GetStrength();
+            }
+            BattleOurStart = ours;
+            BattleEnemyStart = theirs;
+            Officers.EmpireOfficers.MetInBattle(this, enemies); // its admiral's nemesis among them: the player is told
+        }
+
         public void Update(FixedSimTime timeStep)
         {
             InFormationMove = false;
             HasRepair = false;
+            CheckAdmiralShip();
             if (Ships.Count == 0)
                 return;
 
@@ -3243,6 +3451,13 @@ namespace Ship_Game.Fleets
             int totalWarpSurfaceAll = 0;
             int readyWarpSurfaceAll = 0;
             Ship commandShip = null;
+            Ship warship = null; // with officers on, the largest warship leads the fleet
+            bool preferWarships = Owner.Universe.P.EnableOfficers;
+            float officerXp = 0f; // the experience its ships earned for kills since the last update
+            int officerKills = 0; // and the enemy ships they destroyed, for the admiral's record
+            bool inBattle = false;
+            Span<float> flankXp = stackalloc float[6]; // the same by flank, for its cadets
+            int fought = 0; // the flanks in combat
             var fleetTotals = new ShipAI.TargetParameterTotals();
 
             if (CommandShip?.Fleet != this || !CommandShip.CanTakeFleetMoveOrders())
@@ -3273,8 +3488,26 @@ namespace Ship_Game.Fleets
                     if (commandShip == null || commandShip.SurfaceArea < ship.SurfaceArea)
                         commandShip = ship;
                 }
+                if (preferWarships && ship.CanTakeFleetOrders && Officers.EmpireOfficers.IsWarship(ship)
+                    && (warship == null || warship.SurfaceArea < ship.SurfaceArea))
+                {
+                    warship = ship;
+                }
 
                 fleetTotals.AddTargetValue(ship);
+                officerXp += ship.OfficerXpEarned;
+                officerKills += ship.OfficerKillsEarned;
+                ship.OfficerKillsEarned = 0;
+                BattleEnemyLost += ship.OfficerKillStrength;
+                ship.OfficerKillStrength = 0f;
+                if (CadetFlanks != 0)
+                {
+                    flankXp[(int)ship.OfficerFlank] += ship.OfficerXpEarned;
+                    if (ship.InCombat)
+                        fought |= 1 << (int)ship.OfficerFlank;
+                }
+                ship.OfficerXpEarned = 0f;
+                inBattle |= ship.InCombat;
 
                 if (!InFormationMove)
                     InFormationMove = ship.AI.MovesInFormation;
@@ -3297,8 +3530,20 @@ namespace Ship_Game.Fleets
                 }
             }
 
-            if (commandShip != null)
+            // the player's chosen flagship stays, while it can be one
+            if (ChosenFlagship != null && !CanBeChosenFlagship(ChosenFlagship))
+                ChosenFlagship = null;
+            if (ChosenFlagship != null && ChosenFlagship.CanTakeFleetMoveOrders())
+                SetCommandShip(ChosenFlagship); // the larger-warship rule below does not replace it
+            // with officers on, the largest warship that can lead is the flagship, also when a larger one joins later
+            else if (warship != null && (CommandShip == null || !Officers.EmpireOfficers.IsWarship(CommandShip)
+                                    || warship.SurfaceArea > CommandShip.SurfaceArea))
+                SetCommandShip(warship);
+            else if (commandShip != null)
                 SetCommandShip(commandShip);
+
+            if (Admiral != null || CadetFlanks != 0)
+                UpdateOfficerXp(officerXp, officerKills, inBattle, timeStep, flankXp, fought);
 
             // if the whole fleet is still catching up (e.g. freshly built), fall back to all ships
             if (totalWarpSurface == 0)

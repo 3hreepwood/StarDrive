@@ -85,7 +85,9 @@ namespace Ship_Game
 
         void CreateTextBoxContent(UITextBox textBox)
         {
-            textBox.AddLines(Outcome.LocalizedDescr, Fonts.Verdana10, Color.White);
+            // {Officer} in the outcome's text names the officer it granted (or the one it would, with the Admirals rule off)
+            string officer = Outcome.GetGrantedOfficer() ?? Outcome.GrantOfficer?.Name ?? "";
+            textBox.AddLines(Outcome.LocalizedDescr.Replace("{Officer}", officer), Fonts.Verdana10, Color.White);
 
             if (Outcome.SelectRandomPlanet && Outcome.GetPlanet() != null)
             {
@@ -112,6 +114,12 @@ namespace Ship_Game
             if (Outcome.UnlockTech != null)
             {
                 AddUnlockedTechToTextBox(textBox, Outcome.UnlockTech);
+            }
+
+            if (Outcome.GetGrantedOfficer() != null)
+            {
+                GameText joined = Outcome.GrantOfficer.IsCadet ? GameText.CadetJoinedNotify : GameText.AdmiralJoinedNotify;
+                textBox.AddLine(string.Format(Localizer.Token(joined), Outcome.GetGrantedOfficer()), Fonts.Arial12Bold, Color.Gold);
             }
 
             if (Outcome.GetArtifact() != null)

@@ -25,6 +25,7 @@ namespace Ship_Game
         int OrderColumns;
 
         Array<Ship> ShipList = new Array<Ship>();
+        readonly Officers.EnemyAdmiralLabel EnemyAdmiral = new();
         internal IReadOnlyList<Ship> ShownShips => ShipList;
         readonly Selector Selector;
         public Rectangle LeftRect;
@@ -103,6 +104,8 @@ namespace Ship_Game
 
             float transitionOffset = 0f.SmoothStep(1f, TransitionPosition);
             int columns = OrderColumns;
+            if (!AllShipsMine && ShipList.Count > 0) // an enemy fleet: its admiral as our spies know it
+                EnemyAdmiral.Draw(batch, Screen.Player, ShipList[0], new Vector2(Housing.X + 30, Housing.Y - 20));
             if (AllShipsMine)
             {
                 SlidingElement.Draw(ScreenManager, (int)(columns * 55 * (1f - TransitionPosition)) + (SlidingElement.Open ? 20 - columns : 0));

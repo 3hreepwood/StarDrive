@@ -234,6 +234,13 @@ namespace Ship_Game
         [StarData] public Array<Artifact> OwnedArtifacts = new();
         [StarData] public int BonusFighterLevels;
         [StarData] public float MissileDodgeChance;
+        // Admirals rule: the techs' Cadet Training Bonus and Cadet Experience Bonus (0.5 = 50% faster)
+        [StarData] public float CadetTrainingBonus;
+        [StarData] public float CadetExperienceBonus;
+        // the race's own temperament weights for its admirals and cadets, from its race file
+        [StarData] public float TemperamentBold;
+        [StarData] public float TemperamentCautious;
+        [StarData] public float TemperamentMethodical;
         [StarData] public float MissileHPModifier = 1f;
         [StarData] public bool Inhibitors;
         [StarData] public float BaseReproductiveRate = 0.01f;
@@ -499,6 +506,8 @@ namespace Ship_Game
             FTLPowerDrainModifier = template.FTLPowerDrainModifier;
             BonusFighterLevels = template.BonusFighterLevels;
             MissileDodgeChance = template.MissileDodgeChance;
+            CadetTrainingBonus = template.CadetTrainingBonus;
+            CadetExperienceBonus = template.CadetExperienceBonus;
             MissileHPModifier = template.MissileHPModifier;
             BaseReproductiveRate = template.BaseReproductiveRate;
 

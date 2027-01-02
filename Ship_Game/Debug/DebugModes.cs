@@ -29,6 +29,7 @@ public enum DebugModes
     SalvageOps,
     Espionage,
     KeptFleets,
+    Officers,
 
 
     // this should always be the last valid page

@@ -1,0 +1,53 @@
+# The admirals' and cadets' settings, used with the Admirals rule (whether it starts ticked is EnableOfficers in
+# Globals.yaml). A mod can put its own Officers/OfficerSettings.yaml in its folder: it starts from these values and
+# changes only the settings it lists, so it needs only the lines it wants different.
+# A turn is 5 seconds of play at normal speed (Globals.yaml TurnTimer; players can set 4 to 10 seconds), so 12 turns
+# are about a minute of play at 1x.
+# The ranks and the experience for each are in Officers/AdmiralRanks.xml and Officers/CadetRanks.xml, the perks in
+# Officers/AdmiralPerks.xml and the temperaments in Officers/Temperaments.xml.
+OfficerSettings:
+
+  # EXPERIENCE: how fast admirals and cadets rise through their ranks
+  AdmiralKillXpShare: 0.5 # an admiral gains this share of the experience its fleet's ships earn for kills
+  AdmiralBattleXp: 10 # experience when its fleet leaves a battle of at least 10 seconds
+  AdmiralDefenseXp: 15 # and this much more when that battle was in a system with one of its empire's planets
+  AdmiralXpBonusPerRank: 0.1 # ships in an admiral's fleet earn experience this much faster per rank (0.1 = +10% a rank)
+  CadetKillXpShare: 0.5 # a cadet gains this share of the kill experience of the ships of its flank
+  CadetBattleXp: 10 # and this when its flank leaves a battle of at least 10 seconds
+
+  # WHO LEADS WHICH FLEET: the best free admirals go to the most important fleets; a free admiral of a higher rank
+  # takes over a fleet from one at least a rank lower, once that one has led it AdmiralSwapCooldownTurns
+  AdmiralSwapCooldownTurns: 10 # turns an admiral leads a fleet before a better one can take it over
+  AdmiralMoveImportanceMargin: 0.25 # an admiral leaves its fleet for one with no admiral that is this much more important (0.25 = 25%)
+
+  # LOST FLAGSHIPS AND PRISONERS (12 turns are about a minute of play at normal speed)
+  AdmiralLostTurns: 60 # about 5 minutes: turns an admiral is away, injured, after its flagship is destroyed, left tumbling or a derelict, or captured by pirates, the Remnant or rebels
+  PrisonerTurns: 240 # about 20 minutes: turns an admiral is held when a major empire captures its flagship, before it is released
+  PrisonerEscapeChance: 0.001 # the chance each turn that a prisoner escapes early: at 0.001 about 4 in 5 serve the whole 20 minutes
+
+  # TRADING PRISONERS IN DIPLOMACY: worth little, so they are easy to exchange
+  PrisonerTradeValue: 5 # a prisoner's worth in a trade
+  PrisonerTradeValuePerRank: 2 # and this much more per rank
+  PrisonerOwnValueMultiplier: 1.5 # getting one's own admiral back is worth this many times what giving one up costs the captor
+  PrisonerGiftTrustCap: 3 # the most trust a prisoner returned in a trade earns (other gifts earn more)
+
+  # PERKS AND TRAITS
+  PerkAutoPickTurns: 10 # turns the player has to choose an admiral's perk at a new rank before one is chosen for them
+  TraitStrength: 0.25 # a cadet learns its admiral's perks as traits, which work once it is promoted, at this share of the perk (0.25 = 25%)
+  MaxTraits: 5 # traits an officer keeps at most; a new one replaces the oldest
+
+  # CADETS
+  CadetTrainingTurns: 40 # the capital trains a cadet every this many turns, faster with Cadet Training Bonus techs and buildings
+  MaxCadetsInPool: 4 # training waits while this many cadets are in the cadet pool
+  CadetLossChance: 0.5 # the chance a cadet is lost with its ship (destroyed, captured or derelict); otherwise it returns to the pool
+
+  # NICKNAMES: a big win earns an admiral a title such as "the Lion of Vega"
+  NicknameWinRatio: 2 # a win where the enemy lost at least this many times the strength we lost
+  NicknameOutnumberedRatio: 1.5 # or a win while the enemy had at least this many times our strength
+  NicknameMinLoss: 0.25 # a win counts only when the enemy lost at least this share of our strength at the battle's start
+
+  # WHAT SPIES LEARN OF ENEMY ADMIRALS (an ally's are always known)
+  AdmiralIntelNameLevel: 2 # infiltration level at which an enemy fleet's admiral's name, rank and nickname show
+  AdmiralIntelPerksLevel: 4 # infiltration level at which its perks show too
+  AdmiralIntelNameMoles: 1 # with the legacy spies instead: moles on the empire's planets for its admirals' names
+  AdmiralIntelPerksMoles: 3 # and for their perks

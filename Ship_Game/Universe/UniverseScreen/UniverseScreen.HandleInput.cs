@@ -1272,6 +1272,7 @@ namespace Ship_Game
         {
             if (ships.Count != 0)
             {
+                ReleaseOfficersOfMergedFleets(fleet, ships);
                 ClearShipFleetsWithDataNodes(ships);
                 fleet.AddShipsJoiningFleet(ships);
 
@@ -1288,6 +1289,22 @@ namespace Ship_Game
         // to handle the case where a ship is being reassigned,
         // the original datanodes must be cleared as well, which is only necessary
         // during reassignment
+        // ships taken from other fleets split those fleets and merge into this one: the officers of all of them go to the pool
+        static void ReleaseOfficersOfMergedFleets(Fleet fleet, IReadOnlyList<Ship> ships)
+        {
+            bool merged = false;
+            for (int i = 0; i < ships.Count; ++i)
+            {
+                if (ships[i].Fleet is { } from && from != fleet)
+                {
+                    Officers.EmpireOfficers.Release(from, GameText.ReasonGaveShips);
+                    merged = true;
+                }
+            }
+            if (merged)
+                Officers.EmpireOfficers.Release(fleet, GameText.ReasonTookShips);
+        }
+
         void ClearShipFleetsWithDataNodes(IReadOnlyList<Ship> ships)
         {
             foreach (Ship ship in ships.Filter(s => s.CanBeAddedToFleets()))

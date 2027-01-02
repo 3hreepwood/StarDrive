@@ -66,6 +66,14 @@ namespace Ship_Game.Ships
         [StarData] public IShipDesign ShipData;
         [StarData] public int Kills;
         [StarData] public float Experience;
+        public float OfficerXpEarned; // the worth of its kills since its fleet last handed them to its officers
+        public int OfficerKillsEarned; // and how many, for its admiral's record
+        public float OfficerKillStrength; // and their full strength
+        // its fleet admiral's perk bonuses, null outside a fleet with one
+        public Officers.OfficerBonus OfficerBonus;
+        // the flank of its fleet it was in when its fleet's officers' flanks were last worked out, for its cadet's experience
+        public Fleets.FleetFlank OfficerFlank;
+        [StarData] public bool VeteranCrewsGiven; // Veteran crews gave it its levels: once in its life
         public bool EnginesKnockedOut;
         public float InhibitionRadius;
         public bool IsPlatform;
@@ -160,6 +168,7 @@ namespace Ship_Game.Ships
         private bool HasExploded;
         // rolled a derelict death: no main explosion and no death blast
         bool RolledDerelict;
+        public bool RolledADerelict => RolledDerelict; // its death leaves a derelict (the officer event log says so)
         // the derelict drifts, by its hull's roll or as salvage ops are off
         bool RolledDrifting;
         // the Derelict* flags of a rolled derelict death that leaves one: a derelict takes the hull when the ship is removed, once
@@ -1595,10 +1604,18 @@ namespace Ship_Game.Ships
             if (Loyalty == null)
                 return;
 
-            float exp   = killed.ExperienceShipIsWorth();
-            exp        += exp * Loyalty.data.ExperienceMod;
+            float worth = killed.ExperienceShipIsWorth();
+            Fleets.Fleet fleet = Fleet; // read once: kills come from parallel threads
+            // the admiral's rank bonus for the whole fleet, and its XP perks where they reach the ship's flank
+            float exp   = worth + worth * (Loyalty.data.ExperienceMod + (fleet?.OfficerXpBonus ?? 0f) + (OfficerBonus?.Experience ?? 0f));
             Experience += exp;
             ConvertExperienceToLevel();
+            if (fleet != null)
+            {
+                OfficerXpEarned += worth;
+                ++OfficerKillsEarned;
+                OfficerKillStrength += killed.BaseStrength;
+            }
 
             if (killed.Loyalty?.WeArePirates ?? false)
                 killed.Loyalty.Pirates.KillBaseReward(Loyalty, killed);

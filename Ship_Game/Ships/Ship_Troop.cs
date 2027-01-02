@@ -461,6 +461,9 @@ namespace Ship_Game.Ships
             }
         }
 
+        // Repel boarders, the fleet admiral's perk: the ship's defenders hit boarders this much harder
+        internal float BoardingDefenseFactor => 1f + (OfficerBonus?.BoardingDefense ?? 0f);
+
             void TroopCombatDefenseTurn(float hostilesAvgLevel)
         {
 
@@ -479,6 +482,7 @@ namespace Ship_Game.Ships
                     if (Loyalty.Random.RollDice(troop.BoardingStrength))
                         ourCombinedDefense += 1f;
             }
+            ourCombinedDefense *= BoardingDefenseFactor;
 
             foreach (Troop badBoy in HostileTroops.ToArray()) // BadBoys will be modified
             {

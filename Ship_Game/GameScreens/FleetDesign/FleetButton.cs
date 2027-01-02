@@ -20,6 +20,10 @@ public class FleetButton : UIPanel
     public Action<FleetButton> OnClick;
     public Action<FleetButton> OnHotKey;
     public Func<FleetButton, bool> IsSelected;
+    // the fleet screen with Officers on: the fleet's admiral's face instead of the fleet's icon
+    public Func<bool> ShowsAdmirals;
+    Officers.Officer FaceFor; // whose face AdmiralFaceTex is
+    SubTexture AdmiralFaceTex;
 
     public FleetButton(UniverseScreen us, int key, Vector2 size)
         : base(UI.LocalPos.Zero, size, Color.Transparent)
@@ -77,8 +81,32 @@ public class FleetButton : UIPanel
 
     void DrawIcon(SpriteBatch batch, Fleet f, in RectF r)
     {
-        if (f != null)
-            batch.Draw(f.Icon, r.Bevel(-6), Player.EmpireColor);
+        if (f == null)
+            return;
+        RectF icon = r.Bevel(-6);
+        if (AdmiralFace(f) is { } face) // its head in a square in the icon's place
+        {
+            float side = Math.Min(icon.W, icon.H);
+            Officers.OfficerPortraits.DrawHead(batch, face, new RectF(icon.CenterX - side / 2f, icon.CenterY - side / 2f, side, side));
+        }
+        else
+        {
+            batch.Draw(f.Icon, icon, Player.EmpireColor);
+        }
+    }
+
+    // the face of the fleet's admiral while the fleet screen shows officers (its own picture or its race's leader
+    internal SubTexture AdmiralFace(Fleet f)
+    {
+        Officers.Officer admiral = f?.Admiral; // read once: the sim thread changes it
+        if (admiral == null || ShowsAdmirals?.Invoke() != true)
+            return null;
+        if (admiral != FaceFor)
+        {
+            FaceFor = admiral;
+            AdmiralFaceTex = Officers.OfficerPortraits.Of(Player, admiral.Name, admiral.Race);
+        }
+        return AdmiralFaceTex;
     }
 
     void DrawRequisitionIcon(SpriteBatch batch, Fleet f, in RectF r)

@@ -591,6 +591,7 @@ namespace Ship_Game
             DrawFTLInhibitionNodes();
             DrawShipRangeOverlay();
             DrawFleetIcons(batch);
+            DrawAdmiralRings(batch);
             DrawIcons.Stop();
         }
 
@@ -857,6 +858,40 @@ namespace Ship_Game
                 }
             }
         }
+
+        // with the Admirals rule on: a gold ring with rank stars around the ship each of the player's admirals is aboard
+        SubTexture AdmiralStar;
+
+        void DrawAdmiralRings(SpriteBatch batch)
+        {
+            if (!UState.P.EnableOfficers || LookingAtPlanet || viewState > UnivScreenState.SectorView)
+                return;
+
+            foreach (Fleet fleet in Player.ActiveFleets)
+            {
+                // read once: the sim thread changes them
+                Ship ship = fleet.AdmiralShip;
+                Officers.Officer admiral = fleet.Admiral;
+                if (admiral == null || ship is not { Active: true } || ship.Loyalty != Player)
+                    continue;
+
+                float radius = ship.Radius * 1.5f;
+                DrawCircleProjected(ship.Position, radius, new Color(255, 200, 60, 70).Premultiplied(), 6f); // the glow
+                DrawCircleProjected(ship.Position, radius, Color.Gold, 2f);
+                string label = admiral.Label;
+                Vector2 under = ProjectToScreenPosition(ship.Position + new Vector2(0f, radius)).ToVec2fRounded();
+                Graphics.Font font = Fonts.Arial8Bold;
+                batch.DrawDropShadowText(label, under + new Vector2(-admiral.LabelWidth(font) / 2f, 4f), font, Color.Gold);
+                SubTexture star = AdmiralStar ??= ResourceManager.Texture("UI/icon_star");
+                float starsY = under.Y + 6f + font.LineSpacing;
+                for (int i = 0; i < admiral.Rank; ++i)
+                    batch.Draw(star, AdmiralRankStar(under.X, starsY, admiral.Rank, i), Color.Gold);
+            }
+        }
+
+        // the i-th of the rank's stars under an admiral's ring label: 8 pixels each, 1 apart, the row centered on x
+        internal static RectF AdmiralRankStar(float x, float y, int rank, int i)
+            => new(x - (rank * 9f - 1f) / 2f + i * 9f, y, 8f, 8f);
 
         void FleetIconLines(SpriteBatch batch, Ship[] ships, Vector2 fleetCenterOnScreen)
         {

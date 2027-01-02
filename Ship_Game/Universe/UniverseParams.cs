@@ -93,6 +93,7 @@ public class UniverseParams
 
     [StarData(NoDefaults = true)] public bool DisableRemnantStory; // always written, as a load starts from the mod's Globals
     [StarData] public bool EnableRandomizedAIFleetSizes;
+    [StarData] public bool EnableOfficers; // a game saved before officers existed loads with them off
     [StarData] public bool DisableAlternateAITraits;
     [StarData(NoDefaults = true)] public bool DisablePirates; // always written, as a load starts from the mod's Globals
     [StarData] public bool FixedPlayerCreditCharge;
@@ -145,6 +146,7 @@ public class UniverseParams
         DisableSalvageOps = !s.EnableSalvageOps;
         DisableHullPlates = !s.EnableHullPlates;
         EnableRandomizedAIFleetSizes = s.EnableRandomizedAIFleetSizes;
+        EnableOfficers = s.EnableOfficers;
     }
 
     [StarDataDeserialized]

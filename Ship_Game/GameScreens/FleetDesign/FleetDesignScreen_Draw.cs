@@ -82,7 +82,10 @@ namespace Ship_Game
             batch.DrawString(Fonts.Laserian14, "Fleet Hotkeys", TitlePos, Colors.Cream);
 
             ShipDesigns.Draw(batch, elapsed);
-            batch.DrawString(Fonts.Laserian14, "Ship Designs", ShipDesignsTitlePos, Colors.Cream);
+            if (OfficersMode)
+                batch.DrawString(Fonts.Laserian14, Localizer.Token(GameText.OfficersScreenTitle), OfficersTitlePos, Colors.Cream);
+            else
+                batch.DrawString(Fonts.Laserian14, "Ship Designs", ShipDesignsTitlePos, Colors.Cream);
 
             EmpireUI.Draw(batch);
 
@@ -90,6 +93,8 @@ namespace Ship_Game
             {
                 foreach (FleetDataNode node in SelectedFleet.DataNodes)
                     DrawFleetNode(batch, node);
+                if (OfficersMode)
+                    DrawOfficerOverlay(batch);
 
             }
 
@@ -285,6 +290,7 @@ namespace Ship_Game
             SaveDesign.Visible = false;
             LoadDesign.Visible = false;
             AutoArrange.Visible = false;
+            UpdateFlagshipButton();
 
             FleetOverviewText.Visible = SelectedNodeList.Count == 0 && SelectedFleet != null;
 
@@ -305,6 +311,8 @@ namespace Ship_Game
                     string text = ship.VanityName.NotEmpty()
                                 ? ship.VanityName : $"{ship.Name} ({ship.ShipData.Role})";
                     batch.DrawString(Fonts.Arial20Bold, text, cursor, Colors.Cream);
+                    if (OfficersMode && ShipOfficerLine(ship) is { Length: > 0 } officerLine) // its flank and cadet
+                        batch.DrawString(Fonts.Arial12Bold, officerLine, cursor + new Vector2(0, Fonts.Arial20Bold.LineSpacing + 2), Color.LightGray);
                 }
 
                 if (ShowTargetingPanels)
@@ -371,6 +379,13 @@ namespace Ship_Game
                     return;
 
                 Vector2 cursor1 = new Vector2(SelectedStuffRect.X + 20, SelectedStuffRect.Y + 10);
+                if (OfficersMode) // the admiral, flagship and cadets in their own Command box
+                    DrawCommandBox(batch, elapsed, f);
+                else if (FlagshipLine(f) is { } flagshipLine) // under the Admirals rule, above the fleet's name
+                {
+                    batch.DrawString(Fonts.Arial12Bold, flagshipLine, cursor1, Color.LightGray);
+                    cursor1.Y += Fonts.Arial12Bold.LineSpacing + 2;
+                }
                 FleetNameEntry.Text = f.Name;
                 FleetNameEntry.SetPos(cursor1);
                 FleetNameEntry.Draw(batch, elapsed);
